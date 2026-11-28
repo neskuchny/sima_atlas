@@ -1,9 +1,16 @@
 {
-  "generated_at": "2026-11-28T01:03:41.155Z",
+  "generated_at": "2026-11-28T01:31:29.726Z",
   "total_blocks": 21,
-  "synchronized_blocks": 19,
-  "intelligence_health": 0.9048,
+  "synchronized_blocks": 18,
+  "intelligence_health": 0.8571,
   "unsynchronized": [
+    {
+      "block_id": "b.ui-control",
+      "status": "wip",
+      "issues": [
+        "depends/provides mismatch: b.agent-orchestrator:live_agents"
+      ]
+    },
     {
       "block_id": "b.agent-orchestrator",
       "status": "review",

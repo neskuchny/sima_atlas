@@ -69,6 +69,12 @@ _Each section is built from `atlas/blocks/<id>/mission.md` + `tasks.md`. Regener
 - [x] Карточка файла: какие файлы атласа он читает и пишет и чьи они; закреплённый файл тянет стрелки к блокам-владельцам; строка кода с чужим файлом ведёт к его блоку.
 - [x] Карточка блока: его данные, которыми пользуются другие; карточка продукта: файлы атласа без владельца.
 
+## R-8.20 — агенты на карте (сделано)
+- [x] Фишка агента в комнате блока: кто (C — Claude Code, S — прогон Sima) и что делает (✎ правит, ◎ читает, ⚗ тесты, › команда, … думает, ! ждёт вас, ✓ закончил); плитка файла, над которым он работает, — его цвета, пока он работает — с пульсом.
+- [x] Между файлами (тесты, раздумья) агент остаётся у последнего файла, тонким контуром; файл контракта или атласа ставит его в комнату владельца.
+- [x] Инспектор: «Агенты сейчас» с местом, правками, неудачами, тестами, коммитом; ждущий разрешения агент — в «Нужно вам»; честная пустота: хук не подключён / ещё не сообщал / никто не работает / сервер не ответил.
+- [x] Опрос раз в 2,5 с, только пока карта открыта и вкладка видна; перерисовка — только когда что-то изменилось.
+
 _Sources: [mission](blocks/b.ui-control/mission.md) · [kpi](blocks/b.ui-control/kpi.md) · [acceptance](blocks/b.ui-control/acceptance.md) · [tasks](blocks/b.ui-control/tasks.md)_
 
 ## b.core-sync (done)
@@ -258,6 +264,13 @@ ai
 - [x] T7: **Run-lifecycle FSM** done — `scripts/run_state.mjs` (`startRun / transitionRunState / getRun / listRuns / cancelRun / detectStalledRuns`) с состояниями `PreparingWorkspace → LaunchingAgent → Running → Verifying → Finishing → Succeeded | Failed | Stalled | TimedOut | Canceled`. ALLOWED_TRANSITIONS строго проверяет переходы, terminal states запрещают любые исходящие переходы. Stalled-detection: `last_event_at` > `max_idle_ms` (default 10 min, env `ATLAS_RUN_MAX_IDLE_MS`). State files: `atlas/run_state/<run_id>.json` с history-array. tests/run_state.selftest.mjs 8 групп (start, happy path, invalid transition, terminal lock, cancel + noop, listRuns active filter, detectStalled + fresh untouched, unknown state). Bootstrap exposes `runsByBlock` (last 7 days). ArchInspector RunStatusSection рендерит цветной badge + agent + timing + verifier verdict + Cancel кнопка. MCP tools list_runs/get_run/cancel_run/detect_stalled_runs. atlas_api endpoint /runs/cancel. Wired into nightly + run_block_implementation.mjs. — **PR-7 DONE**
 - [x] T8: **Per-block sandboxed workspace** done — `scripts/agent_workspace.mjs` (`createWorkspace / captureDiff / writeDiffProposal / cleanupWorkspace / listWorkspaces`). Workspaces под `~/.atlas_workspaces/<run_id>/` (override `ATLAS_WORKSPACES_ROOT`). SKIP_DIRS пропускает `node_modules / atlas/llm_traces / process_runs / run_state / acceptance_runs / history / eval_history / dist / .git`. Diff capture через unix `diff -urN` + sha256 hash compare; truncate text >4KB. cleanupWorkspace safety: refuses paths outside WORKSPACES_ROOT AND requires `.atlas_workspace.json` marker. tests/agent_workspace.selftest.mjs 7 групп (create + marker; SKIP_DIRS not copied; zero-change; added/modified/removed detection; writeDiffProposal kind=agent_run_diff with changed_files + diff_preview; cleanup safety + happy path; listWorkspaces). MCP tools list_workspaces + cleanup_workspace. — **PR-8 DONE**
 - [x] T9: **Workspace + verifier integration** done — `scripts/run_block_implementation.mjs` теперь: startRun → if `ATLAS_USE_WORKSPACE=1` createWorkspace → fsm('LaunchingAgent') → spawn agent с `cwd=workspace.workspace_path` → fsm('Running') → on exit: fsm('Finishing') → captureDiff (workspace mode) → writeDiffProposal kind=agent_run_diff → fsm('Verifying') → spawn verify_block_acceptance с `ATLAS_ROOT=<workspace>/atlas` → fsm('Succeeded'|'Failed') based on verdict → cleanup workspace ONLY if verdict !== fail AND no pending diff_proposal_id (preserve for inspection / Accept). ProposalsPanel renders kind=agent_run_diff blue card with changed_files list (+/− kind-coded), workspace_path, diff_truncated marker, Accept (apply diff) / Reject buttons. — **PR-9 DONE**
+
+## R-8.20 — агенты на карте (сделано)
+- [x] T20.1: `scripts/agent_live_hook.mjs` + `.claude/settings.json` — хук Claude Code на 9 событий агента, в фоне (`async`): одна строка события в `atlas/run_state/agents/<сессия>.jsonl` (папку не берёт git). Выключается `SIMA_LIVE_AGENTS=0`.
+- [x] T20.2: `scripts/agents_live.mjs` — сборка состояния из журнала (в любом порядке событий), кто остаётся на карте, активные прогоны Sima на своих блоках.
+- [x] T20.3: `GET /atlas/agents/live` — агенты и честный ответ, подключён ли хук и сообщал ли он.
+- [ ] T20.4: Cursor на карте: хук `observe_file_edit.mjs` ждёт путь в переменных окружения, а настоящий Cursor шлёт JSON на вход — сейчас все «наблюдения Cursor» в атласе пишут тесты. Научить хук читать вход и метить настоящие события.
+- [ ] T20.5: Codex на карте: у Codex нет хуков — читать его файлы сессий (`~/.codex/sessions`).
 
 _Sources: [mission](blocks/b.agent-orchestrator/mission.md) · [kpi](blocks/b.agent-orchestrator/kpi.md) · [acceptance](blocks/b.agent-orchestrator/acceptance.md) · [tasks](blocks/b.agent-orchestrator/tasks.md)_
 
@@ -1204,6 +1217,9 @@ data
 - [x] T36. Страница — тоже код блока: карта видит, кто открывает чужую страницу (окно десктопа, стартовая страница статического сервера, ожидание порта) и какие чужие скрипты страница подключает. Страницы берутся из files.md, а не из строки, зашитой в код карты.
 - [x] T37. Desktop → интерфейс подтверждена: окно открывает канвас. Найдены две незаписанные связи — канвас подключает выбор проекта десктопа, Docs Builder открывает канвас для обложки README — и записаны в calls.md.
 - [x] T38. Убраны зависимости без кода за ними: ученик профиля → Sync Engine (журналы проверок — это хранилище), ученик профиля → Docs Builder (направление обратное и уже записано), генератор пользовательской документации → оркестратор (план, а не код).
+
+## R-8.20 — хуки как точки входа (сделано)
+- [x] T39. Карта знает, что скрипты хуков запускает сам агент: .claude/settings*.json (Claude Code) и .cursor/hooks.json (Cursor) — точки входа вида «хук», а не «никто не запускает».
 
 _Sources: [mission](blocks/b.code-graph/mission.md) · [kpi](blocks/b.code-graph/kpi.md) · [acceptance](blocks/b.code-graph/acceptance.md) · [tasks](blocks/b.code-graph/tasks.md)_
 

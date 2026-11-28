@@ -15,6 +15,7 @@ import { aggregateTokenEconomics } from './token_economics.mjs';
 import { blockMeaningSummary, recordFrameReview, setTrajectory } from './block_meaning.mjs';
 import { reviewDraft } from './contract_draft_review.mjs';
 import { buildCodeMap, readMapFile } from './atlas_map.mjs';
+import { readLiveAgents } from './agents_live.mjs';
 import { describeProvider } from './llm_gateway.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -571,6 +572,23 @@ const server = http.createServer((req, res) => {
       const map = buildCodeMap({ repoRoot: ROOT, atlasRoot: root });
       codeMapCache.set(root, { key, map });
       return json(res, 200, map);
+    } catch (e) {
+      return json(res, 200, { ok: false, error: String(e.message || e) });
+    }
+  }
+  // R-8.20 — agents on the map: what each coding agent is doing right now
+  // (Claude Code hooks, Sima's own runs). Polled every few seconds while the
+  // map is open; cheap: a directory listing and the tail of each session log.
+  // `hook.installed` says whether this repo's .claude settings run the hook —
+  // without it an empty map would look like «nobody is working».
+  if (req.method === 'GET' && req.url === '/atlas/agents/live') {
+    try {
+      const { agents, hookSeen } = readLiveAgents({ atlasRoot: ATLAS });
+      let installed = false;
+      for (const f of ['settings.json', 'settings.local.json']) {
+        try { if (fs.readFileSync(path.join(ROOT, '.claude', f), 'utf8').includes('agent_live_hook.mjs')) installed = true; } catch { /* no such settings */ }
+      }
+      return json(res, 200, { ok: true, now: Date.now(), agents, hook: { installed, seen: hookSeen } });
     } catch (e) {
       return json(res, 200, { ok: false, error: String(e.message || e) });
     }

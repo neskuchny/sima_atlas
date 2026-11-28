@@ -1,6 +1,6 @@
 # Cleanup proposals
 
-_Generated: 2026-11-28T01:02:56.234Z_  ·  _root: `.`_
+_Generated: 2026-11-28T01:30:44.144Z_  ·  _root: `.`_
 
 Pure proposals — **nothing is applied automatically**. Each item below has
 an apply-command. The apply tool MOVES files (with breadcrumb), never deletes.

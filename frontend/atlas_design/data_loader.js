@@ -312,6 +312,8 @@
     // R-8.14 — the code map (blocks, files, parts, every connection) and the
     // text of one file on it.
     codeMap: async () => await getJson('/atlas/map' + (client ? '?client=' + encodeURIComponent(client) : '')),
+    // R-8.20 — what each coding agent is doing right now (Claude Code hooks, Sima's runs)
+    agentsLive: async () => await getJson('/atlas/agents/live'),
     codeMapFile: async (p) => {
       const qs = new URLSearchParams({ path: p });
       if (client) qs.set('client', client);

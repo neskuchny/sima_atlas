@@ -23,7 +23,7 @@
         "cost_capped": false,
         "evidence_quote": ""
       },
-      "duration_ms": 1
+      "duration_ms": 0
     }
   ],
   "counts": {
@@ -32,11 +32,11 @@
     "skipped": 1
   },
   "verdict": "inconclusive",
-  "duration_ms": 1,
-  "checked_at": "2026-11-28T01:03:37.105Z",
+  "duration_ms": 0,
+  "checked_at": "2026-11-28T01:31:24.688Z",
   "cache": {
     "hit": false,
-    "reason": "code changed (a commit, or a changed / new file outside atlas/); a contract, graph.json or project rules changed",
-    "lookup_ms": 22.047177
+    "reason": "code changed (a commit, or a changed / new file outside atlas/); a contract, graph.json or project rules changed; another block's verdict or kpi result changed",
+    "lookup_ms": 23.211969
   }
 }

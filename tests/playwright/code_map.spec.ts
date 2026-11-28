@@ -18,6 +18,9 @@
 //     another block's file leads to that block;
 //   * R-8.17: a data link that would close a cycle is written in calls.md;
 //     a long group of a connection folds and opens;
+//   * R-8.20: agents at work (a fixture) sit on the tile of the file they
+//     edit, a waiting one in the room of the file it worked on last, and the
+//     inspector says who does what, where — and who waits for you;
 //   * no console errors.
 //
 // Run: npm run test:ui (SIMA_UI_TEST_CDN_DIR=<dir> serves react.js,
@@ -45,6 +48,18 @@ const CDN: Record<string, string> = {
   'cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js': 'highlight.min.js',
 };
 let api: ChildProcess | null = null;
+// R-8.20 — two Claude Code sessions: one editing the map builder, one waiting for a permission after reading a canvas file
+const liveAgents = () => {
+  const now = Date.now();
+  const base = { agent: 'claude-code', label: 'Claude Code', source: 'hook', tool: null, fails: 0, test: null, commitT: null, pushT: null, subagents: 0 };
+  return {
+    ok: true, now, hook: { installed: true, seen: true },
+    agents: [
+      { ...base, id: 'claude:demo-1', state: 'editing', since: now - 12_000, updated: now - 2_000, file: 'scripts/atlas_map.mjs', tool: 'Edit', recent: [{ file: 'scripts/atlas_map.mjs', read: 1, edit: 2, last: now - 2_000 }], edits: 2 },
+      { ...base, id: 'claude:demo-2', state: 'waiting', since: now - 40_000, updated: now - 40_000, file: null, tool: 'Bash', recent: [{ file: 'frontend/atlas_design/panels.jsx', read: 1, edit: 0, last: now - 60_000 }], edits: 0 },
+    ],
+  };
+};
 
 test.describe.configure({ mode: 'serial' });
 
@@ -75,6 +90,8 @@ test('code map: building, pinned connections, file anatomy, back to the graph', 
     const u = route.request().url();
     // read-only on the real atlas
     if (/\/atlas\/(activity-log\/append|checks\/append)/.test(u)) return route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' });
+    // R-8.20 — the agents at work come from a fixture, not from whoever works in this repo now
+    if (/\/atlas\/agents\/live/.test(u)) return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(liveAgents()) });
     if (cdnDir) {
       const hit = Object.keys(CDN).find((k) => u.includes(k));
       if (hit) return route.fulfill({ status: 200, contentType: 'application/javascript', headers: { 'access-control-allow-origin': '*' }, body: fs.readFileSync(path.join(cdnDir, CDN[hit])) });
@@ -93,6 +110,16 @@ test('code map: building, pinned connections, file anatomy, back to the graph', 
   await expect(page.locator('[data-room="b.clarify"]')).toBeVisible({ timeout: 20_000 });
   await expect(page.locator('aside.detail')).toHaveCount(0);
   await expect(page.locator('.cm-room .cm-tile').first()).toBeVisible();
+
+  // R-8.20 — agents on the map: who works on which file right now, and who waits for you
+  await expect(page.locator('[data-room="b.code-graph"] .cm-agent')).toContainText('C1');
+  await expect(page.locator('[data-tile="scripts/atlas_map.mjs"].has-agent.busy')).toHaveCount(1);
+  await expect(page.locator('[data-room="b.ui-control"] .cm-agent.st-waiting')).toContainText('C2');
+  await expect(page.locator('[data-tile="frontend/atlas_design/panels.jsx"].has-agent.ag-last')).toHaveCount(1);
+  await expect(page.locator('.cm-insp')).toContainText('Агенты сейчас · 2');
+  await expect(page.locator('.cm-insp')).toContainText('Claude Code — правит');
+  await expect(page.locator('.cm-insp')).toContainText('atlas_map.mjs · Code Graph');
+  await expect(page.locator('.cm-insp')).toContainText('ждёт вашего ответа в своём терминале');
 
   // pin a block: arrows, how the other ends are connected
   await page.click('[data-room="b.clarify"] .cm-room-title');

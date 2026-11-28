@@ -102,6 +102,7 @@ const checks = [
   ['screenshots_integration_selftest', 'node tests/screenshots_integration.selftest.mjs'],
   ['user_docs_drift_selftest', 'node tests/user_docs_drift.selftest.mjs'],
   ['run_state_selftest', 'node tests/run_state.selftest.mjs'],
+  ['agents_live_selftest', 'node tests/agents_live.selftest.mjs'],
   ['agent_workspace_selftest', 'node tests/agent_workspace.selftest.mjs'],
   ['detect_stalled_runs', 'node scripts/run_state.mjs detect-stalled --json'],
   ['cursor_live_headless_smoke', 'node tests/cursor_live.headless.smoke.mjs'],

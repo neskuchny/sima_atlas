@@ -101,12 +101,19 @@ try {
   w('scripts/nightly_consolidation.mjs', "const STEPS = [\n  ['lib_selftest', 'node tests/lib.selftest.mjs'],\n  ['report', 'node scripts/report.mjs --json'],\n];\n");
   w('frontend/atlas_design/index.html', '<script src="panel.jsx?v=1"></script><script src="https://unpkg.com/react@18.3.1/umd/react.js"></script>');
   w('.mcp.json', JSON.stringify({ mcpServers: { atlas: { command: 'node', args: ['scripts/mcp.mjs'] } } }));
+  // R-8.20 — hooks: the agent itself starts these on its events
+  w('.claude/settings.json', JSON.stringify({ hooks: {
+    PreToolUse: [{ hooks: [{ type: 'command', command: 'node "$CLAUDE_PROJECT_DIR"/scripts/hook.mjs', async: true }] }],
+    Stop: [{ hooks: [{ type: 'command', command: 'node "$CLAUDE_PROJECT_DIR"/scripts/hook.mjs' }] }],
+  } }));
+  w('.cursor/hooks.json', JSON.stringify({ version: 1, hooks: { afterFileEdit: [{ command: 'node scripts/edit.mjs' }] } }));
   const runs = entryPoints(tmp);
   const k = (p) => (runs.get(p) || []).map((r) => `${r.kind}:${r.name}`).join();
   check('g3: npm scripts', k('scripts/dev.mjs') === 'npm:dev' && k('tests/playwright/a.spec.ts') === 'npm:test:ui', JSON.stringify([...runs]));
   check('g3: nightly steps', k('tests/lib.selftest.mjs') === 'nightly:lib_selftest' && k('scripts/report.mjs') === 'nightly:report');
   check('g3: the canvas page, not the CDN', k('frontend/atlas_design/panel.jsx') === 'page:index.html' && ![...runs.keys()].some((p) => p.includes('react')));
   check('g3: the MCP config', k('scripts/mcp.mjs') === 'mcp:atlas');
+  check('g3: hooks of Claude Code and Cursor start their scripts (R-8.20)', k('scripts/hook.mjs') === 'hook:Claude Code · PreToolUse,hook:Claude Code · Stop' && k('scripts/edit.mjs') === 'hook:Cursor · afterFileEdit', JSON.stringify([...runs]));
 
   // ── g4: links that are not imports ──────────────────────────────────────
   const rts = segmentsOf("const s = (req) => {\n  if (req.url === '/atlas/state') {}\n  if (req.url.startsWith('/atlas/blocks/')) {}\n  if (req.url === '/runs/start') {}\n};\n", 'scripts/srv.mjs').segments.filter((s) => s.kind === 'route');
@@ -151,6 +158,8 @@ try {
   check('g5: a conductor is named as one', /Дирижёр: запускает 20 скриптов/.test(cond.purpose.text), cond.purpose.text);
   const gen = mk({ path: 'frontend/bootstrap.js', generated: 'scripts/gen.mjs' });
   check('g5: a generated file is not to be edited by hand', gen.role.kind === 'generated' && /скриптом gen\.mjs/.test(gen.purpose.text), gen.purpose.text);
+  const hooked = mk({ path: 'scripts/hook.mjs', runs: ['SessionStart', 'PreToolUse', 'Stop'].map((e) => ({ kind: 'hook', name: `Claude Code · ${e}` })) });
+  check('g5: a hook is a command its agent starts (R-8.20)', hooked.role.kind === 'command' && /^Команда: хук Claude Code на 3 события агента/.test(hooked.purpose.text), hooked.purpose.text);
   const orphan = mk({ path: 'scripts/old.mjs' });
   check('g5: nothing uses it — said plainly', orphan.role.kind === 'orphan' && /никто не импортирует и ничто не запускает/.test(orphan.purpose.text));
   const written = mk({ path: 'scripts/lib2.mjs', importedBy: [{ file: 'scripts/x.mjs' }], purposeWritten: 'Чтобы канвас не парсил код сам.' });

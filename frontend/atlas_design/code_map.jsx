@@ -87,6 +87,24 @@ const LINK_KIND = {
   via: { icon: '⇉', key: 'map.lk_via', fb: 'through the server' },
 };
 const LINK_KINDS = ['import', 'http', 'start', 'page', 'file', 'via'];
+// R-8.20 — agents on the map. The brand hues of the agent dock, darker so a
+// white letter reads on them.
+const AGENT_STYLE = { 'claude-code': { m: 'C', c: '#a85a22' }, claude: { m: 'C', c: '#a85a22' }, cursor: { m: 'Cu', c: '#1f5fb8' }, codex: { m: '⌘', c: '#0b7a5f' } };
+const agentColor = (a) => (a.source === 'run' ? '#3f3a36' : (AGENT_STYLE[a.agent] || {}).c || '#55504a');
+const ACTIVITY = {
+  thinking: ['…', 'map.ag_thinking', 'thinking'], reading: ['◎', 'map.ag_reading', 'reading'], editing: ['✎', 'map.ag_editing', 'editing'],
+  testing: ['⚗', 'map.ag_testing', 'running tests'], command: ['›', 'map.ag_command', 'running a command'], web: ['⌕', 'map.ag_web', 'searching the web'],
+  compacting: ['⇊', 'map.ag_compacting', 'compacting its context'], waiting: ['!', 'map.ag_waiting', 'waiting for you'],
+  done: ['✓', 'map.ag_done', 'finished — waiting for your next message'], idle: ['·', 'map.ag_idle', 'idle'],
+  working: ['…', 'map.ag_working', 'working (a run Sima started)'], starting: ['↻', 'map.ag_starting', 'starting a run'],
+};
+const actOf = (state) => ACTIVITY[state] || ACTIVITY.idle;
+const actText = (state) => tr(actOf(state)[1], actOf(state)[2]);
+const AG_BUSY = new Set(['thinking', 'reading', 'editing', 'testing', 'command', 'web', 'compacting', 'working', 'starting']);
+const ago = (ms) => {
+  const sec = Math.max(0, Math.round(ms / 1000));
+  return sec < 60 ? `${sec} ${tr('map.sec', 's')}` : sec < 3600 ? `${Math.round(sec / 60)} ${tr('map.min', 'min')}` : `${Math.round(sec / 3600)} ${tr('map.hour', 'h')}`;
+};
 const dateRu = (d) => {
   const [, m, dd] = String(d || '').split('-');
   return m ? `${+dd} ${['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'][+m - 1]}` : '';
@@ -136,6 +154,144 @@ function useCodeMap() {
   }, []);
   return state;
 }
+// R-8.20 — what the agents are doing now: polled while the map is open and the
+// tab is visible; a new state only when something an operator could see changed.
+function useLiveAgents() {
+  const [live, setLive] = useState(() => STORE['map:agents'] || null);
+  useEffect(() => {
+    let alive = true;
+    let last = '';
+    const tick = async () => {
+      if (document.visibilityState === 'hidden') return;
+      let r = null;
+      try { r = await window.SIMA_API?.meta?.agentsLive?.(); } catch { r = null; }
+      if (!alive) return;
+      const next = r && r.ok ? r : { ok: false, agents: [], hook: null, now: Date.now() };
+      const sig = JSON.stringify([next.ok, (next.agents || []).map((a) => [a.id, a.state, a.file, a.since, a.edits, a.fails, a.test && a.test.ok, a.subagents, a.block]), next.hook, Math.floor((next.now || 0) / 15000)]);
+      if (sig === last) return;
+      last = sig;
+      STORE['map:agents'] = next;
+      setLive(next);
+    };
+    tick();
+    const t = setInterval(tick, 2500);
+    return () => { alive = false; clearInterval(t); };
+  }, []);
+  return live;
+}
+// Where each agent is on the map: the tile of the file it works on, the room
+// of a contract or atlas file it touches, its run's block — or, between
+// files (running tests, thinking), the last file it worked on.
+function placeAgents(ix, live) {
+  const out = { loaded: Boolean(live), ok: Boolean(live && live.ok), hook: live?.hook || null, now: live?.now || Date.now(), list: [], byBlock: new Map(), byTile: new Map() };
+  if (!live || !live.ok) return out;
+  const owner = new Map((ix.map.data || []).map((d) => [d.key, d.owner]));
+  const where = (file) => {
+    if (!file) return null;
+    const f = ix.fileByPath.get(file);
+    if (f) return { kind: 'tile', block: f.block, file: f.path };
+    const c = file.match(/^atlas\/blocks\/([^/]+)\/(.+)$/);
+    if (c && ix.blockById.has(c[1])) return { kind: 'contract', block: c[1], doc: c[2] };
+    const d = file.match(/^atlas\/(.+)$/);
+    if (d) {
+      const parts = d[1].split('/');
+      const key = parts[0] === 'blocks' && parts.length >= 3 ? `blocks/*/${parts[parts.length - 1]}` : parts[0];
+      const o = owner.get(key);
+      if (o && ix.blockById.has(o)) return { kind: 'data', block: o, data: d[1] };
+    }
+    return null;
+  };
+  const total = {};
+  for (const a of live.agents || []) total[a.agent] = (total[a.agent] || 0) + 1;
+  const seen = {};
+  for (const a0 of live.agents || []) {
+    const a = { ...a0 };
+    seen[a.agent] = (seen[a.agent] || 0) + 1;
+    const st = AGENT_STYLE[a.agent];
+    a.mono = a.source === 'run' ? 'S' : `${st ? st.m : String(a.label || a.agent || '?')[0].toUpperCase()}${total[a.agent] > 1 ? seen[a.agent] : ''}`;
+    a.color = agentColor(a);
+    let p = where(a.file);
+    if (!p && a.block && ix.blockById.has(a.block)) p = { kind: 'room', block: a.block };
+    if (!p) for (const r of a.recent || []) { const q = where(r.file); if (q) { p = { ...q, kind: q.kind === 'tile' ? 'last' : q.kind }; break; } }
+    a.place = p || { kind: 'outside' };
+    out.list.push(a);
+    if (a.place.block) (out.byBlock.get(a.place.block) || out.byBlock.set(a.place.block, []).get(a.place.block)).push(a);
+    if (a.place.file) (out.byTile.get(a.place.file) || out.byTile.set(a.place.file, []).get(a.place.file)).push(a);
+  }
+  return out;
+}
+function AgentChip({ a, now }) {
+  const [g] = actOf(a.state);
+  const where = a.place?.file ? ` — ${base(a.place.file)}` : a.place?.doc ? ` — ${a.place.doc}` : '';
+  return (
+    <span className={`cm-agent st-${a.state} ${AG_BUSY.has(a.state) ? 'busy' : ''}`} style={{ '--ag': a.color }} title={`${a.label}: ${actText(a.state)}${where} · ${ago(now - a.since)}`}>
+      <b>{a.mono}</b><i aria-hidden="true">{g}</i>
+    </span>
+  );
+}
+// R-8.20 — a hook: which agent starts the file, on which events
+const hookRuns = (f) => {
+  const by = {};
+  for (const r of f.runs.filter((x) => x.kind === 'hook')) { const [agent, event] = r.name.split(' · '); (by[agent] = by[agent] || []).push(event); }
+  return Object.entries(by).map(([agent, evs]) => `${tr('map.hook_of', 'hook of')} ${agent}: ${evs.join(', ')}`);
+};
+const a0Text = (a) => (a.place.kind === 'last' ? `${tr('map.ag_was_here', 'was here last')} · ${actText(a.state)}` : actText(a.state));
+function agentWhere(ix, a) {
+  const p = a.place || {};
+  const title = p.block ? ix.blockById.get(p.block)?.title : '';
+  if (p.kind === 'tile') return `${base(p.file)} · ${title}`;
+  if (p.kind === 'last') return `${tr('map.ag_last', 'last file')} ${base(p.file)} · ${title}`;
+  if (p.kind === 'contract') return `${p.doc} (${tr('map.ag_contract', 'contract')}) · ${title}`;
+  if (p.kind === 'data') return `atlas/${p.data} · ${title}`;
+  if (p.kind === 'room') return title;
+  return tr('map.ag_outside', 'outside the map');
+}
+function agentFacts(a, now) {
+  const out = [];
+  if (a.edits) out.push(`${tr('map.ag_edits', 'edits')}: ${a.edits}`);
+  if (a.fails) out.push(`${tr('map.ag_fails', 'failures')}: ${a.fails}`);
+  if (a.test) out.push(`${a.test.ok ? tr('map.ag_test_ok', 'tests passed') : tr('map.ag_test_fail', 'tests failed')} ${ago(now - a.test.t)}`);
+  if (a.commitT) out.push(`${tr('map.ag_committed', 'committed')} ${ago(now - a.commitT)}`);
+  if (a.pushT) out.push(`${tr('map.ag_pushed', 'pushed')} ${ago(now - a.pushT)}`);
+  if (a.subagents) out.push(`${tr('map.ag_subagents', 'subagents')}: ${a.subagents}`);
+  if (a.run) out.push(`${tr('map.ag_run', 'run')} ${a.run.phase}`);
+  return out.join(' · ');
+}
+function AgentsSection({ ix, agents, go, block }) {
+  const list = block ? agents.list.filter((a) => a.place?.block === block) : agents.list;
+  if (block && !list.length) return null;
+  const open = (a) => {
+    const p = a.place || {};
+    if (p.kind === 'tile' || p.kind === 'last') go({ level: 'file', file: p.file });
+    else if (p.kind === 'contract') go({ level: 'doc', block: p.block, doc: p.doc });
+    else if (p.block) go({ level: 'block', block: p.block });
+  };
+  const empty = !agents.loaded ? tr('map.ag_loading', 'Looking for agents at work…')
+    : !agents.ok ? tr('map.ag_no_server', 'The server did not answer — live agents cannot be seen.')
+      : !agents.hook?.installed ? tr('map.ag_no_hook', 'Claude Code cannot be seen on the map: the hook in .claude/settings.json is not on.')
+        : !agents.hook?.seen ? tr('map.ag_hook_unseen', 'The hook is on but has not reported yet: Claude Code reads hooks when it starts — a new session in this repository will show up here.')
+          : tr('map.ag_none', 'Nobody is working right now.');
+  return (
+    <div className="cm-isec cm-agents-sec">
+      <span className="cm-label">{block ? tr('map.agents_here', 'Agents in this block now') : tr('map.agents_now', 'Agents now')} · {list.length}</span>
+      {list.length ? (
+        <ul className="cm-list">
+          {list.map((a) => (
+            <li key={a.id}>
+              <button type="button" disabled={a.place?.kind === 'outside'} onClick={() => open(a)}>
+                <AgentChip a={a} now={agents.now} />
+                <span className="t">{a.label} — {actText(a.state)}
+                  <span className="nm">{agentWhere(ix, a)}{agentFacts(a, agents.now) ? ` · ${agentFacts(a, agents.now)}` : ''}</span></span>
+                <span className="s">{ago(agents.now - a.since)}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : <p className="cm-itext cm-muted">{empty}</p>}
+    </div>
+  );
+}
+
 function indexMap(map) {
   const files = map.files.map((f, i) => ({ ...f, i, base: base(f.path) }));
   const fileByPath = new Map(files.map((f) => [f.path, f]));
@@ -317,7 +473,7 @@ function relatedForSelection(ix, sel) {
   return { rooms, tiles, lines };
 }
 
-function Building({ ix, lens, commit, sel, setSel, go, onHover }) {
+function Building({ ix, lens, commit, sel, setSel, go, onHover, agents }) {
   const scrollRef = useRef(null);
   const contentRef = useRef(null);
   const [sizes, setSizes] = useState({});
@@ -466,6 +622,7 @@ function Building({ ix, lens, commit, sel, setSel, go, onHover }) {
                 onMouseEnter={() => onHover({ type: 'block', b })} onMouseLeave={() => onHover(null)}>
                 <div className="cm-room-head">
                   <StatusChip s={b.status} /><Flags b={b} short />
+                  {(agents?.byBlock.get(b.id) || []).length > 0 && <span className="cm-agents">{agents.byBlock.get(b.id).slice(0, 3).map((a) => <AgentChip key={a.id} a={a} now={agents.now} />)}{agents.byBlock.get(b.id).length > 3 ? <span className="cm-agent-more">+{agents.byBlock.get(b.id).length - 3}</span> : null}</span>}
                   <span className="cm-room-size">{b.lines ? fmtLines(b.lines) : tr('map.no_code', 'no code')}</span>
                 </div>
                 <div className="cm-room-title">{b.title}</div>
@@ -476,15 +633,18 @@ function Building({ ix, lens, commit, sel, setSel, go, onHover }) {
                   {laid.map((tl) => {
                     const relDir = rel.tiles.get(tl.f.path);
                     const isSel = sel?.type === 'file' && sel.id === tl.f.path;
+                    const ag = agents?.byTile.get(tl.f.path)?.[0];
+                    const agCls = ag ? `has-agent ${ag.place.kind === 'last' ? 'ag-last' : ''} ${ag.place.kind === 'tile' && AG_BUSY.has(ag.state) ? 'busy' : ''}` : '';
                     return (
                       <div key={tl.f.path} data-tile={tl.f.path}
-                        className={`cm-tile k-${tl.f.kind} ${heatOf(tl.f, lens, commit)} ${relDir ? `t-${relDir}` : ''} ${isSel ? 'sel' : ''}`}
-                        style={{ left: tl.x, top: tl.y, width: tl.w, height: tl.h }}
+                        className={`cm-tile k-${tl.f.kind} ${heatOf(tl.f, lens, commit)} ${relDir ? `t-${relDir}` : ''} ${isSel ? 'sel' : ''} ${agCls}`}
+                        style={{ left: tl.x, top: tl.y, width: tl.w, height: tl.h, ...(ag ? { '--ag': ag.color } : {}) }}
                         onClick={(e) => onTileClick(tl.f, e)}
                         onDoubleClick={(e) => { e.stopPropagation(); go({ level: 'file', file: tl.f.path }); }}
                         onMouseEnter={(e) => { e.stopPropagation(); onHover({ type: 'file', f: tl.f }); }}
                         onMouseLeave={(e) => { e.stopPropagation(); onHover({ type: 'block', b }); }}>
                         {tl.w > 74 && tl.h > 20 && <span className="cm-tile-name">{tl.f.base}</span>}
+                        {ag && ag.place.kind === 'tile' && tl.w > 22 && tl.h > 14 && <span className="cm-tile-ag" aria-hidden="true">{actOf(ag.state)[0]}</span>}
                       </div>
                     );
                   })}
@@ -534,7 +694,7 @@ function Building({ ix, lens, commit, sel, setSel, go, onHover }) {
 }
 
 // ── inside a block (level 2) ────────────────────────────────────────────────
-function BlockView({ ix, b, lens, commit, sel, setSel, go, onHover }) {
+function BlockView({ ix, b, lens, commit, sel, setSel, go, onHover, agents }) {
   const boxRef = useRef(null);
   const [box, setBox] = useState(null);
   const [wires, setWires] = useState([]);
@@ -612,15 +772,19 @@ function BlockView({ ix, b, lens, commit, sel, setSel, go, onHover }) {
             const showName = tl.w > 54 && tl.h > 22, showRole = tl.w > 90 && tl.h > 40, showMeaning = tl.w > 130 && tl.h > 78;
             const clamp = Math.max(1, Math.floor((tl.h - 62) / 15));
             const relCls = selFile && selFile.path === f.path ? 'sel' : outSet.has(f.path) ? 't-out' : inSet.has(f.path) ? 't-in' : '';
+            const ags = agents?.byTile.get(f.path) || [];
+            const ag = ags[0];
+            const agCls = ag ? `has-agent ${ag.place.kind === 'last' ? 'ag-last' : ''} ${ag.place.kind === 'tile' && AG_BUSY.has(ag.state) ? 'busy' : ''}` : '';
             return (
               <button key={f.path} type="button" data-tile={f.path}
-                className={`cm-ftile k-${f.kind} ${heatOf(f, lens, commit)} ${relCls} ${selFile && !relCls ? 'dim' : ''}`}
-                style={{ left: tl.x, top: tl.y, width: tl.w, height: tl.h }}
+                className={`cm-ftile k-${f.kind} ${heatOf(f, lens, commit)} ${relCls} ${selFile && !relCls ? 'dim' : ''} ${agCls}`}
+                style={{ left: tl.x, top: tl.y, width: tl.w, height: tl.h, ...(ag ? { '--ag': ag.color } : {}) }}
                 aria-label={`${f.base}: ${f.role.label}, ${plural(f.lines, W.line)}`}
                 onClick={(e) => { e.stopPropagation(); if (selFile && selFile.path === f.path) go({ level: 'file', file: f.path }); else setSel({ type: 'file', id: f.path }); }}
                 onDoubleClick={(e) => { e.stopPropagation(); go({ level: 'file', file: f.path }); }}
                 onMouseEnter={() => onHover({ type: 'file', f })} onMouseLeave={() => onHover(null)}>
                 {showName && <span className="fn">{f.base}</span>}
+                {ags.length > 0 && tl.w > 70 && tl.h > 36 && <span className="fa">{ags.map((a) => <AgentChip key={a.id} a={a} now={agents.now} />)} {a0Text(ags[0])}</span>}
                 {showRole && <span className="fr">{roleShort(f)}</span>}
                 {showMeaning && f.meaning && <span className="fm" style={{ WebkitLineClamp: clamp }}>{f.meaning}</span>}
                 {tl.w > 46 && tl.h > 40 && <span className="cm-spine-mini" aria-hidden="true">{f.segments.map((s, i) => <i key={i} style={{ flex: s.end - s.start + 1 }} />)}</span>}
@@ -743,7 +907,7 @@ function CodePane({ text, path, segs = [], sel, jumps = new Map(), onJump, scrol
     </pre>
   );
 }
-function FileView({ ix, f, seg, setSeg, go }) {
+function FileView({ ix, f, seg, setSeg, go, agents }) {
   const b = ix.blockById.get(f.block);
   const code = useText('file', f.path, () => window.SIMA_API.meta.codeMapFile(f.path));
   const scrollRef = useRef(null);
@@ -773,6 +937,11 @@ function FileView({ ix, f, seg, setSeg, go }) {
           <button type="button" className="cm-link" onClick={() => go({ level: 'block', block: f.block })}>{b?.title}</button>
         </div>
         <p className="cm-fpath">{f.path}</p>
+        {(agents?.byTile.get(f.path) || []).length > 0 && (
+          <div className="cm-agent-bar">
+            {agents.byTile.get(f.path).map((a) => <span key={a.id}><AgentChip a={a} now={agents.now} /> {a.label} {a.place.kind === 'last' ? tr('map.ag_was_here', 'was here last') + ' · ' : ''}{actText(a.state)} · {ago(agents.now - a.since)}</span>)}
+          </div>
+        )}
         <dl className="cm-what">
           <dt>{tr('map.does', 'What it does')}</dt><dd>{f.meaning || <span className="cm-muted">{tr('map.no_meaning', 'not described — neither in files.md nor in the file header')}</span>}</dd>
           <dt>{tr('map.why_exists', 'Why it exists')}</dt><dd>{f.purpose.text}{f.purpose.from === 'derived' && <span className="cm-muted"> · {tr('map.derived', 'derived from its connections')}</span>}</dd>
@@ -845,6 +1014,7 @@ function Legend({ level, lens, commit }) {
       <span><i className="cm-sw" style={{ background: 'var(--cm-tile)' }} />{tr('map.leg_tile', 'tile = file, area ≈ lines of code')}</span>
       <span><i className="cm-sw cm-hatch" />{tr('map.leg_tests', 'tests')}</span>
       {level === 'product' && <span className="cm-legend-wide">{tr('map.leg_pin', 'Click a block or a file to pin its connections and scroll the building: arrows lead to the other ends, rooms say how they are connected, and the edges of the view name the ends scrolled away. Click again (or double-click) to go inside.')}</span>}
+      {level === 'product' && <span className="cm-legend-wide"><span className="cm-agent st-editing" style={{ '--ag': '#a85a22' }}><b>C</b><i>✎</i></span> {tr('map.leg_agents', 'an agent at work: ✎ editing · ◎ reading · ⚗ tests · › a command · … thinking · ! waiting for you · ✓ finished; its file\'s tile gets its colour')}</span>}
       {level === 'product' && <span><i className="cm-ln-sw ok" />{tr('map.ls_ok', 'in the code and in the contract')}</span>}
       {level === 'product' && <span><i className="cm-ln-sw code-only" />{tr('map.ls_code_only', 'in the code, but not written in the contract')}</span>}
       {level === 'product' && <span><i className="cm-ln-sw contract-only" />{tr('map.ls_contract_only', 'only in the contract — no code uses it')}</span>}
@@ -960,7 +1130,7 @@ function FileCard({ ix, f, go, setSel, compact }) {
           <dt>{tr('map.why_exists', 'Why it exists')}</dt><dd>{f.purpose.text}</dd>
           <dt>{tr('map.stack', 'stack')}</dt><dd>{f.stack.runtime}{f.stack.packages.length ? ` · ${f.stack.packages.join(', ')}` : ''}</dd>
           {f.stack.abilities.length > 0 && <><dt>{tr('map.touches', 'touches')}</dt><dd>{f.stack.abilities.join(', ')}</dd></>}
-          {f.runs.length > 0 && <><dt>{tr('map.started_by', 'started by')}</dt><dd>{f.runs.map((r) => (r.kind === 'npm' ? `npm run ${r.name}` : r.kind === 'nightly' ? `nightly «${r.name}»` : r.kind === 'page' ? tr('map.the_page', 'the canvas page') : `MCP «${r.name}»`)).join(', ')}</dd></>}
+          {f.runs.length > 0 && <><dt>{tr('map.started_by', 'started by')}</dt><dd>{[...f.runs.filter((r) => r.kind !== 'hook').map((r) => (r.kind === 'npm' ? `npm run ${r.name}` : r.kind === 'nightly' ? `nightly «${r.name}»` : r.kind === 'page' ? tr('map.the_page', 'the canvas page') : `MCP «${r.name}»`)), ...hookRuns(f)].join(', ')}</dd></>}
           <dt>{tr('map.size', 'size')}</dt><dd>{plural(f.lines, W.line)} · {plural(f.segments.length, W.part)}</dd>
           {last && <><dt>{tr('map.changed', 'changed')}</dt><dd>{shortSubject(last.subject).tag}, {dateRu(last.date)}</dd></>}
         </dl>
@@ -1021,7 +1191,7 @@ function BlockData({ ix, b }) {
     </div>
   );
 }
-function BlockCard({ ix, b, sel, setSel, go, full }) {
+function BlockCard({ ix, b, sel, setSel, go, full, agents }) {
   const acc = b.acceptance;
   const hist = ix.map.history.filter((c) => c.blocks[b.id] || c.contracts.includes(b.id)).slice(0, 5);
   return (
@@ -1037,6 +1207,7 @@ function BlockCard({ ix, b, sel, setSel, go, full }) {
           <button type="button" className="cm-btn" onClick={() => window.dispatchEvent(new CustomEvent('sima-map-show-on-graph', { detail: { id: b.id } }))}>{tr('map.on_graph', 'On the graph')}</button>
         </div>
       </div>
+      {agents && <AgentsSection ix={ix} agents={agents} go={go} block={b.id} />}
       <BlockConnections ix={ix} b={b} sel={sel} setSel={setSel} />
       <BlockData ix={ix} b={b} />
       {b.frame && b.frame.state === 'awaiting' && (
@@ -1055,7 +1226,7 @@ function BlockCard({ ix, b, sel, setSel, go, full }) {
     </>
   );
 }
-function ProductCard({ ix, setLens, setCommit, go }) {
+function ProductCard({ ix, setLens, setCommit, go, agents }) {
   const m = ix.map;
   const lines = ix.files.reduce((n, f) => n + f.lines, 0);
   const counts = {};
@@ -1075,9 +1246,11 @@ function ProductCard({ ix, setLens, setCommit, go }) {
         <div className="cm-bar" role="img" aria-label={order.map((s) => `${stLabel(s)}: ${counts[s]}`).join(', ')}>{order.map((s) => <span key={s} style={{ flex: counts[s], background: st(s).color }} />)}</div>
         <div className="cm-row" style={{ marginTop: 8 }}>{order.map((s) => <React.Fragment key={s}><StatusChip s={s} /><span className="mono cm-muted">{counts[s]}</span></React.Fragment>)}</div>
       </div>
+      {agents && <AgentsSection ix={ix} agents={agents} go={go} />}
       <div className="cm-isec">
         <span className="cm-label">{tr('map.need_you', 'Needs you')}</span>
-        {need.length ? <ul className="cm-list">{need.map(({ b, a }) => <li key={b.id + a.k}><button type="button" onClick={() => go({ level: 'block', block: b.id })}><span className={`cm-flag ${a.k === 'ask' ? 'ask' : ''}`}>{a.icon}</span><span className="t">{b.title} — {a.text}</span></button></li>)}</ul> : <p className="cm-itext">{tr('map.need_none', 'Nothing waits for your answer.')}</p>}
+        {need.length ? <ul className="cm-list">{need.map(({ b, a }) => <li key={b.id + a.k}><button type="button" onClick={() => go({ level: 'block', block: b.id })}><span className={`cm-flag ${a.k === 'ask' ? 'ask' : ''}`}>{a.icon}</span><span className="t">{b.title} — {a.text}</span></button></li>)}</ul> : !(agents?.list || []).some((a) => a.state === 'waiting') && <p className="cm-itext">{tr('map.need_none', 'Nothing waits for your answer.')}</p>}
+        {(agents?.list || []).filter((a) => a.state === 'waiting').map((a) => <p key={a.id} className="cm-itext"><AgentChip a={a} now={agents.now} /> {a.label} {tr('map.ag_wait_need', 'is waiting for your answer in its terminal')} · {ago(agents.now - a.since)}</p>)}
         {unk.length > 0 && <p className="cm-itext"><span className="cm-flag">?</span> {tr('map.unk_text', 'Nothing can check acceptance of')} {unk.map((b) => b.title).join(', ')}.</p>}
       </div>
       <div className="cm-isec">
@@ -1167,6 +1340,8 @@ function Tip() {
 function CodeMap() {
   const { map, error } = useCodeMap();
   const ix = useMemo(() => (map ? indexMap(map) : null), [map]);
+  const live = useLiveAgents();
+  const agents = useMemo(() => (ix ? placeAgents(ix, live) : null), [ix, live]);
   const [loc, setLoc] = useMapState('loc', { level: 'product' });
   const [sel, setSel] = useMapState('sel', null);
   const [lens, setLens] = useMapState('lens', 'state');
@@ -1240,14 +1415,14 @@ function CodeMap() {
   let inspector;
   if (level === 'product') {
     if (sel?.type === 'link') { const l = ix.map.links.find((x) => x.from === sel.from && x.to === sel.to); inspector = l ? <LinkCard key={`${l.from}→${l.to}`} ix={ix} l={l} go={go} setSel={setSel} jump={scrollToRoom} /> : null; }
-    else if (sel?.type === 'block') inspector = <BlockCard ix={ix} b={ix.blockById.get(sel.id)} sel={sel} setSel={setSel} go={go} />;
+    else if (sel?.type === 'block') inspector = <BlockCard ix={ix} b={ix.blockById.get(sel.id)} sel={sel} setSel={setSel} go={go} agents={agents} />;
     else if (sel?.type === 'file' && ix.fileByPath.get(sel.id)) inspector = <FileCard ix={ix} f={ix.fileByPath.get(sel.id)} go={go} setSel={setSel} compact />;
     else if (commit) inspector = <CommitCard ix={ix} c={commit} go={go} />;
-    else inspector = <ProductCard ix={ix} setLens={setLens} setCommit={setCommit} go={go} />;
+    else inspector = <ProductCard ix={ix} setLens={setLens} setCommit={setCommit} go={go} agents={agents} />;
   } else if (level === 'block') {
     if (sel?.type === 'link') { const l = ix.map.links.find((x) => x.from === sel.from && x.to === sel.to); inspector = l ? <LinkCard key={`${l.from}→${l.to}`} ix={ix} l={l} go={go} setSel={setSel} jump={(id) => go({ level: 'block', block: id })} /> : null; }
     else if (sel?.type === 'file' && ix.fileByPath.get(sel.id)) inspector = <FileCard ix={ix} f={ix.fileByPath.get(sel.id)} go={go} setSel={setSel} compact />;
-    else inspector = <BlockCard ix={ix} b={block} sel={sel} setSel={setSel} go={go} full />;
+    else inspector = <BlockCard ix={ix} b={block} sel={sel} setSel={setSel} go={go} full agents={agents} />;
   } else if (level === 'file') {
     const s = seg != null ? file.segments[seg] : null;
     inspector = (
@@ -1308,9 +1483,9 @@ function CodeMap() {
       </div>
       <div className="cm-work">
         <section className="cm-stage" aria-live="polite">
-          {level === 'product' && <Building ix={ix} lens={lens} commit={commit} sel={sel} setSel={setSel} go={go} onHover={onHover} />}
-          {level === 'block' && <div className="cm-scroll"><BlockView ix={ix} b={block} lens={lens} commit={commit} sel={sel} setSel={setSel} go={go} onHover={onHover} /></div>}
-          {level === 'file' && <div className="cm-scroll"><FileView ix={ix} f={file} seg={seg} setSeg={setSeg} go={go} /></div>}
+          {level === 'product' && <Building ix={ix} lens={lens} commit={commit} sel={sel} setSel={setSel} go={go} onHover={onHover} agents={agents} />}
+          {level === 'block' && <div className="cm-scroll"><BlockView ix={ix} b={block} lens={lens} commit={commit} sel={sel} setSel={setSel} go={go} onHover={onHover} agents={agents} /></div>}
+          {level === 'file' && <div className="cm-scroll"><FileView ix={ix} f={file} seg={seg} setSeg={setSeg} go={go} agents={agents} /></div>}
           {level === 'doc' && <div className="cm-scroll"><DocView ix={ix} b={block} doc={loc.doc} go={go} /></div>}
         </section>
         <aside className="cm-insp" aria-label={tr('map.inspector', 'What this is')}>{inspector}</aside>

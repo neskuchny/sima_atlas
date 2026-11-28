@@ -1,6 +1,6 @@
 # Sima Atlas Wiki
 
-_Auto-generated: 2026-11-28T01:03:40.700Z_
+_Auto-generated: 2026-11-28T01:31:29.195Z_
 
 ## Граф продукта
 
@@ -245,6 +245,7 @@ evidence_spec:
 - b.clarify: contract_draft_review
 - b.code-graph: code_map
 - b.db: atlas_state_store
+- b.agent-orchestrator: live_agents
 
 #### Files
 
@@ -800,6 +801,14 @@ evidence_spec:
   expect_in_stdout: "OK"
 ```
 
+- [x] **A10 (agents on the map, R-8.20).** Агент сам сообщает карте, что он делает, и не мешает работе: хук Claude Code пишет одну строку на событие (вид работы и файл в репозитории — без текста запроса, команды и содержимого файлов), ничего не печатает и выходит с 0 при любом входе; состояние собирается правильно в любом порядке событий; ждущий разрешения агент виден как «ждёт вас», пока инструмент не выполнится.
+```yaml
+evidence_kind: selftest_run
+evidence_spec:
+  cmd: node tests/agents_live.selftest.mjs
+  expect_in_stdout: "OK [(]7 groups[)]"
+```
+
 ## Что считается NOT acceptance
 - Существование файлов `.cursor/hooks.json` или MCP-сервера.
 - Факт того, что MCP-сервер запускается.
@@ -814,6 +823,7 @@ evidence_spec:
 
 - pipeline_execution
 - block_meaning_api
+- live_agents (R-8.20: что делает каждый агент прямо сейчас — GET /atlas/agents/live: сессии Claude Code по их хукам и активные прогоны Sima)
 
 #### Depends on
 
@@ -904,6 +914,13 @@ These files had no owner in any files.md, so the code-graph check never saw thei
 - atlas/context_packs/ [alive] (пакеты контекста для агента — build_context_pack.mjs)
 - atlas/schema_templates/ [alive] (шаблоны схем — отдаёт сервер)
 - atlas/ingestion_scratch/ [alive] (черновики разбора чатов — auto_sync_iteration.mjs)
+
+## R-8.20 — агенты на карте
+
+- scripts/agents_live.mjs [alive] (что делает каждый агент прямо сейчас: строка события из хука Claude Code, сборка состояния из журнала сессии, чтение журналов и активных прогонов Sima. Зачем: чтобы карта показывала, кто над каким файлом работает, со слов самих агентов)
+- scripts/agent_live_hook.mjs [alive] (хук Claude Code: дописывает одну строку события в atlas/run_state/agents/<сессия>.jsonl; в фоне, ничего не печатает, всегда выходит с 0. Зачем: чтобы агент сам сообщал карте, что он делает, не мешая ему)
+- tests/agents_live.selftest.mjs [alive] (7 групп: команды, событие → строка, сборка состояния в любом порядке, кто остаётся на карте, чтение источников, хук в копии репозитория, настройки)
+- .claude/settings.json [alive] (хуки Claude Code этого репозитория: agent_live_hook.mjs на 9 событий агента, в фоне)
 
 _Sources: [mission](blocks/b.agent-orchestrator/mission.md) · [kpi](blocks/b.agent-orchestrator/kpi.md) · [acceptance](blocks/b.agent-orchestrator/acceptance.md) · [depends_on](blocks/b.agent-orchestrator/depends_on.md) · [provides](blocks/b.agent-orchestrator/provides.md) · [patterns](blocks/b.agent-orchestrator/patterns.md) · [files](blocks/b.agent-orchestrator/files.md)_
 
@@ -6742,6 +6759,10 @@ _no summary_
 - 2026-11-28T01:03:35.878Z: smoke e2e distillate
 - 2026-11-28T01:03:40.292Z: smoke e2e queued insight
 - 2026-11-28T01:03:40.341Z: smoke e2e distillate
+- 2026-11-28T01:31:23.485Z: smoke e2e queued insight
+- 2026-11-28T01:31:23.531Z: smoke e2e distillate
+- 2026-11-28T01:31:28.765Z: smoke e2e queued insight
+- 2026-11-28T01:31:28.817Z: smoke e2e distillate
 
 #### Files
 

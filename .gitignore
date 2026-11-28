@@ -43,6 +43,8 @@ atlas/run_logs/*
 
 # Run-state snapshots (FSM mid-flight); _summary surfaces the final outcome.
 atlas/run_state/*.json
+# R-8.20 — what each coding agent is doing right now (Claude Code hooks): runtime only
+atlas/run_state/agents/
 !atlas/run_state/_summary.json
 
 # Chat watcher artefacts (Phase R-3) — local cursor maps full session

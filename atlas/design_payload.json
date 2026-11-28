@@ -160,17 +160,15 @@
       "size": "lg",
       "parent_block_id": null,
       "contract": {
-        "score": 0.8,
-        "filled": 4,
+        "score": 1,
+        "filled": 5,
         "total": 5,
-        "missing": [
-          "provides.md"
-        ]
+        "missing": []
       },
       "progress": {
         "tasks": {
-          "done": 3,
-          "total": 9
+          "done": 6,
+          "total": 14
         },
         "kpi": {
           "checked": 0,
@@ -397,8 +395,8 @@
       },
       "progress": {
         "tasks": {
-          "done": 27,
-          "total": 38
+          "done": 28,
+          "total": 39
         },
         "kpi": {
           "checked": 1,
@@ -1375,6 +1373,51 @@
         "id": "T9",
         "title": "Workspace + verifier integration done — `scripts/run_block_implementation.mjs` теперь: startRun → if `ATLAS_USE_WORKSPACE=1` createWorkspace → fsm('LaunchingAgent') → spawn agent с `cwd=workspace.work",
         "status": "done",
+        "priority": "P2",
+        "agent": null,
+        "why": "",
+        "accept": ""
+      },
+      {
+        "id": "T20.1",
+        "title": "`scripts/agent_live_hook.mjs` + `.claude/settings.json` — хук Claude Code на 9 событий агента, в фоне (`async`): одна строка события в `atlas/run_state/agents/<сессия>.jsonl` (папку не берёт git). Вык",
+        "status": "done",
+        "priority": "P2",
+        "agent": null,
+        "why": "",
+        "accept": ""
+      },
+      {
+        "id": "T20.2",
+        "title": "`scripts/agents_live.mjs` — сборка состояния из журнала (в любом порядке событий), кто остаётся на карте, активные прогоны Sima на своих блоках.",
+        "status": "done",
+        "priority": "P2",
+        "agent": null,
+        "why": "",
+        "accept": ""
+      },
+      {
+        "id": "T20.3",
+        "title": "`GET /atlas/agents/live` — агенты и честный ответ, подключён ли хук и сообщал ли он.",
+        "status": "done",
+        "priority": "P2",
+        "agent": null,
+        "why": "",
+        "accept": ""
+      },
+      {
+        "id": "T20.4",
+        "title": "Cursor на карте: хук `observe_file_edit.mjs` ждёт путь в переменных окружения, а настоящий Cursor шлёт JSON на вход — сейчас все «наблюдения Cursor» в атласе пишут тесты. Научить хук читать вход и мет",
+        "status": "todo",
+        "priority": "P2",
+        "agent": null,
+        "why": "",
+        "accept": ""
+      },
+      {
+        "id": "T20.5",
+        "title": "Codex на карте: у Codex нет хуков — читать его файлы сессий (`~/.codex/sessions`).",
+        "status": "todo",
         "priority": "P2",
         "agent": null,
         "why": "",
@@ -2588,6 +2631,15 @@
         "agent": null,
         "why": "",
         "accept": ""
+      },
+      {
+        "id": "T39",
+        "title": ". Карта знает, что скрипты хуков запускает сам агент: .claude/settings*.json (Claude Code) и .cursor/hooks.json (Cursor) — точки входа вида «хук», а не «никто не запускает».",
+        "status": "done",
+        "priority": "P2",
+        "agent": null,
+        "why": "",
+        "accept": ""
       }
     ],
     "b.desktop": [
@@ -3423,7 +3475,7 @@
     }
   ],
   "_meta": {
-    "generated_at": "2026-11-28T01:03:10.457Z",
+    "generated_at": "2026-11-28T01:30:58.878Z",
     "atlas_root": "atlas",
     "client_id": null,
     "block_count": 21,

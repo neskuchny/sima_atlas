@@ -15,7 +15,7 @@
 </style>
 </head><body>
 <h1>Sima Atlas Wiki</h1>
-<p><em>Auto-generated: 2026-11-28T01:03:40.460Z</em></p>
+<p><em>Auto-generated: 2026-11-28T01:31:28.949Z</em></p>
 <h2>Граф продукта</h2>
 <div class="mermaid">flowchart TB
   classDef done    fill:#dcfce7,stroke:#16a34a,color:#15803d;
@@ -245,6 +245,7 @@ evidence_spec:
 <li>b.clarify: contract<em>draft</em>review</li>
 <li>b.code-graph: code_map</li>
 <li>b.db: atlas<em>state</em>store</li>
+<li>b.agent-orchestrator: live_agents</li>
 </ul>
 <h4>Files</h4>
 <h1>b.ui-control — files</h1>
@@ -754,6 +755,13 @@ evidence_spec:
 evidence_spec:
   cmd: node tests/agent_loop_budget.selftest.mjs
   expect_in_stdout: "OK"</code></pre>
+<ul>
+<li>[x] <strong>A10 (agents on the map, R-8.20).</strong> Агент сам сообщает карте, что он делает, и не мешает работе: хук Claude Code пишет одну строку на событие (вид работы и файл в репозитории — без текста запроса, команды и содержимого файлов), ничего не печатает и выходит с 0 при любом входе; состояние собирается правильно в любом порядке событий; ждущий разрешения агент виден как «ждёт вас», пока инструмент не выполнится.</li>
+</ul>
+<pre><code class="lang-yaml">evidence_kind: selftest_run
+evidence_spec:
+  cmd: node tests/agents_live.selftest.mjs
+  expect_in_stdout: "OK [(]7 groups[)]"</code></pre>
 <h2>Что считается NOT acceptance</h2>
 <ul>
 <li>Существование файлов <code>.cursor/hooks.json</code> или MCP-сервера.</li>
@@ -769,6 +777,7 @@ evidence_spec:
 <ul>
 <li>pipeline_execution</li>
 <li>block<em>meaning</em>api</li>
+<li>live_agents (R-8.20: что делает каждый агент прямо сейчас — GET /atlas/agents/live: сессии Claude Code по их хукам и активные прогоны Sima)</li>
 </ul>
 <h4>Depends on</h4>
 <h1>b.agent-orchestrator — depends_on</h1>
@@ -857,6 +866,13 @@ evidence_spec:
 <li>atlas/context<em>packs/ [alive] (пакеты контекста для агента — build</em>context_pack.mjs)</li>
 <li>atlas/schema_templates/ [alive] (шаблоны схем — отдаёт сервер)</li>
 <li>atlas/ingestion<em>scratch/ [alive] (черновики разбора чатов — auto</em>sync_iteration.mjs)</li>
+</ul>
+<h2>R-8.20 — агенты на карте</h2>
+<ul>
+<li>scripts/agents_live.mjs [alive] (что делает каждый агент прямо сейчас: строка события из хука Claude Code, сборка состояния из журнала сессии, чтение журналов и активных прогонов Sima. Зачем: чтобы карта показывала, кто над каким файлом работает, со слов самих агентов)</li>
+<li>scripts/agent<em>live</em>hook.mjs [alive] (хук Claude Code: дописывает одну строку события в atlas/run_state/agents/&lt;сессия&gt;.jsonl; в фоне, ничего не печатает, всегда выходит с 0. Зачем: чтобы агент сам сообщал карте, что он делает, не мешая ему)</li>
+<li>tests/agents_live.selftest.mjs [alive] (7 групп: команды, событие → строка, сборка состояния в любом порядке, кто остаётся на карте, чтение источников, хук в копии репозитория, настройки)</li>
+<li>.claude/settings.json [alive] (хуки Claude Code этого репозитория: agent<em>live</em>hook.mjs на 9 событий агента, в фоне)</li>
 </ul>
 <p><em>Sources: [mission](blocks/b.agent-orchestrator/mission.md) · [kpi](blocks/b.agent-orchestrator/kpi.md) · [acceptance](blocks/b.agent-orchestrator/acceptance.md) · [depends</em>on](blocks/b.agent-orchestrator/depends<em>on.md) · [provides](blocks/b.agent-orchestrator/provides.md) · [patterns](blocks/b.agent-orchestrator/patterns.md) · [files](blocks/b.agent-orchestrator/files.md)</em></p>
 <hr/>
@@ -6487,6 +6503,10 @@ evidence_spec:
 <li>2026-11-28T01:03:35.878Z: smoke e2e distillate</li>
 <li>2026-11-28T01:03:40.292Z: smoke e2e queued insight</li>
 <li>2026-11-28T01:03:40.341Z: smoke e2e distillate</li>
+<li>2026-11-28T01:31:23.485Z: smoke e2e queued insight</li>
+<li>2026-11-28T01:31:23.531Z: smoke e2e distillate</li>
+<li>2026-11-28T01:31:28.765Z: smoke e2e queued insight</li>
+<li>2026-11-28T01:31:28.817Z: smoke e2e distillate</li>
 </ul>
 <h4>Files</h4>
 <h1>b.smoke-sandbox — files</h1>

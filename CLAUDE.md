@@ -16,6 +16,15 @@ For the canonical version of the navigation strategy, see
 and `.claude/skills/sima-atlas-navigator/SKILL.md` are adapters of that one
 document — keep edits in sync.
 
+## Your session on the code map
+
+`.claude/settings.json` runs `scripts/agent_live_hook.mjs` on Claude Code's
+events, in the background (`async`): one line per event in
+`atlas/run_state/agents/` (ignored by git) — the kind of work and the
+repo-relative file, never the prompt, a command's text or file content. The
+canvas's Map view shows each session on the file it works on. It never blocks
+or changes a tool call. Turn it off with `SIMA_LIVE_AGENTS=0`.
+
 ## If MCP didn't auto-register
 
 ```bash

@@ -1,6 +1,6 @@
 # Atlas Nightly Consolidation Report
 
-_Generated: 2026-11-28T01:02:52.234Z_
+_Generated: 2026-11-28T01:30:40.350Z_
 
 - ✅ ingestion_queue: ok
   - output: ingestion_queue: empty
@@ -18,7 +18,7 @@ _Generated: 2026-11-28T01:02:52.234Z_
   - output: build_code_graph --check: code_graph.json up-to-date
 - ✅ code_graph_drift: ok
 - ✅ code_graph_extractor_selftest: ok
-  - output: deterministic — sha256(82a690d07cbb…) matches across runs
+  - output: deterministic — sha256(e90fb9b74275…) matches across runs
 - ✅ code_graph_validator_selftest: ok
   - output: code_graph_validator.selftest: OK (8 test groups, all assertions green)
 - ✅ checks_append_endpoint_selftest: ok
@@ -30,9 +30,9 @@ _Generated: 2026-11-28T01:02:52.234Z_
 - ✅ openai_gemini_providers_selftest: ok
   - output: openai_gemini_providers.selftest: OK (5 test groups, all assertions green)
 - ✅ files_registry: ok
-  - output: Files registry validation: OK (alive=346, archived=4, dead=0)
+  - output: Files registry validation: OK (alive=350, archived=4, dead=0)
 - ✅ ownership: ok
-  - output: validate_ownership: OK — 204 files, each owned by exactly one block
+  - output: validate_ownership: OK — 207 files, each owned by exactly one block
 - ✅ housekeeping_sweep: ok
   - output: housekeeping_sweeper: 0 proposal(s) — see atlas/cleanup_proposals.md
 - ✅ projects_contracts: ok
@@ -52,7 +52,7 @@ _Generated: 2026-11-28T01:02:52.234Z_
 - ✅ desync_restore_selftest: ok
   - output: desync_restore.selftest: OK (2 groups, all assertions green)
 - ✅ verify_cache_selftest: ok
-  - output: (median hit lookup 20.5 ms)
+  - output: (median hit lookup 21.7 ms)
 - ✅ migrate_v1_v2_selftest: ok
   - output: migrate_v1_v2.selftest: OK (3 groups, all assertions green)
 - ✅ operator_profile_privacy_selftest: ok
@@ -80,7 +80,7 @@ _Generated: 2026-11-28T01:02:52.234Z_
 - ✅ atlas_selftest: ok
   - output: atlas_sync.selftest: OK
 - ✅ bootstrap_layered_smoke: ok
-  - output: atlas_bootstrap smoke: OK (layers=7, blocks=21, links=42)
+  - output: atlas_bootstrap smoke: OK (layers=7, blocks=21, links=39)
 - ✅ llm_gateway_selftest: ok
   - output: [llm-gateway] using provider=mock (explicit LLM_DEFAULT_PROVIDER)
 - ✅ pick_template_selftest: ok
@@ -88,7 +88,7 @@ _Generated: 2026-11-28T01:02:52.234Z_
 - ✅ operator_profile_selftest: ok
   - output: operator_profile.selftest: OK (7 test groups, all assertions green)
 - ✅ aggregate_operator_profile: ok
-  - output: operator_profile: live (done=13, invocations=14, traces=1090, proposals=12)
+  - output: operator_profile: live (done=13, invocations=14, traces=1268, proposals=14)
 - ✅ operator_profile_lessons_smoke: ok
   - output: operator_profile_lessons.smoke: OK (6 test groups, all assertions green)
 - ✅ operator_profile_inject_smoke: ok
@@ -111,6 +111,8 @@ _Generated: 2026-11-28T01:02:52.234Z_
   - output: user_docs_drift.selftest: OK (5 test groups, all assertions green)
 - ✅ run_state_selftest: ok
   - output: run_state.selftest: OK (8 test groups, all assertions green)
+- ✅ agents_live_selftest: ok
+  - output: agents_live.selftest: OK (7 groups)
 - ✅ agent_workspace_selftest: ok
   - output: agent_workspace.selftest: OK (7 test groups, all assertions green)
 - ✅ detect_stalled_runs: ok
@@ -194,12 +196,12 @@ _Generated: 2026-11-28T01:02:52.234Z_
 - ✅ docs_generators_selftest: ok
   - output: docs_generators.selftest: OK (3 groups, all assertions green)
 - ✅ verify_all_acceptance: ok
-  - output: verify_all_acceptance: 14 pass / 0 fail / 7 inconclusive (assertions: 98 pass / 0 fail / 40 skipped; cache 0 hit / 21 miss)
+  - output: verify_all_acceptance: 14 pass / 0 fail / 7 inconclusive (assertions: 99 pass / 0 fail / 40 skipped; cache 0 hit / 21 miss)
 - ✅ verify_done_blocks_still_green: ok
   - output: verify_done_blocks_still_green: checked=5 green=5 regressions=0 inconclusive=0
 - ✅ mcp_smoke_e2e: ok
   - output: mcp_smoke_e2e: OK (32 tools exercised)
 - ✅ intelligence_health: ok
-  - output: Intelligence health: 0.9048 (19/21)
+  - output: Intelligence health: 0.8571 (18/21)
 
-Summary: PASS (100/100)
+Summary: PASS (101/101)

@@ -20,6 +20,10 @@ stop-signals.
    atlas file is a connection to that block — `depends_on.md` when you need
    the data and there is no cycle, else `calls.md` — and a new atlas file goes
    into your `files.md` (R-8.16, R-8.17).
+   Claude Code sessions here show up on the code map: `.claude/settings.json`
+   runs `scripts/agent_live_hook.mjs` in the background, which records the
+   kind of work and the file (never the prompt or a command's text) in
+   `atlas/run_state/agents/`; `SIMA_LIVE_AGENTS=0` turns it off (R-8.20).
 
 2. **Read mission before code.** Standard order: `/atlas/project.md` →
    `/atlas/rules.md` → tech_stack → mission → acceptance → depends_on →

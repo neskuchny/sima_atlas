@@ -8,3 +8,4 @@
 - b.clarify: contract_draft_review
 - b.code-graph: code_map
 - b.db: atlas_state_store
+- b.agent-orchestrator: live_agents

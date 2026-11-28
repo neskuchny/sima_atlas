@@ -71,3 +71,10 @@ These files had no owner in any files.md, so the code-graph check never saw thei
 - atlas/context_packs/ [alive] (пакеты контекста для агента — build_context_pack.mjs)
 - atlas/schema_templates/ [alive] (шаблоны схем — отдаёт сервер)
 - atlas/ingestion_scratch/ [alive] (черновики разбора чатов — auto_sync_iteration.mjs)
+
+## R-8.20 — агенты на карте
+
+- scripts/agents_live.mjs [alive] (что делает каждый агент прямо сейчас: строка события из хука Claude Code, сборка состояния из журнала сессии, чтение журналов и активных прогонов Sima. Зачем: чтобы карта показывала, кто над каким файлом работает, со слов самих агентов)
+- scripts/agent_live_hook.mjs [alive] (хук Claude Code: дописывает одну строку события в atlas/run_state/agents/<сессия>.jsonl; в фоне, ничего не печатает, всегда выходит с 0. Зачем: чтобы агент сам сообщал карте, что он делает, не мешая ему)
+- tests/agents_live.selftest.mjs [alive] (7 групп: команды, событие → строка, сборка состояния в любом порядке, кто остаётся на карте, чтение источников, хук в копии репозитория, настройки)
+- .claude/settings.json [alive] (хуки Claude Code этого репозитория: agent_live_hook.mjs на 9 событий агента, в фоне)

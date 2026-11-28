@@ -300,6 +300,23 @@ export function entryPoints(repoRoot = ROOT, known = new Set(), pages = null) {
     const mcp = JSON.parse(read(path.join(repoRoot, '.mcp.json')));
     for (const [name, srv] of Object.entries(mcp.mcpServers || {})) for (const a of srv.args || []) if (/\.mjs$/.test(a)) add(a, { kind: 'mcp', name });
   } catch { /* no MCP config */ }
+  // R-8.20 — hooks: the agent itself starts these scripts on its events —
+  // Claude Code from .claude/settings*.json, Cursor from .cursor/hooks.json
+  const SCRIPT_IN = /(?:^|[\s"'/])((?:scripts|tests)\/[\w./-]+\.m?js)\b/g;
+  for (const f of ['settings.json', 'settings.local.json']) {
+    try {
+      const st = JSON.parse(read(path.join(repoRoot, '.claude', f)));
+      for (const [event, list] of Object.entries(st.hooks || {})) {
+        for (const m of list || []) for (const h of m.hooks || []) for (const x of String(h.command || '').matchAll(SCRIPT_IN)) add(x[1], { kind: 'hook', name: `Claude Code · ${event}` });
+      }
+    } catch { /* no Claude Code settings */ }
+  }
+  try {
+    const cur = JSON.parse(read(path.join(repoRoot, '.cursor', 'hooks.json')));
+    for (const [event, list] of Object.entries(cur.hooks || {})) {
+      for (const h of list || []) for (const x of String(h.command || '').matchAll(SCRIPT_IN)) add(x[1], { kind: 'hook', name: `Cursor · ${event}` });
+    }
+  } catch { /* no Cursor hooks */ }
   return runs;
 }
 
@@ -685,7 +702,11 @@ export function filePurpose(f, blockOf = () => null) {
       break;
     case 'command': {
       const starters = uniqFiles((f.startedBy || []).filter((x) => !x.runner));
-      const how = npm.length ? `: npm run ${npm[0]}` : f.runs.some((r) => r.kind === 'mcp') ? ': сервер инструментов для агентов (MCP)' : starters.length ? '' : `, которую запускают вручную: node ${f.path}`;
+      // R-8.20 — a hook: the agent starts it on its own events
+      const hookBy = {};
+      for (const r of f.runs.filter((x) => x.kind === 'hook')) { const [agent, event] = r.name.split(' · '); (hookBy[agent] = hookBy[agent] || []).push(event); }
+      const hooks = Object.entries(hookBy).map(([agent, evs]) => `${agent} ${evs.length > 2 ? `на ${pluralRu(evs.length, ['событие', 'события', 'событий'])} агента` : `на «${evs.join('», «')}»`}`).join(', ');
+      const how = npm.length ? `: npm run ${npm[0]}` : hooks ? `: хук ${hooks}` : f.runs.some((r) => r.kind === 'mcp') ? ': сервер инструментов для агентов (MCP)' : starters.length ? '' : `, которую запускают вручную: node ${f.path}`;
       text = `Команда${how}${nightly.length ? `${how ? ';' : ':'} шаг ночной проверки «${nightly[0]}»` : ''}${starters.length ? `${how || nightly.length ? '; ' : ': '}её запускает ${list(starters)} отдельным процессом` : ''}.`;
       if (f.runner) text += ` Дирижёр: запускает ${pluralRu(f.starts.length, ['скрипт', 'скрипта', 'скриптов'])} разных блоков.`;
       break;

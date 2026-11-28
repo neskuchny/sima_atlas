@@ -291,6 +291,16 @@ several blocks write has no owner. Check with
 `node scripts/validate_code_graph_vs_contracts.mjs --data-links`: it fails on
 an undeclared data link or a file without an owner.
 
+**Your session is on the map (R-8.20).** This repository's
+`.claude/settings.json` runs `scripts/agent_live_hook.mjs` on Claude Code's
+events, in the background. It appends one line per event to
+`atlas/run_state/agents/<session>.jsonl` (git ignores it): the kind of work
+(reading, editing, tests, a command), the repo-relative file, and whether a
+command was a test, a commit or a push — never your prompt, a command's text
+or file content. The code map shows you on the tile of the file you work on,
+and «waiting for you» while a permission prompt is open. It never blocks or
+changes a tool call; `SIMA_LIVE_AGENTS=0` turns it off.
+
 ---
 
 ## Stop-signals — when to stop and ask
