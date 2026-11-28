@@ -44,3 +44,4 @@ in checks.log + tasks.md):
 - atlas/blocks/b.user-docs-generator/provides.md [alive]
 - atlas/blocks/b.user-docs-generator/files.md [alive]
 - atlas/blocks/b.user-docs-generator/checks.log [alive]
+- atlas/blocks/b.user-docs-generator/decisions.log [alive] (R-8.18: почему у блока такие связи и решения — не отменять молча)

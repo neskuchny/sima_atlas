@@ -3711,3 +3711,7 @@ _no summary_
 - 2026-11-02T13:11:19.446Z: smoke e2e distillate
 - 2026-11-02T13:11:23.937Z: smoke e2e queued insight
 - 2026-11-02T13:11:23.996Z: smoke e2e distillate
+- 2026-11-28T00:41:18.894Z: smoke e2e queued insight
+- 2026-11-28T00:41:18.962Z: smoke e2e distillate
+- 2026-11-28T00:41:23.682Z: smoke e2e queued insight
+- 2026-11-28T00:41:23.736Z: smoke e2e distillate

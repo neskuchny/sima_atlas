@@ -15,7 +15,7 @@
 </style>
 </head><body>
 <h1>Sima Atlas Wiki</h1>
-<p><em>Auto-generated: 2026-11-02T13:11:24.139Z</em></p>
+<p><em>Auto-generated: 2026-11-28T00:41:23.883Z</em></p>
 <h2>Граф продукта</h2>
 <div class="mermaid">flowchart TB
   classDef done    fill:#dcfce7,stroke:#16a34a,color:#15803d;
@@ -77,7 +77,6 @@
   b_llm_gateway --&gt; b_db
   b_operator_profile_learner --&gt; b_db
   b_operator_profile_learner --&gt; b_core_sync
-  b_operator_profile_learner --&gt; b_agent_orchestrator
   b_operator_profile_learner --&gt; b_llm_gateway
   b_operator_profile_learner --&gt; b_docs
   b_acceptance_verifier_loop --&gt; b_db
@@ -86,7 +85,6 @@
   b_acceptance_verifier_loop --&gt; b_llm_gateway
   b_acceptance_verifier_loop --&gt; b_operator_profile_learner
   b_user_docs_generator --&gt; b_db
-  b_user_docs_generator --&gt; b_docs
   b_user_docs_generator --&gt; b_agent_orchestrator
   b_user_docs_generator --&gt; b_llm_gateway
   b_code_graph --&gt; b_db
@@ -1155,7 +1153,7 @@ evidence_spec:
 <li><strong>type</strong>: module</li>
 <li><strong>status</strong>: <code>done</code> — Phase I: verifier FAIL on A6 — profile-compliance UI badge (complianceWithProfile) was lost in the R-7.30 single-file→atlas_design refactor and not reimplemented. Genuine feature gap, honestly not done.</li>
 <li><strong>mvp</strong>: no</li>
-<li><strong>depends_on</strong>: <code>b.db</code>, <code>b.core-sync</code>, <code>b.agent-orchestrator</code>, <code>b.llm-gateway</code>, <code>b.docs</code></li>
+<li><strong>depends_on</strong>: <code>b.db</code>, <code>b.core-sync</code>, <code>b.llm-gateway</code>, <code>b.docs</code></li>
 <li><strong>tech_stack</strong>: <code>nodejs</code>, <code>esm</code>, <code>json</code></li>
 <li><strong>files</strong>: 16 (<code>atlas/blocks/b.operator-profile-learner/files.md</code>)</li>
 </ul>
@@ -1273,7 +1271,7 @@ evidence_spec:
 <hr/>
 <h2>Интеграция с уже существующими блоками</h2>
 <ul>
-<li><strong>depends_on</strong>: <code>b.db</code> (read), <code>b.core-sync</code> (read checks.log), <code>b.agent-orchestrator</code> (read invocations + write context-pack hints), <code>b.llm-gateway</code> (для on-demand failure analysis), <code>b.docs</code> (для рендеринга в wiki «карточка пользователя»).</li>
+<li><strong>depends<em>on</strong>: <code>b.db</code> (read), <code>b.core-sync</code> (read checks.log), <code>b.llm-gateway</code> (для on-demand failure analysis), <code>b.docs</code> (для рендеринга в wiki «карточка пользователя»). <code>b.agent-orchestrator</code> — не зависимость, а потребитель: подсказки профиля кладёт в контекст агента его код (<code>inject</em>context_pack.mjs</code>), журналы вызовов агентов ученик берёт из папок блоков, то есть из хранилища; приёмка A5 проверяет инъекцию, запуская скрипт оркестратора процессом (R-8.18).</li>
 <li><strong>provides</strong>: <code>operator<em>profile</code> (для inject</em>context<em>pack), <code>personal</em>templates</code> (для analyze<em>conversation</em>to<em>atlas), <code>personal</em>dont<em>use</code> (для guard</em>against_drift).</li>
 </ul>
 <hr/>
@@ -1398,7 +1396,6 @@ evidence_spec:
 <ul>
 <li>b.db: atlas<em>state</em>store</li>
 <li>b.core-sync: sync_report</li>
-<li>b.agent-orchestrator: pipeline_execution</li>
 <li>b.llm-gateway: llm<em>call</em>structured</li>
 <li>b.docs: wiki_bundle</li>
 </ul>
@@ -1461,6 +1458,7 @@ evidence_spec:
 <ul>
 <li>scripts/seed<em>operator</em>profile.mjs [alive]</li>
 <li>tests/operator<em>profile</em>privacy.selftest.mjs [alive] (R-8.11: acceptance A7 — .gitignore, the rules.md privacy rule, a PII scan of every committed profile file, and the scanner's own recall)</li>
+<li>atlas/blocks/b.operator-profile-learner/decisions.log [alive] (R-8.18: почему у блока такие связи и решения — не отменять молча)</li>
 </ul>
 <p><em>Sources: [mission](blocks/b.operator-profile-learner/mission.md) · [kpi](blocks/b.operator-profile-learner/kpi.md) · [acceptance](blocks/b.operator-profile-learner/acceptance.md) · [depends</em>on](blocks/b.operator-profile-learner/depends<em>on.md) · [provides](blocks/b.operator-profile-learner/provides.md) · [patterns](blocks/b.operator-profile-learner/patterns.md) · [files](blocks/b.operator-profile-learner/files.md)</em></p>
 <hr/>
@@ -1755,7 +1753,7 @@ evidence_spec:
 <li><strong>type</strong>: module</li>
 <li><strong>status</strong>: <code>wip</code> — R-8.07: демонтирован из done по rules.md #4. Acceptance зелёная (8/8) — машинерия генерации работает и покрыта selftest. KPI-1 (coverage) измерен и провален: atlas/docs/end-user/ пуста при двух user-facing блоках, покрытие 0/2. До done: произвести документы хотя бы для одного user-facing блока ЛИБО переформулировать KPI-1 на done-блоки (решение оператора, см. narrative).</li>
 <li><strong>mvp</strong>: no</li>
-<li><strong>depends_on</strong>: <code>b.db</code>, <code>b.docs</code>, <code>b.agent-orchestrator</code>, <code>b.llm-gateway</code></li>
+<li><strong>depends_on</strong>: <code>b.db</code>, <code>b.agent-orchestrator</code>, <code>b.llm-gateway</code></li>
 <li><strong>tech_stack</strong>: <code>nodejs</code>, <code>esm</code>, <code>markdown</code>, <code>playwright</code></li>
 <li><strong>files</strong>: 12 (<code>atlas/blocks/b.user-docs-generator/files.md</code>)</li>
 </ul>
@@ -1847,7 +1845,7 @@ atlas/projects/&lt;proj&gt;/docs/end-user/AUTOGENERATED.md  ← маркер «�
 <hr/>
 <h2>Интеграция с уже существующими блоками</h2>
 <ul>
-<li><strong>depends<em>on</strong>: <code>b.db</code> (read graph + project files), <code>b.docs</code> (общий wiki-pipeline), <code>b.agent-orchestrator</code> (cursor</em>observations + Playwright screenshots в будущем), <code>b.llm-gateway</code> (генерация текста через structured output).</li>
+<li><strong>depends<em>on</strong>: <code>b.db</code> (read graph + project files), <code>b.agent-orchestrator</code> (cursor</em>observations + Playwright screenshots в будущем), <code>b.llm-gateway</code> (генерация текста через structured output). <code>b.docs</code> — не зависимость, а потребитель (см. таблицу выше): генератор данных канваса читает <code>atlas/docs/end-user/_meta</code> и даёт блоку кнопку его документации; «общий wiki-pipeline» в коде так и не появился (R-8.18).</li>
 <li><strong>provides</strong>: <code>end<em>user</em>docs<em>set</code>, <code>user</em>docs<em>meta</code>, <code>tutorial</em>renderer</code>.</li>
 </ul>
 <hr/>
@@ -1963,7 +1961,6 @@ evidence_spec:
 <h1>b.user-docs-generator — depends_on</h1>
 <ul>
 <li>b.db: atlas<em>state</em>store</li>
-<li>b.docs: wiki_bundle</li>
 <li>b.agent-orchestrator: pipeline_execution</li>
 <li>b.llm-gateway: llm<em>call</em>structured</li>
 </ul>
@@ -2015,6 +2012,7 @@ evidence_spec:
 <li>atlas/blocks/b.user-docs-generator/provides.md [alive]</li>
 <li>atlas/blocks/b.user-docs-generator/files.md [alive]</li>
 <li>atlas/blocks/b.user-docs-generator/checks.log [alive]</li>
+<li>atlas/blocks/b.user-docs-generator/decisions.log [alive] (R-8.18: почему у блока такие связи и решения — не отменять молча)</li>
 </ul>
 <p><em>Sources: [mission](blocks/b.user-docs-generator/mission.md) · [kpi](blocks/b.user-docs-generator/kpi.md) · [acceptance](blocks/b.user-docs-generator/acceptance.md) · [depends</em>on](blocks/b.user-docs-generator/depends<em>on.md) · [provides](blocks/b.user-docs-generator/provides.md) · [patterns](blocks/b.user-docs-generator/patterns.md) · [files](blocks/b.user-docs-generator/files.md)</em></p>
 <hr/>
@@ -6486,6 +6484,10 @@ evidence_spec:
 <li>2026-11-02T13:11:19.446Z: smoke e2e distillate</li>
 <li>2026-11-02T13:11:23.937Z: smoke e2e queued insight</li>
 <li>2026-11-02T13:11:23.996Z: smoke e2e distillate</li>
+<li>2026-11-28T00:41:18.894Z: smoke e2e queued insight</li>
+<li>2026-11-28T00:41:18.962Z: smoke e2e distillate</li>
+<li>2026-11-28T00:41:23.682Z: smoke e2e queued insight</li>
+<li>2026-11-28T00:41:23.736Z: smoke e2e distillate</li>
 </ul>
 <h4>Files</h4>
 <h1>b.smoke-sandbox — files</h1>

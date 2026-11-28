@@ -360,20 +360,23 @@ try {
       "  if (req.method === 'GET' && req.url === '/atlas/map') { return res.end(JSON.stringify(buildMap())); }",
       "  if (req.method === 'GET' && req.url === '/atlas/sync') { return res.end(fs.readFileSync(path.join(ATLAS, 'sync_report.json'))); }",
       "  if (req.url === '/health') { return res.end('ok'); }",
+      "  if (req.url === '/atlas/job') { return res.end(execFileSync('node', ['scripts/job.mjs', '--json'])); }",
       '};',
     ].join('\n'));
+    w('scripts/job.mjs', "console.log('{}');\n");
     w('scripts/map.mjs', "export function buildMap() { return JSON.parse(fs.readFileSync(path.join(ATLAS, 'graph.json'), 'utf8')); }\n");
     w('scripts/sync.mjs', "fs.writeFileSync(path.join(ATLAS, 'sync_report.json'), '{}');\nfs.appendFileSync(path.join(ATLAS, 'shared.log'), 'a');\n");
     w('scripts/other.mjs', "fs.appendFileSync(path.join(ATLAS, 'shared.log'), 'b');\n");
     w('tests/t.selftest.mjs', "fs.writeFileSync(path.join(ATLAS, 'graph.json'), '{}');\n");
-    w('frontend/ui.js', "getJson('/atlas/map');\ngetJson('/atlas/sync');\n");
+    w('frontend/ui.js', "getJson('/atlas/map');\ngetJson('/atlas/sync');\npostJson('/atlas/job', {});\n");
     w('atlas/shared.log', '');
     w('atlas/graph.json', JSON.stringify({ layers: [{ id: 'l', name: 'L', order: 0 }], blocks: [
       { id: 'b.db', title: 'DB', layer: 'l', status: 'done', depends_on: [] },
       { id: 'b.cg', title: 'CG', layer: 'l', status: 'done', depends_on: ['b.db'] },
       { id: 'b.srv', title: 'Server', layer: 'l', status: 'done', depends_on: ['b.cg'] },
       { id: 'b.sync', title: 'Sync', layer: 'l', status: 'done', depends_on: [] },
-      { id: 'b.ui', title: 'UI', layer: 'l', status: 'done', depends_on: ['b.srv', 'b.cg', 'b.sync'] },
+      { id: 'b.ui', title: 'UI', layer: 'l', status: 'done', depends_on: ['b.srv', 'b.cg', 'b.sync', 'b.job'] },
+      { id: 'b.job', title: 'Job', layer: 'l', status: 'done', depends_on: [] },
     ] }));
     const imp = (from, to, names) => ({ external: false, from, resolved_to: to, line: 1, kind: 'static', specifiers: names.map((n) => ({ kind: 'named', name: n })) });
     w('atlas/code_graph.json', JSON.stringify({ files: {
@@ -383,6 +386,7 @@ try {
       'scripts/other.mjs': { owning_block: 'b.cg', exports: [], imports: [] },
       'tests/t.selftest.mjs': { owning_block: 'b.cg', exports: [], imports: [] },
       'frontend/ui.js': { owning_block: 'b.ui', exports: [], imports: [] },
+      'scripts/job.mjs': { owning_block: 'b.job', exports: [], imports: [] },
     } }));
     const m9 = buildCodeMap({ repoRoot: t9, atlasRoot: atlas, history: false });
     const F = (p) => m9.files.find((f) => f.path === p);
@@ -395,6 +399,8 @@ try {
     const viaSync = m9.links.find((l) => l.from === 'b.ui' && l.to === 'b.sync');
     check('g9: map — …and a route reading another block\'s file reaches that block', viaSync?.code.some((c) => c.kind === 'via' && c.route === 'GET /atlas/sync' && c.to_file === 'atlas/sync_report.json'), JSON.stringify(viaSync));
     check('g9: map — through-the-server entries do not stay on the files', m9.files.every((f) => !('via' in f)));
+    const viaJob = m9.links.find((l) => l.from === 'b.ui' && l.to === 'b.job');
+    check('g9: map — …and a route that starts another block\'s script reaches that block (R-8.18)', viaJob?.code.some((c) => c.kind === 'via' && c.route === 'POST /atlas/job' && c.to_file === 'scripts/job.mjs'), JSON.stringify(viaJob));
   } finally {
     fs.rmSync(t9, { recursive: true, force: true });
   }

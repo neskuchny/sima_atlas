@@ -896,12 +896,15 @@ export function buildCodeMap({ repoRoot = ROOT, atlasRoot = ATLAS, history = tru
 
   // R-8.16 — through the server: what each route's code uses (the imports it
   // names, the atlas files it touches), so a call to the route reaches them.
+  // R-8.18 — and the scripts it starts: «Sync» on the canvas posts
+  // /atlas/subagents/run, and that route runs the Sync Engine's schema syncer.
   const reach = new Map(); // `${server}|${route}` -> [{ to_file, to_block, names }]
   for (const [server, routes] of serverRoutes) {
     const sf = files.find((f) => f.path === server);
     if (!sf) continue;
     const lines = stripComments(sources.get(server)).split('\n');
     const imps = (cgFiles[server]?.imports || []).filter((i) => !i.external && i.resolved_to && blockOfFile.has(i.resolved_to));
+    const launched = spawnedScripts(sources.get(server)).filter((x) => blockOfFile.has(x.file) && !x.file.startsWith('tests/'));
     for (const r of routes) {
       const body = lines.slice(r.start - 1, r.end).join('\n');
       const hits = [];
@@ -912,6 +915,7 @@ export function buildCodeMap({ repoRoot = ROOT, atlasRoot = ATLAS, history = tru
       const touched = sf.data.filter((d) => d.owner && d.lines.some((l) => l >= r.start && l <= r.end));
       const named = touched.some((d) => d.key.startsWith('blocks/*/'));
       for (const d of touched) if (!(named && d.key === 'blocks/')) hits.push({ to_file: `atlas/${d.key}`, to_block: d.owner, names: [d.key] });
+      for (const x of launched) if (x.line >= r.start && x.line <= r.end && !hits.some((h) => h.to_file === x.file)) hits.push({ to_file: x.file, to_block: blockOfFile.get(x.file), names: [] });
       reach.set(`${server}|${r.name}`, hits);
     }
   }

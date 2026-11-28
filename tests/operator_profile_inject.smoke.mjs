@@ -56,28 +56,17 @@ function runInject(tmp, extraArgs = [], envExtra = {}) {
   });
 }
 
-// inject_context_pack uses script-relative ATLAS path. Override via ATLAS_ROOT
-// env? Let me check — actually the existing inject reads ATLAS = path.join(ROOT, 'atlas')
-// where ROOT is __dirname/.. (script-relative). The PR-5 addition reads from
-// the same ATLAS so it inherits the script-relative behavior. To make this
-// smoke independent of the real repo's atlas/, we point CWD to tmp and rely
-// on the inject script reading from the real repo's atlas — but block must
-// exist there.
+// inject_context_pack.mjs is a CLI script: no exports, and it runs the moment
+// it is loaded. So the smoke starts it as a process (runInject). It reads the
+// operator profile from the repository's own atlas/ (its ATLAS is relative to
+// the script), so a group that needs a particular profile swaps
+// atlas/operator_profile/profile.json for the run and restores it after.
 //
-// Simpler: copy our profile/lessons files into the real atlas/ briefly, run,
-// clean up. To keep this commit small, this smoke just exercises the rendering
-// LOGIC by directly importing the function — we verify the section text given
-// known inputs. Pure-function path test.
-
-import('../scripts/inject_context_pack.mjs').catch(() => {}); // Side-effect run when imported as main; here we just want module loaded for any exports.
-
-// Since inject_context_pack is a CLI script (no exports), we test via spawn
-// against the real repo's atlas/blocks/<id> using a known block, but with
-// ATLAS_ROOT-overridden profile/lessons. To do that cleanly we need the
-// script to honor ATLAS_ROOT for the profile path. Let me add that override
-// in the inject_context_pack itself by reading process.env.ATLAS_ROOT for the
-// operator_profile path specifically. For now, the smoke runs against the
-// real atlas/ with the real profile (currently warming_up → section absent).
+// R-8.18: a dynamic import of the script used to sit here, «to load any
+// exports». There are none: the import ran the real injection inside this
+// process after the groups finished, printed a context pack of the real atlas
+// after «OK», and made the code graph count this test as the learner
+// depending on the orchestrator — a false edge that closed a cycle.
 
 try {
   // ─── Group 1: warming_up profile → no Operator profile section.

@@ -1,6 +1,6 @@
 # Atlas Nightly Consolidation Report
 
-_Generated: 2026-11-02T13:10:36.591Z_
+_Generated: 2026-11-28T00:40:35.264Z_
 
 - ✅ ingestion_queue: ok
   - output: ingestion_queue: empty
@@ -18,7 +18,7 @@ _Generated: 2026-11-02T13:10:36.591Z_
   - output: build_code_graph --check: code_graph.json up-to-date
 - ✅ code_graph_drift: ok
 - ✅ code_graph_extractor_selftest: ok
-  - output: deterministic — sha256(54339af612c7…) matches across runs
+  - output: deterministic — sha256(7675aac2b071…) matches across runs
 - ✅ code_graph_validator_selftest: ok
   - output: code_graph_validator.selftest: OK (8 test groups, all assertions green)
 - ✅ checks_append_endpoint_selftest: ok
@@ -30,7 +30,7 @@ _Generated: 2026-11-02T13:10:36.591Z_
 - ✅ openai_gemini_providers_selftest: ok
   - output: openai_gemini_providers.selftest: OK (5 test groups, all assertions green)
 - ✅ files_registry: ok
-  - output: Files registry validation: OK (alive=344, archived=4, dead=0)
+  - output: Files registry validation: OK (alive=346, archived=4, dead=0)
 - ✅ ownership: ok
   - output: validate_ownership: OK — 204 files, each owned by exactly one block
 - ✅ housekeeping_sweep: ok
@@ -42,7 +42,7 @@ _Generated: 2026-11-02T13:10:36.591Z_
 - ✅ dependency_contracts: ok
   - output: Dependency contract validation: OK
 - ✅ dependency_graph: ok
-  - output: validate_dependency_graph: OK — 19 blocks, graph.json mirrors depends_on.md, no unjustified cycles, 1 justified cycle exemption(s) in use
+  - output: validate_dependency_graph: OK — 19 blocks, graph.json mirrors depends_on.md, no unjustified cycles
 - ✅ dependency_graph_selftest: ok
   - output: dependency_graph.selftest: OK (11 groups, all assertions green)
 - ✅ acceptance_assertions: ok
@@ -52,7 +52,7 @@ _Generated: 2026-11-02T13:10:36.591Z_
 - ✅ desync_restore_selftest: ok
   - output: desync_restore.selftest: OK (2 groups, all assertions green)
 - ✅ verify_cache_selftest: ok
-  - output: (median hit lookup 22.9 ms)
+  - output: (median hit lookup 17.9 ms)
 - ✅ migrate_v1_v2_selftest: ok
   - output: migrate_v1_v2.selftest: OK (3 groups, all assertions green)
 - ✅ operator_profile_privacy_selftest: ok
@@ -80,7 +80,7 @@ _Generated: 2026-11-02T13:10:36.591Z_
 - ✅ atlas_selftest: ok
   - output: atlas_sync.selftest: OK
 - ✅ bootstrap_layered_smoke: ok
-  - output: atlas_bootstrap smoke: OK (layers=7, blocks=21, links=40)
+  - output: atlas_bootstrap smoke: OK (layers=7, blocks=21, links=44)
 - ✅ llm_gateway_selftest: ok
   - output: [llm-gateway] using provider=mock (explicit LLM_DEFAULT_PROVIDER)
 - ✅ pick_template_selftest: ok
@@ -88,7 +88,7 @@ _Generated: 2026-11-02T13:10:36.591Z_
 - ✅ operator_profile_selftest: ok
   - output: operator_profile.selftest: OK (7 test groups, all assertions green)
 - ✅ aggregate_operator_profile: ok
-  - output: operator_profile: live (done=13, invocations=14, traces=734, proposals=8)
+  - output: operator_profile: live (done=13, invocations=14, traces=912, proposals=10)
 - ✅ operator_profile_lessons_smoke: ok
   - output: operator_profile_lessons.smoke: OK (6 test groups, all assertions green)
 - ✅ operator_profile_inject_smoke: ok

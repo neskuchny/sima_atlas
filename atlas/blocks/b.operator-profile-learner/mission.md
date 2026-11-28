@@ -140,7 +140,7 @@ atlas/operator_profile/
 
 ## Интеграция с уже существующими блоками
 
-- **depends_on**: `b.db` (read), `b.core-sync` (read checks.log), `b.agent-orchestrator` (read invocations + write context-pack hints), `b.llm-gateway` (для on-demand failure analysis), `b.docs` (для рендеринга в wiki «карточка пользователя»).
+- **depends_on**: `b.db` (read), `b.core-sync` (read checks.log), `b.llm-gateway` (для on-demand failure analysis), `b.docs` (для рендеринга в wiki «карточка пользователя»). `b.agent-orchestrator` — не зависимость, а потребитель: подсказки профиля кладёт в контекст агента его код (`inject_context_pack.mjs`), журналы вызовов агентов ученик берёт из папок блоков, то есть из хранилища; приёмка A5 проверяет инъекцию, запуская скрипт оркестратора процессом (R-8.18).
 - **provides**: `operator_profile` (для inject_context_pack), `personal_templates` (для analyze_conversation_to_atlas), `personal_dont_use` (для guard_against_drift).
 
 ---

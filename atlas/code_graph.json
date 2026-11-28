@@ -552,18 +552,6 @@
     {
       "examples": [
         {
-          "from_file": "tests/operator_profile_inject.smoke.mjs",
-          "kind": "dynamic",
-          "line": 72,
-          "to_file": "scripts/inject_context_pack.mjs"
-        }
-      ],
-      "from_block": "b.operator-profile-learner",
-      "to_block": "b.agent-orchestrator"
-    },
-    {
-      "examples": [
-        {
           "from_file": "scripts/analyze_lessons_from_history.mjs",
           "kind": "static",
           "line": 25,
@@ -2233,7 +2221,7 @@
         },
         {
           "kind": "named",
-          "line": 993,
+          "line": 997,
           "name": "readMapFile"
         }
       ],
@@ -9472,7 +9460,7 @@
         },
         {
           "kind": "named",
-          "line": 365,
+          "line": 367,
           "name": "buildMap"
         },
         {
@@ -12276,14 +12264,6 @@
               "name": "fileURLToPath"
             }
           ]
-        },
-        {
-          "external": false,
-          "from": "../scripts/inject_context_pack.mjs",
-          "kind": "dynamic",
-          "line": 72,
-          "resolved_to": "scripts/inject_context_pack.mjs",
-          "specifiers": []
         }
       ],
       "owning_block": "b.operator-profile-learner"

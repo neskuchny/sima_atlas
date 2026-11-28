@@ -393,8 +393,8 @@
       },
       "progress": {
         "tasks": {
-          "done": 21,
-          "total": 32
+          "done": 24,
+          "total": 35
         },
         "kpi": {
           "checked": 1,
@@ -862,13 +862,6 @@
     },
     {
       "from": "b.operator-profile-learner",
-      "to": "b.agent-orchestrator",
-      "kind": "data",
-      "label": "depends_on",
-      "biz": "Зависит от b.agent-orchestrator."
-    },
-    {
-      "from": "b.operator-profile-learner",
       "to": "b.llm-gateway",
       "kind": "data",
       "label": "depends_on",
@@ -922,13 +915,6 @@
       "kind": "data",
       "label": "depends_on",
       "biz": "Зависит от b.db."
-    },
-    {
-      "from": "b.user-docs-generator",
-      "to": "b.docs",
-      "kind": "data",
-      "label": "depends_on",
-      "biz": "Зависит от b.docs."
     },
     {
       "from": "b.user-docs-generator",
@@ -2565,6 +2551,33 @@
         "agent": null,
         "why": "",
         "accept": ""
+      },
+      {
+        "id": "T33",
+        "title": ". Ученик профиля → оркестратор: зависимость держал мёртвый динамический импорт в `tests/operator_profile_inject.smoke.mjs`; импорт убран, зависимость и исключение для цикла orchestrator ↔ learner — то",
+        "status": "done",
+        "priority": "P2",
+        "agent": null,
+        "why": "",
+        "accept": ""
+      },
+      {
+        "id": "T34",
+        "title": ". Генератор пользовательской документации → Docs Builder: в коде ничего, направление обратное и уже в calls.md Docs Builder; зависимость убрана, миссия генератора поправлена.",
+        "status": "done",
+        "priority": "P2",
+        "agent": null,
+        "why": "",
+        "accept": ""
+      },
+      {
+        "id": "T35",
+        "title": ". Интерфейс → Sync Engine оказалась настоящей: кнопка «Sync» зовёт `POST /atlas/subagents/run`, маршрут запускает `subagent_schema_syncer.mjs`. Проход «через сервер» теперь видит и процессы, которые з",
+        "status": "done",
+        "priority": "P2",
+        "agent": null,
+        "why": "",
+        "accept": ""
       }
     ],
     "b.desktop": [
@@ -3400,10 +3413,10 @@
     }
   ],
   "_meta": {
-    "generated_at": "2026-11-02T13:10:54.703Z",
+    "generated_at": "2026-11-28T00:40:52.681Z",
     "atlas_root": "atlas",
     "client_id": null,
     "block_count": 21,
-    "edge_count": 44
+    "edge_count": 42
   }
 }

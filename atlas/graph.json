@@ -265,7 +265,6 @@
       "depends_on": [
         "b.db",
         "b.core-sync",
-        "b.agent-orchestrator",
         "b.llm-gateway",
         "b.docs"
       ],
@@ -341,7 +340,6 @@
       "subschema_id": null,
       "depends_on": [
         "b.db",
-        "b.docs",
         "b.agent-orchestrator",
         "b.llm-gateway"
       ],

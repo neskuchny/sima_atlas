@@ -1,0 +1,1 @@
+2026-11-28T10:00:00Z | false_dependency_removed | R-8.18: убрана зависимость от b.docs (wiki_bundle). Код генератора не использует ничего из b.docs; направление обратное — генератор данных канваса (b.docs) читает atlas/docs/end-user/_meta, и это записано в calls.md блока b.docs. «Общий wiki-pipeline» из миссии в коде не появился.
