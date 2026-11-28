@@ -301,7 +301,8 @@ export function entryPoints(repoRoot = ROOT, known = new Set(), pages = null) {
     for (const [name, srv] of Object.entries(mcp.mcpServers || {})) for (const a of srv.args || []) if (/\.mjs$/.test(a)) add(a, { kind: 'mcp', name });
   } catch { /* no MCP config */ }
   // R-8.20 — hooks: the agent itself starts these scripts on its events —
-  // Claude Code from .claude/settings*.json, Cursor from .cursor/hooks.json
+  // Claude Code from .claude/settings*.json, Cursor from .cursor/hooks.json,
+  // Codex from .codex/hooks.json (R-8.22: Claude Code's shape)
   const SCRIPT_IN = /(?:^|[\s"'/])((?:scripts|tests)\/[\w./-]+\.m?js)\b/g;
   for (const f of ['settings.json', 'settings.local.json']) {
     try {
@@ -311,6 +312,12 @@ export function entryPoints(repoRoot = ROOT, known = new Set(), pages = null) {
       }
     } catch { /* no Claude Code settings */ }
   }
+  try {
+    const cx = JSON.parse(read(path.join(repoRoot, '.codex', 'hooks.json')));
+    for (const [event, list] of Object.entries(cx.hooks || {})) {
+      for (const m of list || []) for (const h of m.hooks || []) for (const x of String(h.command || '').matchAll(SCRIPT_IN)) add(x[1], { kind: 'hook', name: `Codex · ${event}` });
+    }
+  } catch { /* no Codex hooks */ }
   try {
     const cur = JSON.parse(read(path.join(repoRoot, '.cursor', 'hooks.json')));
     for (const [event, list] of Object.entries(cur.hooks || {})) {

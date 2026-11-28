@@ -31,6 +31,12 @@
 // Cursor as well; the reducer counts a doubled event once. An event bigger
 // than MAX_INPUT (a huge file a read hands over whole) is not logged.
 //
+// R-8.22 — Codex runs it from .codex/hooks.json as `--codex`, in the
+// background, into codex__<session>.jsonl. It prints nothing: Codex adds a
+// hook's text to the conversation on some events. A test, commit or push gets
+// its result from the session's own record (transcript_path), where the hook
+// waits up to 2 s for the command's exit code and keeps only that number.
+//
 // The input is read as a stream: an agent's hook gets a non-blocking pipe,
 // where a synchronous read of an event past ~64 KB (a test run's output, a
 // read file) fails with EAGAIN — before R-8.21 such an event was lost.
@@ -38,10 +44,15 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { eventFromHook, eventsFromCursor, isCursorPayload, sessionLogPath, cursorLogPath, sweepOldLogs } from './agents_live.mjs';
+import {
+  eventFromHook, eventsFromCursor, eventsFromCodex, isCursorPayload, commandFlags, waitForRolloutExitCode,
+  sessionLogPath, cursorLogPath, codexLogPath, sweepOldLogs,
+} from './agents_live.mjs';
 import { hookFlag, passAnswer, CURSOR_EVENTS } from './cursor_hook_io.mjs';
 
+const T0 = Date.now(); // the event's time — before anything is waited for
 const CURSOR = hookFlag(process.argv, 'cursor');
+const CODEX = process.argv.slice(2).includes('--codex');
 const MAX_INPUT = 16 * 1024 * 1024; // beforeReadFile hands over the whole file; past this it is not parsed
 if (CURSOR) {
   // the answer first: nothing below can turn into a blocked read or command
@@ -64,12 +75,20 @@ try {
       const ev = JSON.parse(raw.toString('utf8'));
       let lines = [];
       let file = null;
-      if (!ev || typeof ev !== 'object') { /* JSON, but not an event: nothing to log */ } else if (CURSOR || isCursorPayload(ev)) {
+      if (!ev || typeof ev !== 'object') { /* JSON, but not an event: nothing to log */ } else if (CODEX) {
+        let exitCode = null;
+        if (ev.hook_event_name === 'PostToolUse' && ev.tool_name === 'Bash') {
+          const f = commandFlags(typeof ev.tool_input?.command === 'string' ? ev.tool_input.command : '');
+          if (f.test || f.commit || f.push) exitCode = await waitForRolloutExitCode(ev.transcript_path, ev.tool_use_id);
+        }
+        lines = eventsFromCodex(ev, { repoRoot, now: T0, exitCode });
+        if (ev.session_id) file = codexLogPath(atlasRoot, ev.session_id);
+      } else if (CURSOR || isCursorPayload(ev)) {
         const id = ev.conversation_id || ev.session_id;
-        lines = CURSOR || CURSOR_EVENTS.has(ev.hook_event_name) ? eventsFromCursor(ev, { repoRoot, event: CURSOR }) : [eventFromHook({ ...ev, session_id: id }, { repoRoot })].filter(Boolean);
+        lines = CURSOR || CURSOR_EVENTS.has(ev.hook_event_name) ? eventsFromCursor(ev, { repoRoot, event: CURSOR, now: T0 }) : [eventFromHook({ ...ev, session_id: id }, { repoRoot, now: T0 })].filter(Boolean);
         if (id) file = cursorLogPath(atlasRoot, id);
       } else {
-        const line = eventFromHook(ev, { repoRoot });
+        const line = eventFromHook(ev, { repoRoot, now: T0 });
         if (line) { lines = [line]; file = sessionLogPath(atlasRoot, ev.session_id); }
       }
       if (file && lines.length) {

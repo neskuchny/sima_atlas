@@ -167,7 +167,7 @@
       },
       "progress": {
         "tasks": {
-          "done": 10,
+          "done": 11,
           "total": 14
         },
         "kpi": {
@@ -395,8 +395,8 @@
       },
       "progress": {
         "tasks": {
-          "done": 28,
-          "total": 39
+          "done": 29,
+          "total": 40
         },
         "kpi": {
           "checked": 1,
@@ -1416,8 +1416,8 @@
       },
       {
         "id": "T20.5",
-        "title": "Codex на карте: у Codex нет хуков — читать его файлы сессий (`~/.codex/sessions`).",
-        "status": "todo",
+        "title": "Codex на карте (R-8.22): у Codex всё-таки есть хуки (`.codex/hooks.json`, формат Claude Code) — `agent_live_hook.mjs --codex` на 10 событиях; чтение через shell и правки apply_patch — на файлах, итог ",
+        "status": "done",
         "priority": "P2",
         "agent": null,
         "why": "",
@@ -2640,6 +2640,15 @@
         "agent": null,
         "why": "",
         "accept": ""
+      },
+      {
+        "id": "T40",
+        "title": ". Карта знает хуки Codex: скрипты из .codex/hooks.json (формат Claude Code) — точки входа «хук · Codex · <событие>».",
+        "status": "done",
+        "priority": "P2",
+        "agent": null,
+        "why": "",
+        "accept": ""
       }
     ],
     "b.desktop": [
@@ -3475,7 +3484,7 @@
     }
   ],
   "_meta": {
-    "generated_at": "2026-11-28T02:20:22.583Z",
+    "generated_at": "2026-11-28T08:23:13.754Z",
     "atlas_root": "atlas",
     "client_id": null,
     "block_count": 21,

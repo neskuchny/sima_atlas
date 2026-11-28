@@ -202,6 +202,8 @@ cwd = "/absolute/path/to/sima_atlas"
 
 > The exact Codex config syntax can shift between versions. If this format doesn't work — check `codex mcp --help` and `codex --version`, and send a PR with the current shape.
 
+**Hooks: your Codex session on the code map** (R-8.22). This repository's `.codex/hooks.json` runs `scripts/agent_live_hook.mjs --codex` on ten Codex events (session start and end, prompts, tool calls before and after, permission requests, compaction, subagents, stop, interrupt). Codex loads a project's hooks only in a trusted project, and runs each new or changed hook only once you trust it: open `/hooks` in Codex and trust them. Then the canvas's Map view shows the session on the file it reads or edits, «waiting for you» while Codex asks for approval, and whether its tests passed — that last one from the exit code in the session's own record (`transcript_path`), which the hook reads and keeps only the number of; no exit code there, no result. The hook runs in the background, prints nothing, records the kind of work and the repo-relative file only (never the prompt, a command or its output) in `atlas/run_state/agents/codex__<session>.jsonl` (ignored by git); `SIMA_LIVE_AGENTS=0` turns it off. Hooks find the repository by `git rev-parse --show-toplevel`.
+
 **Auto-ingest Codex chats into Sima** (R-7.97). `sima_watch_chats` reads `~/.codex/sessions/*.jsonl` (and `~/.codex/history/` as a fallback). Handles three line shapes: structured message content blocks, flat `{role, content: "..."}`, and the older streaming `input_text` / `output_text` chunks (auto-merged into clean turns). Override with `CODEX_SESSIONS_DIR=/path/to/sessions`. Try it: `node scripts/sima_watch_chats.mjs --once --source codex --json`.
 
 ---

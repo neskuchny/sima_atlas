@@ -20,12 +20,13 @@ stop-signals.
    atlas file is a connection to that block — `depends_on.md` when you need
    the data and there is no cycle, else `calls.md` — and a new atlas file goes
    into your `files.md` (R-8.16, R-8.17).
-   Claude Code sessions and Cursor chats here show up on the code map:
-   `.claude/settings.json` and `.cursor/hooks.json` run
-   `scripts/agent_live_hook.mjs`, which records the kind of work and the file
-   (never the prompt, a command's text or its output) in
-   `atlas/run_state/agents/`; `SIMA_LIVE_AGENTS=0` turns it off (R-8.20,
-   R-8.21). In Cursor the hooks keep to its protocol — the event is JSON on
+   Claude Code sessions, Cursor chats and Codex sessions here show up on the
+   code map: `.claude/settings.json`, `.cursor/hooks.json` and
+   `.codex/hooks.json` run `scripts/agent_live_hook.mjs`, which records the
+   kind of work and the file (never the prompt, a command's text or its
+   output) in `atlas/run_state/agents/`; `SIMA_LIVE_AGENTS=0` turns it off
+   (R-8.20 – R-8.22). Codex runs the project's hooks once you trust them in
+   `/hooks`; the hook prints nothing, so it adds nothing to your conversation. In Cursor the hooks keep to its protocol — the event is JSON on
    stdin; a hook refuses a command the stack forbids with `deny` and never
    answers `allow` for a command: your own approval decides
    (`scripts/cursor_hook_io.mjs`).

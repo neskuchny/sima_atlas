@@ -15,17 +15,17 @@
         "expect_in_stdout": "OK"
       },
       "verdict": "pass",
-      "evidence": "node scripts/validate_cursor_hooks.mjs → exit 0 (55ms); first line: \"cursor hooks validation: OK (10 events, 14 commands)\"",
+      "evidence": "node scripts/validate_cursor_hooks.mjs → exit 0 (34ms); first line: \"cursor hooks validation: OK (10 events, 14 commands)\"",
       "reasoning": "shell exit code 0 and stdout matches /OK/",
       "raw": {
         "cmd": "node scripts/validate_cursor_hooks.mjs",
         "exit_code": 0,
         "stdout": "cursor hooks validation: OK (10 events, 14 commands)\n",
         "stderr": "",
-        "duration_ms": 55,
+        "duration_ms": 34,
         "timed_out": false
       },
-      "duration_ms": 55
+      "duration_ms": 34
     },
     {
       "id": "A2",
@@ -39,17 +39,17 @@
         "expect_in_stdout": "OK"
       },
       "verdict": "pass",
-      "evidence": "node tests/cursor_hooks_actions.test.mjs → exit 0 (2170ms); first line: \"cursor_hooks_actions.test: OK (19 cases)\"",
+      "evidence": "node tests/cursor_hooks_actions.test.mjs → exit 0 (1349ms); first line: \"cursor_hooks_actions.test: OK (19 cases)\"",
       "reasoning": "shell exit code 0 and stdout matches /OK/",
       "raw": {
         "cmd": "node tests/cursor_hooks_actions.test.mjs",
         "exit_code": 0,
         "stdout": "cursor_hooks_actions.test: OK (19 cases)\n",
         "stderr": "",
-        "duration_ms": 2170,
+        "duration_ms": 1349,
         "timed_out": false
       },
-      "duration_ms": 2170
+      "duration_ms": 1349
     },
     {
       "id": "A3",
@@ -63,17 +63,17 @@
         "expect_in_stdout": "19 cases"
       },
       "verdict": "pass",
-      "evidence": "node tests/cursor_hooks_actions.test.mjs → exit 0 (2126ms); first line: \"cursor_hooks_actions.test: OK (19 cases)\"",
+      "evidence": "node tests/cursor_hooks_actions.test.mjs → exit 0 (1442ms); first line: \"cursor_hooks_actions.test: OK (19 cases)\"",
       "reasoning": "shell exit code 0 and stdout matches /19 cases/",
       "raw": {
         "cmd": "node tests/cursor_hooks_actions.test.mjs",
         "exit_code": 0,
         "stdout": "cursor_hooks_actions.test: OK (19 cases)\n",
         "stderr": "",
-        "duration_ms": 2126,
+        "duration_ms": 1442,
         "timed_out": false
       },
-      "duration_ms": 2126
+      "duration_ms": 1442
     },
     {
       "id": "A4",
@@ -87,17 +87,17 @@
         "expect_in_stdout": "OK"
       },
       "verdict": "pass",
-      "evidence": "node tests/cursor_hooks_actions.test.mjs → exit 0 (2116ms); first line: \"cursor_hooks_actions.test: OK (19 cases)\"",
+      "evidence": "node tests/cursor_hooks_actions.test.mjs → exit 0 (1408ms); first line: \"cursor_hooks_actions.test: OK (19 cases)\"",
       "reasoning": "shell exit code 0 and stdout matches /OK/",
       "raw": {
         "cmd": "node tests/cursor_hooks_actions.test.mjs",
         "exit_code": 0,
         "stdout": "cursor_hooks_actions.test: OK (19 cases)\n",
         "stderr": "",
-        "duration_ms": 2116,
+        "duration_ms": 1408,
         "timed_out": false
       },
-      "duration_ms": 2116
+      "duration_ms": 1408
     },
     {
       "id": "A5",
@@ -111,17 +111,17 @@
         "expect_in_stdout": "OK"
       },
       "verdict": "pass",
-      "evidence": "node tests/cursor_live.headless.smoke.mjs → exit 0 (2681ms); first line: \"cursor_live.headless.smoke: OK (5 phases — hooks valid, drift guard refuses and stays silent otherwise, file-edit logged, context at session start, detailed suite green)\"",
+      "evidence": "node tests/cursor_live.headless.smoke.mjs → exit 0 (1778ms); first line: \"cursor_live.headless.smoke: OK (5 phases — hooks valid, drift guard refuses and stays silent otherwise, file-edit logged, context at session start, detailed suite green)\"",
       "reasoning": "shell exit code 0 and stdout matches /OK/",
       "raw": {
         "cmd": "node tests/cursor_live.headless.smoke.mjs",
         "exit_code": 0,
         "stdout": "cursor_live.headless.smoke: OK (5 phases — hooks valid, drift guard refuses and stays silent otherwise, file-edit logged, context at session start, detailed suite green)\n",
         "stderr": "",
-        "duration_ms": 2681,
+        "duration_ms": 1778,
         "timed_out": false
       },
-      "duration_ms": 2681
+      "duration_ms": 1778
     },
     {
       "id": "A6",
@@ -157,17 +157,17 @@
         "expect_in_stdout": "OK"
       },
       "verdict": "pass",
-      "evidence": "node scripts/validate_agent_parity.mjs → exit 0 (51ms); first line: \"Agent parity validation: OK\"",
+      "evidence": "node scripts/validate_agent_parity.mjs → exit 0 (34ms); first line: \"Agent parity validation: OK\"",
       "reasoning": "shell exit code 0 and stdout matches /OK/",
       "raw": {
         "cmd": "node scripts/validate_agent_parity.mjs",
         "exit_code": 0,
         "stdout": "Agent parity validation: OK\n",
         "stderr": "",
-        "duration_ms": 51,
+        "duration_ms": 34,
         "timed_out": false
       },
-      "duration_ms": 51
+      "duration_ms": 34
     },
     {
       "id": "A8",
@@ -181,17 +181,17 @@
         "expect_in_stdout": "OK"
       },
       "verdict": "pass",
-      "evidence": "node tests/frame_gate_flow.selftest.mjs → exit 0 (2234ms); first line: \"frame_gate_flow.selftest: OK (3 groups, all assertions green)\"",
+      "evidence": "node tests/frame_gate_flow.selftest.mjs → exit 0 (1376ms); first line: \"frame_gate_flow.selftest: OK (3 groups, all assertions green)\"",
       "reasoning": "shell exit code 0 and stdout matches /OK/",
       "raw": {
         "cmd": "node tests/frame_gate_flow.selftest.mjs",
         "exit_code": 0,
         "stdout": "frame_gate_flow.selftest: OK (3 groups, all assertions green)\n",
         "stderr": "",
-        "duration_ms": 2234,
+        "duration_ms": 1376,
         "timed_out": false
       },
-      "duration_ms": 2234
+      "duration_ms": 1376
     },
     {
       "id": "A9",
@@ -205,41 +205,41 @@
         "expect_in_stdout": "OK"
       },
       "verdict": "pass",
-      "evidence": "node tests/agent_loop_budget.selftest.mjs → exit 0 (65ms); first line: \"agent_loop_budget.selftest: OK (2 groups, all assertions green)\"",
+      "evidence": "node tests/agent_loop_budget.selftest.mjs → exit 0 (36ms); first line: \"agent_loop_budget.selftest: OK (2 groups, all assertions green)\"",
       "reasoning": "shell exit code 0 and stdout matches /OK/",
       "raw": {
         "cmd": "node tests/agent_loop_budget.selftest.mjs",
         "exit_code": 0,
         "stdout": "agent_loop_budget.selftest: OK (2 groups, all assertions green)\n",
         "stderr": "",
-        "duration_ms": 65,
+        "duration_ms": 36,
         "timed_out": false
       },
-      "duration_ms": 65
+      "duration_ms": 36
     },
     {
       "id": "A10",
-      "label": "agents on the map, R-8.20, R-8.21",
-      "text": "Агент сам сообщает карте, что он делает, и не мешает работе: хук Claude Code и хук Cursor пишут строку на событие (вид работы и файл в репозитории — без текста запроса, команды, содержимого файлов и вывода команд) и выходят с 0 при любом входе; состояние собирается правильно в любом порядке событий; ждущий разрешения агент виден как «ждёт вас», пока инструмент не выполнится. Cursor (R-8.21): каждое событие получает ответ, который нужен Cursor, — «allow» только на чтение файла, на команду никогда; итог теста — только по коду выхода; целый чат через команды настоящего `.cursor/hooks.json` появляется на карте как Cursor; большое событие (длинный вывод тестов) не теряется.",
+      "label": "agents on the map, R-8.20, R-8.21, R-8.22",
+      "text": "Агент сам сообщает карте, что он делает, и не мешает работе: хуки Claude Code, Cursor и Codex пишут строку на событие (вид работы и файл в репозитории — без текста запроса, команды, содержимого файлов и вывода команд) и выходят с 0 при любом входе; состояние собирается правильно в любом порядке событий; ждущий разрешения агент виден как «ждёт вас», пока инструмент не выполнится. Cursor (R-8.21): каждое событие получает ответ, который нужен Cursor, — «allow» только на чтение файла, на команду никогда; итог теста — только по коду выхода; целый чат через команды настоящего `.cursor/hooks.json` появляется на карте как Cursor; большое событие (длинный вывод тестов) не теряется. Codex (R-8.22): хук не печатает ничего; простая команда чтения файла репозитория — «читает этот файл», apply_patch — правка файлов из его заголовков; итог теста — только по коду выхода из записи сессии, по id вызова; «ждёт вас» на запросе разрешения, «остановлен вами» на прерывании; целая сессия через команды настоящего `.codex/hooks.json` появляется на карте как Codex.",
       "checked": true,
       "line": 65,
       "evidence_kind": "selftest_run",
       "evidence_spec": {
         "cmd": "node tests/agents_live.selftest.mjs",
-        "expect_in_stdout": "OK [(]8 groups[)]"
+        "expect_in_stdout": "OK [(]9 groups[)]"
       },
       "verdict": "pass",
-      "evidence": "node tests/agents_live.selftest.mjs → exit 0 (1534ms); first line: \"agents_live.selftest: OK (8 groups)\"",
-      "reasoning": "shell exit code 0 and stdout matches /OK [(]8 groups[)]/",
+      "evidence": "node tests/agents_live.selftest.mjs → exit 0 (1932ms); first line: \"agents_live.selftest: OK (9 groups)\"",
+      "reasoning": "shell exit code 0 and stdout matches /OK [(]9 groups[)]/",
       "raw": {
         "cmd": "node tests/agents_live.selftest.mjs",
         "exit_code": 0,
-        "stdout": "agents_live.selftest: OK (8 groups)\n",
+        "stdout": "agents_live.selftest: OK (9 groups)\n",
         "stderr": "",
-        "duration_ms": 1534,
+        "duration_ms": 1932,
         "timed_out": false
       },
-      "duration_ms": 1534
+      "duration_ms": 1932
     }
   ],
   "counts": {
@@ -248,11 +248,11 @@
     "skipped": 1
   },
   "verdict": "pass",
-  "duration_ms": 13034,
-  "checked_at": "2026-11-28T02:20:45.403Z",
+  "duration_ms": 9390,
+  "checked_at": "2026-11-28T08:23:29.247Z",
   "cache": {
     "hit": false,
-    "reason": "code changed (a commit, or a changed / new file outside atlas/)",
-    "lookup_ms": 26.512711
+    "reason": "code changed (a commit, or a changed / new file outside atlas/); a contract, graph.json or project rules changed",
+    "lookup_ms": 15.983348
   }
 }

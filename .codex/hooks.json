@@ -1,0 +1,133 @@
+{
+  "description": "Sima Atlas: this repository's Codex sessions on the code map. scripts/agent_live_hook.mjs records the kind of work and the repo-relative file - never the prompt, a command or its output - in atlas/run_state/agents/ (ignored by git). In the background; it never blocks or answers a tool call. SIMA_LIVE_AGENTS=0 turns it off.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$(git rev-parse --show-toplevel 2>/dev/null || pwd)/scripts/agent_live_hook.mjs\" --codex",
+            "commandWindows": "node scripts/agent_live_hook.mjs --codex",
+            "async": true,
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$(git rev-parse --show-toplevel 2>/dev/null || pwd)/scripts/agent_live_hook.mjs\" --codex",
+            "commandWindows": "node scripts/agent_live_hook.mjs --codex",
+            "async": true,
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$(git rev-parse --show-toplevel 2>/dev/null || pwd)/scripts/agent_live_hook.mjs\" --codex",
+            "commandWindows": "node scripts/agent_live_hook.mjs --codex",
+            "async": true,
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PermissionRequest": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$(git rev-parse --show-toplevel 2>/dev/null || pwd)/scripts/agent_live_hook.mjs\" --codex",
+            "commandWindows": "node scripts/agent_live_hook.mjs --codex",
+            "async": true,
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$(git rev-parse --show-toplevel 2>/dev/null || pwd)/scripts/agent_live_hook.mjs\" --codex",
+            "commandWindows": "node scripts/agent_live_hook.mjs --codex",
+            "async": true,
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$(git rev-parse --show-toplevel 2>/dev/null || pwd)/scripts/agent_live_hook.mjs\" --codex",
+            "commandWindows": "node scripts/agent_live_hook.mjs --codex",
+            "async": true,
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$(git rev-parse --show-toplevel 2>/dev/null || pwd)/scripts/agent_live_hook.mjs\" --codex",
+            "commandWindows": "node scripts/agent_live_hook.mjs --codex",
+            "async": true,
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$(git rev-parse --show-toplevel 2>/dev/null || pwd)/scripts/agent_live_hook.mjs\" --codex",
+            "commandWindows": "node scripts/agent_live_hook.mjs --codex",
+            "async": true,
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Interrupt": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$(git rev-parse --show-toplevel 2>/dev/null || pwd)/scripts/agent_live_hook.mjs\" --codex",
+            "commandWindows": "node scripts/agent_live_hook.mjs --codex",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$(git rev-parse --show-toplevel 2>/dev/null || pwd)/scripts/agent_live_hook.mjs\" --codex",
+            "commandWindows": "node scripts/agent_live_hook.mjs --codex",
+            "timeout": 3
+          }
+        ]
+      }
+    ]
+  }
+}

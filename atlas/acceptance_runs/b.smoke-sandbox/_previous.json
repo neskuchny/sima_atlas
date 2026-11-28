@@ -65,17 +65,17 @@
         "expect_in_stdout": "OK"
       },
       "verdict": "pass",
-      "evidence": "node scripts/mcp_smoke_e2e.mjs → exit 0 (2232ms); first line: \"mcp_smoke_e2e: OK (32 tools exercised)\"",
+      "evidence": "node scripts/mcp_smoke_e2e.mjs → exit 0 (1963ms); first line: \"mcp_smoke_e2e: OK (32 tools exercised)\"",
       "reasoning": "shell exit code 0 and stdout matches /OK/",
       "raw": {
         "cmd": "node scripts/mcp_smoke_e2e.mjs",
         "exit_code": 0,
         "stdout": "mcp_smoke_e2e: OK (32 tools exercised)\n",
         "stderr": "",
-        "duration_ms": 2232,
+        "duration_ms": 1963,
         "timed_out": false
       },
-      "duration_ms": 2232
+      "duration_ms": 1963
     }
   ],
   "counts": {
@@ -84,11 +84,11 @@
     "skipped": 0
   },
   "verdict": "pass",
-  "duration_ms": 2237,
-  "checked_at": "2026-11-28T02:18:26.632Z",
+  "duration_ms": 1968,
+  "checked_at": "2026-11-28T02:20:57.771Z",
   "cache": {
     "hit": false,
-    "reason": "code changed (a commit, or a changed / new file outside atlas/); a contract, graph.json or project rules changed",
-    "lookup_ms": 24.974405
+    "reason": "code changed (a commit, or a changed / new file outside atlas/)",
+    "lookup_ms": 25.310123
   }
 }

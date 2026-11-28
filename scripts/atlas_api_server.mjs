@@ -583,11 +583,12 @@ const server = http.createServer((req, res) => {
   // without it an empty map would look like «nobody is working».
   if (req.method === 'GET' && req.url === '/atlas/agents/live') {
     try {
-      const { agents, hookSeen, claudeSeen, cursorSeen } = readLiveAgents({ atlasRoot: ATLAS });
+      const { agents, hookSeen, claudeSeen, cursorSeen, codexSeen } = readLiveAgents({ atlasRoot: ATLAS });
       const names = (f) => { try { return fs.readFileSync(path.join(ROOT, f), 'utf8').includes('agent_live_hook.mjs'); } catch { return false; } };
       const claude = names('.claude/settings.json') || names('.claude/settings.local.json');
       const cursor = names('.cursor/hooks.json'); // R-8.21
-      return json(res, 200, { ok: true, now: Date.now(), agents, hook: { installed: claude || cursor, seen: hookSeen, claude: { installed: claude, seen: claudeSeen }, cursor: { installed: cursor, seen: cursorSeen } } });
+      const codex = names('.codex/hooks.json'); // R-8.22 — Codex runs a new hook only once you trust it in /hooks
+      return json(res, 200, { ok: true, now: Date.now(), agents, hook: { installed: claude || cursor || codex, seen: hookSeen, claude: { installed: claude, seen: claudeSeen }, cursor: { installed: cursor, seen: cursorSeen }, codex: { installed: codex, seen: codexSeen } } });
     } catch (e) {
       return json(res, 200, { ok: false, error: String(e.message || e) });
     }

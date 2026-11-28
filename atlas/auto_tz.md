@@ -75,6 +75,10 @@ _Each section is built from `atlas/blocks/<id>/mission.md` + `tasks.md`. Regener
 - [x] Инспектор: «Агенты сейчас» с местом, правками, неудачами, тестами, коммитом; ждущий разрешения агент — в «Нужно вам»; честная пустота: хук не подключён / ещё не сообщал / никто не работает / сервер не ответил.
 - [x] Опрос раз в 2,5 с, только пока карта открыта и вкладка видна; перерисовка — только когда что-то изменилось.
 
+## R-8.22 — Codex на карте (сделано)
+- [x] Фишка Codex «Cx»; состояние «остановлен вами» (■) для прерванного хода — Codex и Cursor.
+- [x] Пустая карта называет хуки всех трёх агентов и напоминает про одобрение хука Codex в /hooks.
+
 _Sources: [mission](blocks/b.ui-control/mission.md) · [kpi](blocks/b.ui-control/kpi.md) · [acceptance](blocks/b.ui-control/acceptance.md) · [tasks](blocks/b.ui-control/tasks.md)_
 
 ## b.core-sync (done)
@@ -233,6 +237,7 @@ ai
 3. **`validate_cursor_hooks.mjs`** — gate в nightly: события и ключи, которые документирует Cursor; наши скрипты в режиме хука для своего события; без failClosed на наших; наши записи совпадают с генератором; `--json` для индикатора в шапке холста.
 4. **Integration test** `tests/cursor_hooks_actions.test.mjs` (19 случаев): три скрипта из терминала и так, как их запускает Cursor; ловит каждый способ сломать протокол; генератор сохраняет чужие хуки.
 5. **AGENTS.md / CLAUDE.md** генерируются `scripts/generate_agent_contracts.mjs` и одинаковы для всех агентов.
+6. **Агенты на карте** (R-8.20–R-8.22): каждый агент сам сообщает, что делает, через свой хук — Claude Code (`.claude/settings.json`), Cursor (`.cursor/hooks.json`), Codex (`.codex/hooks.json`); карта кода показывает, кто на каком файле, кто ждёт человека и чем кончились тесты (`GET /atlas/agents/live`).
 
 ## Что осталось до done
 - Live-проверка с реальным Cursor в IDE: запустить пример pip-команды, убедиться, что она блокируется в реальном окружении, а чат появляется на карте (сейчас — в тестах, которые запускают команды `.cursor/hooks.json` так, как Cursor; см. `atlas/ops/cursor_live_test.md`).
@@ -271,7 +276,7 @@ ai
 - [x] T20.2: `scripts/agents_live.mjs` — сборка состояния из журнала (в любом порядке событий), кто остаётся на карте, активные прогоны Sima на своих блоках.
 - [x] T20.3: `GET /atlas/agents/live` — агенты и честный ответ, подключён ли хук и сообщал ли он.
 - [x] T20.4: Cursor на карте (R-8.21): хуки читают событие из JSON на входе и отвечают по протоколу Cursor (`scripts/cursor_hook_io.mjs`); `agent_live_hook.mjs --cursor=<событие>` на 10 событиях `.cursor/hooks.json` — чат Cursor на карте как агент «Cu», итог тестов по коду выхода; наблюдения правок помечены `via`.
-- [ ] T20.5: Codex на карте: у Codex нет хуков — читать его файлы сессий (`~/.codex/sessions`).
+- [x] T20.5: Codex на карте (R-8.22): у Codex всё-таки есть хуки (`.codex/hooks.json`, формат Claude Code) — `agent_live_hook.mjs --codex` на 10 событиях; чтение через shell и правки apply_patch — на файлах, итог тестов — по коду выхода из записи сессии; хуки нужно один раз одобрить в `/hooks`. Файлы сессий читать не понадобилось.
 
 _Sources: [mission](blocks/b.agent-orchestrator/mission.md) · [kpi](blocks/b.agent-orchestrator/kpi.md) · [acceptance](blocks/b.agent-orchestrator/acceptance.md) · [tasks](blocks/b.agent-orchestrator/tasks.md)_
 
@@ -1221,6 +1226,9 @@ data
 
 ## R-8.20 — хуки как точки входа (сделано)
 - [x] T39. Карта знает, что скрипты хуков запускает сам агент: .claude/settings*.json (Claude Code) и .cursor/hooks.json (Cursor) — точки входа вида «хук», а не «никто не запускает».
+
+## R-8.22 — хуки Codex (сделано)
+- [x] T40. Карта знает хуки Codex: скрипты из .codex/hooks.json (формат Claude Code) — точки входа «хук · Codex · <событие>».
 
 _Sources: [mission](blocks/b.code-graph/mission.md) · [kpi](blocks/b.code-graph/kpi.md) · [acceptance](blocks/b.code-graph/acceptance.md) · [tasks](blocks/b.code-graph/tasks.md)_
 

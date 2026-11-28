@@ -313,6 +313,17 @@ whose answer is not JSON, so every command there names its event
 allow it; the hooks never answer `allow` for a command — your own approval
 decides. `node scripts/validate_cursor_hooks.mjs` checks all of it.
 
+**And Codex (R-8.22).** `.codex/hooks.json` (Claude Code's shape) runs
+`agent_live_hook.mjs --codex` on ten events, in the background, into
+`codex__<session>.jsonl`; Codex runs a project's hooks only once you trust
+them in `/hooks`. The hook prints nothing — Codex would add its text to the
+conversation. Codex reads files through the shell, so a plain read of a
+repository file (`sed -n …`, `cat`, `nl`, `rg … <file>`) shows you on that
+file; an `apply_patch` on the files in its headers. A command's exit code is
+not in Codex's hook payload: for a test, commit or push the hook looks it up
+in the session's own record (`transcript_path`) and keeps only the number —
+not found, no result.
+
 ---
 
 ## Stop-signals — when to stop and ask

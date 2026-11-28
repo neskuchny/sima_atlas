@@ -1,6 +1,6 @@
 {
   "contractValidation": {
-    "checkedAt": "2026-11-28T02:20:32.071Z",
+    "checkedAt": "2026-11-28T08:23:19.674Z",
     "total": 21,
     "broken": 0,
     "details": []
@@ -11,7 +11,7 @@
     "details": []
   },
   "codeGraphDrift": {
-    "checkedAt": "2026-11-28T02:20:51.832Z",
+    "checkedAt": "2026-11-28T08:23:33.353Z",
     "driftCount": 33,
     "details": [
       {
@@ -282,6 +282,7 @@
         "exported_names_in_block": [
           "ACTIVE_STATES",
           "ALLOWED_TRANSITIONS",
+          "CODEX_PREFIX",
           "CURSOR_EVENTS",
           "CURSOR_PREFIX",
           "ENTRY_KEYS",
@@ -302,6 +303,7 @@
           "cleanupAllBlocks",
           "cleanupBlockMemory",
           "cleanupWorkspace",
+          "codexLogPath",
           "commandFlags",
           "createWorkspace",
           "cursorLogPath",
@@ -311,7 +313,9 @@
           "distillRunLog",
           "ensureArchitectureDecisionsFile",
           "eventFromHook",
+          "eventsFromCodex",
           "eventsFromCursor",
+          "exitCodeFromRollout",
           "exitCodeOf",
           "expandField",
           "extractInsights",
@@ -331,6 +335,7 @@
           "listWorkspaces",
           "parseLines",
           "passAnswer",
+          "patchFiles",
           "readArchitectureDecisions",
           "readHookInput",
           "readLiveAgents",
@@ -342,6 +347,7 @@
           "rewriteField",
           "screenshotBlock",
           "sessionLogPath",
+          "shellReadTarget",
           "simaFillFromChat",
           "startRun",
           "startRunAsync",
@@ -353,6 +359,7 @@
           "transitionRunState",
           "validateBlock",
           "visible",
+          "waitForRolloutExitCode",
           "watchOnce",
           "writeDiffProposal",
           "x"
@@ -423,6 +430,7 @@
         "exported_names_in_block": [
           "ACTIVE_STATES",
           "ALLOWED_TRANSITIONS",
+          "CODEX_PREFIX",
           "CURSOR_EVENTS",
           "CURSOR_PREFIX",
           "ENTRY_KEYS",
@@ -443,6 +451,7 @@
           "cleanupAllBlocks",
           "cleanupBlockMemory",
           "cleanupWorkspace",
+          "codexLogPath",
           "commandFlags",
           "createWorkspace",
           "cursorLogPath",
@@ -452,7 +461,9 @@
           "distillRunLog",
           "ensureArchitectureDecisionsFile",
           "eventFromHook",
+          "eventsFromCodex",
           "eventsFromCursor",
+          "exitCodeFromRollout",
           "exitCodeOf",
           "expandField",
           "extractInsights",
@@ -472,6 +483,7 @@
           "listWorkspaces",
           "parseLines",
           "passAnswer",
+          "patchFiles",
           "readArchitectureDecisions",
           "readHookInput",
           "readLiveAgents",
@@ -483,6 +495,7 @@
           "rewriteField",
           "screenshotBlock",
           "sessionLogPath",
+          "shellReadTarget",
           "simaFillFromChat",
           "startRun",
           "startRunAsync",
@@ -494,6 +507,7 @@
           "transitionRunState",
           "validateBlock",
           "visible",
+          "waitForRolloutExitCode",
           "watchOnce",
           "writeDiffProposal",
           "x"
@@ -1542,7 +1556,7 @@
     ]
   },
   "dependencyValidation": {
-    "checkedAt": "2026-11-28T02:20:31.136Z",
+    "checkedAt": "2026-11-28T08:23:19.079Z",
     "totalDepsChecked": 49,
     "broken": 0,
     "details": []

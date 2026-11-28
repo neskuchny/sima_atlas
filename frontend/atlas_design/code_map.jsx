@@ -89,13 +89,14 @@ const LINK_KIND = {
 const LINK_KINDS = ['import', 'http', 'start', 'page', 'file', 'via'];
 // R-8.20 — agents on the map. The brand hues of the agent dock, darker so a
 // white letter reads on them.
-const AGENT_STYLE = { 'claude-code': { m: 'C', c: '#a85a22' }, claude: { m: 'C', c: '#a85a22' }, cursor: { m: 'Cu', c: '#1f5fb8' }, codex: { m: '⌘', c: '#0b7a5f' } };
+const AGENT_STYLE = { 'claude-code': { m: 'C', c: '#a85a22' }, claude: { m: 'C', c: '#a85a22' }, cursor: { m: 'Cu', c: '#1f5fb8' }, codex: { m: 'Cx', c: '#0b7a5f' } };
 const agentColor = (a) => (a.source === 'run' ? '#3f3a36' : (AGENT_STYLE[a.agent] || {}).c || '#55504a');
 const ACTIVITY = {
   thinking: ['…', 'map.ag_thinking', 'thinking'], reading: ['◎', 'map.ag_reading', 'reading'], editing: ['✎', 'map.ag_editing', 'editing'],
   testing: ['⚗', 'map.ag_testing', 'running tests'], command: ['›', 'map.ag_command', 'running a command'], web: ['⌕', 'map.ag_web', 'searching the web'],
   compacting: ['⇊', 'map.ag_compacting', 'compacting its context'], waiting: ['!', 'map.ag_waiting', 'waiting for you'],
   done: ['✓', 'map.ag_done', 'finished — waiting for your next message'], idle: ['·', 'map.ag_idle', 'idle'],
+  stopped: ['■', 'map.ag_stopped', 'stopped by you — waiting for your next message'],
   working: ['…', 'map.ag_working', 'working (a run Sima started)'], starting: ['↻', 'map.ag_starting', 'starting a run'],
 };
 const actOf = (state) => ACTIVITY[state] || ACTIVITY.idle;
@@ -268,8 +269,8 @@ function AgentsSection({ ix, agents, go, block }) {
   };
   const empty = !agents.loaded ? tr('map.ag_loading', 'Looking for agents at work…')
     : !agents.ok ? tr('map.ag_no_server', 'The server did not answer — live agents cannot be seen.')
-      : !agents.hook?.installed ? tr('map.ag_no_hook', 'Agents cannot be seen on the map: neither the Claude Code hook (.claude/settings.json) nor the Cursor one (.cursor/hooks.json) is on.')
-        : !agents.hook?.seen ? tr('map.ag_hook_unseen', 'The hooks are on but have not reported yet: an agent reads them when it starts — a new Claude Code or Cursor session in this repository will show up here.')
+      : !agents.hook?.installed ? tr('map.ag_no_hook', 'Agents cannot be seen on the map: none of the hooks is on — Claude Code (.claude/settings.json), Cursor (.cursor/hooks.json), Codex (.codex/hooks.json).')
+        : !agents.hook?.seen ? tr('map.ag_hook_unseen', 'The hooks are on but have not reported yet: an agent reads them when it starts — a new Claude Code, Cursor or Codex session in this repository will show up here. Codex runs a new hook only once you trust it in /hooks.')
           : tr('map.ag_none', 'Nobody is working right now.');
   return (
     <div className="cm-isec cm-agents-sec">

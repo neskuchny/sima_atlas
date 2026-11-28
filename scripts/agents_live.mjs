@@ -2,7 +2,14 @@
 // is doing right now, from what the agents report themselves. Nothing is
 // guessed from timing or from the terminal.
 //
-// Three local sources:
+// Four local sources:
+//   * Codex (R-8.22) — the hooks in .codex/hooks.json run
+//     agent_live_hook.mjs --codex, into codex__<session>.jsonl. Codex reads
+//     files through shell commands (sed -n, cat, rg …), so a plain read of a
+//     repository file is a read of that file; an edit is an apply_patch, and
+//     its files come from the patch's headers. A command's exit code is not in
+//     the hook's payload — only in the session's own record (transcript_path),
+//     where the hook looks it up; not found there, the command has no result;
 //   * Cursor (R-8.21) — the hooks in .cursor/hooks.json run
 //     agent_live_hook.mjs --cursor=<event>; the same kind of line goes to
 //     atlas/run_state/agents/cursor__<conversation>.jsonl. A command's result
@@ -30,6 +37,8 @@ const safeId = (id) => String(id || 'unknown').replace(/[^A-Za-z0-9_-]/g, '_').s
 export const sessionLogPath = (atlasRoot, sessionId) => path.join(agentsDir(atlasRoot), `${safeId(sessionId)}.jsonl`);
 export const CURSOR_PREFIX = 'cursor__';
 export const cursorLogPath = (atlasRoot, conversationId) => path.join(agentsDir(atlasRoot), `${CURSOR_PREFIX}${safeId(conversationId)}.jsonl`);
+export const CODEX_PREFIX = 'codex__';
+export const codexLogPath = (atlasRoot, sessionId) => path.join(agentsDir(atlasRoot), `${CODEX_PREFIX}${safeId(sessionId)}.jsonl`);
 /** A payload Cursor wrote (its own hooks, or Claude Code's hooks run by Cursor). */
 export const isCursorPayload = (ev) => Boolean(ev && typeof ev === 'object' && (ev.cursor_version || ev.conversation_id));
 
@@ -128,8 +137,180 @@ export function eventsFromCursor(ev, { repoRoot, now = Date.now(), event = '' } 
       if (ev.tool_name !== 'Shell' || ev.failure_type === 'permission_denied' || ev.is_interrupt === true) return [];
       return [L('PostToolUseFailure', shell(ev.tool_input?.command))];
     case 'preCompact': return [L('PreCompact')];
-    case 'stop': return [L('Stop')];
+    case 'stop': return [L(ev.status === 'aborted' ? 'Interrupt' : 'Stop')]; // aborted: you stopped it (R-8.22)
     case 'sessionEnd': return [L('SessionEnd')];
+    default: return [];
+  }
+}
+
+// ── Codex (R-8.22) ─────────────────────────────────────────────────────────
+// What the hook gets (https://learn.chatgpt.com/docs/hooks and codex-rs,
+// read for R-8.22): tool_name «Bash» for a shell command with
+// tool_input.command — the command itself, in tool_input's cwd —; «apply_patch»
+// with the patch text as tool_input.command; PostToolUse's tool_response is
+// the command's output only (no exit code), and a patch that failed has no
+// PostToolUse. PermissionRequest comes when Codex is about to ask you.
+
+/** The files an apply_patch touches, from its headers («*** Update File: …»). */
+export function patchFiles(text) {
+  const out = [];
+  for (const m of String(text || '').matchAll(/^\*\*\* (?:(?:Add|Update|Delete) File|Move to): (.+?)\s*$/gm)) if (!out.includes(m[1])) out.push(m[1]);
+  return out.slice(0, 20);
+}
+const READERS = new Set(['cat', 'head', 'tail', 'nl', 'wc', 'less', 'more', 'bat', 'sed', 'rg', 'grep']);
+/** The words of the first command of a line, quotes kept as one word; null when it writes (>) or is not simple. */
+function firstCommandWords(cmd) {
+  const words = [];
+  let cur = '';
+  let q = null;
+  let has = false;
+  for (const ch of String(cmd || '')) {
+    if (q === '"' && (ch === '$' || ch === '`')) return null; // expands: not a plain word
+    if (q) { if (ch === q) q = null; else cur += ch; continue; }
+    if (ch === '"' || ch === "'") { q = ch; has = true; continue; }
+    if (ch === '>' || ch === '<' || ch === '`' || ch === '$' || ch === '\n') return null; // writes, or more than one plain command
+    if (ch === '|' || ch === ';' || ch === '&') break;
+    if (/\s/.test(ch)) { if (cur || has) words.push(cur); cur = ''; has = false; continue; }
+    cur += ch;
+  }
+  if (q) return null;
+  if (cur || has) words.push(cur);
+  return words;
+}
+/**
+ * A shell command that only reads: { kind: 'read', file? } — the file when the
+ * command's last plain argument is a file of this repository. null when it is
+ * not a plain read (it writes, edits with sed -i, starts with cd …).
+ */
+export function shellReadTarget(cmd, cwd, repoRoot) {
+  const w = firstCommandWords(cmd);
+  if (!w || !w.length || !READERS.has(w[0])) return null;
+  if (w[0] === 'sed' && (!w.includes('-n') || w.some((x) => /^-[a-zA-Z]*i/.test(x) || x.startsWith('--in-place')))) return null;
+  const args = w.slice(1).filter((x) => !x.startsWith('-'));
+  const last = args[args.length - 1];
+  let file = null;
+  if (last && (w[0] !== 'rg' && w[0] !== 'grep' ? true : args.length > 1)) {
+    try {
+      const abs = path.resolve(cwd || repoRoot || '.', last);
+      if (fs.statSync(abs).isFile()) file = repoRel(abs, repoRoot);
+    } catch { /* not a file */ }
+  }
+  return file ? { kind: 'read', file } : { kind: 'read' };
+}
+// The header Codex puts before a command's output for the model: only these
+// lines, then a line «Output:». Text that is not this header says nothing.
+const HEAD_LINE = /^(?:Chunk ID: .*|Wall time: .*|Process exited with code -?\d+|Exit code: -?\d+|Process running with session ID \S+|Original token count: .*|Total output lines: .*)$/;
+/** The exit code in a Codex tool output, { running } for a command still going, or null. */
+function codexOutputCode(output) {
+  let text = output;
+  if (Array.isArray(output)) text = output.map((x) => (x && typeof x.text === 'string' ? x.text : '')).join('\n');
+  if (typeof text !== 'string') return null;
+  if (text.startsWith('{')) {
+    try { const j = JSON.parse(text); const c = j?.metadata?.exit_code; return Number.isInteger(c) ? { code: c } : null; } catch { return null; }
+  }
+  const lines = text.split('\n');
+  const end = lines.indexOf('Output:');
+  if (end < 1 || !lines.slice(0, end).every((l) => HEAD_LINE.test(l))) return null;
+  const head = lines.slice(0, end).join('\n');
+  const done = head.match(/^(?:Process exited with code|Exit code:) (-?\d+)$/m);
+  if (done) return { code: Number(done[1]) };
+  const run = head.match(/^Process running with session ID (\S+)$/m);
+  return run ? { running: run[1] } : null;
+}
+/**
+ * A finished command's exit code from a Codex session record (its JSONL
+ * lines), by the call's id — the exec's own output, or, for a command that
+ * ran on in the background, the write_stdin poll that saw it end. null when
+ * the record does not say.
+ */
+export function exitCodeFromRollout(text, callId) {
+  if (!callId) return null;
+  const items = [];
+  for (const l of String(text || '').split('\n')) {
+    if (!l.trim()) continue;
+    try { const o = JSON.parse(l); const p = o && typeof o.payload === 'object' && o.payload ? o.payload : o; if (p && typeof p === 'object') items.push(p); } catch { /* a line still being written */ }
+  }
+  const ended = items.find((p) => p.type === 'exec_command_end' && p.call_id === callId && Number.isInteger(p.exit_code));
+  if (ended) return ended.exit_code;
+  const outOf = (id) => items.find((p) => p.type === 'function_call_output' && p.call_id === id);
+  const own = outOf(callId);
+  const r = own ? codexOutputCode(own.output) : null;
+  if (r && r.code != null) return r.code;
+  if (r && r.running != null) {
+    for (const p of items) {
+      if (p.type !== 'function_call' || p.name !== 'write_stdin') continue;
+      let a = null;
+      try { a = typeof p.arguments === 'string' ? JSON.parse(p.arguments) : p.arguments; } catch { continue; }
+      if (!a || String(a.session_id) !== String(r.running)) continue;
+      const o = outOf(p.call_id);
+      const r2 = o ? codexOutputCode(o.output) : null;
+      if (r2 && r2.code != null) return r2.code;
+    }
+  }
+  return null;
+}
+/**
+ * Waits up to `waitMs` for the session record to say how the call ended — the
+ * record is written in the background, so its line may land after the hook
+ * starts. Reads only the record's tail, keeps only the number.
+ */
+export async function waitForRolloutExitCode(transcriptPath, callId, { waitMs = 2000, stepMs = 150, tailBytes = 512 * 1024 } = {}) {
+  if (typeof transcriptPath !== 'string' || !transcriptPath.endsWith('.jsonl') || !callId) return null;
+  const deadline = Date.now() + waitMs;
+  for (;;) {
+    try {
+      const fd = fs.openSync(transcriptPath, 'r');
+      try {
+        const size = fs.fstatSync(fd).size;
+        const start = Math.max(0, size - tailBytes);
+        const buf = Buffer.alloc(size - start);
+        fs.readSync(fd, buf, 0, buf.length, start);
+        const code = exitCodeFromRollout(buf.toString('utf8'), callId);
+        if (code != null) return code;
+      } finally { fs.closeSync(fd); }
+    } catch { /* not written yet */ }
+    if (Date.now() >= deadline) return null;
+    await new Promise((r) => setTimeout(r, stepMs));
+  }
+}
+/**
+ * The lines one Codex hook event becomes. `exitCode` — of the command a
+ * PostToolUse reports, looked up by the hook; null: unknown, so no result.
+ */
+export function eventsFromCodex(ev, { repoRoot, now = Date.now(), exitCode = null } = {}) {
+  if (!ev || typeof ev !== 'object' || !ev.hook_event_name || !ev.session_id) return [];
+  const e = cut(ev.hook_event_name, 40);
+  const sub = ev.agent_id ? { sub: cut(ev.agent_id, 64) } : {}; // a subagent's own event
+  const L = (name, extra = {}) => ({ t: now, e: name, ...sub, ...extra });
+  const tool = cut(ev.tool_name, 64);
+  const input = ev.tool_input && typeof ev.tool_input === 'object' ? ev.tool_input : {};
+  const cmd = typeof input.command === 'string' ? input.command : Array.isArray(input.command) ? input.command.join(' ') : '';
+  const cwd = typeof ev.cwd === 'string' ? ev.cwd : repoRoot;
+  const edits = (name, text) => {
+    const files = patchFiles(text).map((f) => repoRel(path.resolve(cwd || '.', f), repoRoot)).filter(Boolean);
+    return files.length ? files.map((file) => L(name, { tool: 'Edit', kind: 'edit', file })) : [L(name, { tool: 'Edit', kind: 'edit' })];
+  };
+  switch (e) {
+    case 'SessionStart': return [L('SessionStart', { src: cut(ev.source, 20) })];
+    case 'UserPromptSubmit': return [L('UserPromptSubmit')];
+    case 'PermissionRequest': return [L('Notification', { nt: 'permission_prompt' })];
+    case 'SubagentStart': return [L('SubagentStart', { sub: cut(ev.agent_id || 'subagent', 64) })];
+    case 'PreCompact': case 'Stop': case 'Interrupt': case 'SessionEnd': return [L(e)];
+    case 'PreToolUse': case 'PostToolUse': {
+      if (tool === 'apply_patch') return edits(e, cmd);
+      if (tool === 'Bash') {
+        if (/^\*\*\* Begin Patch\s*$/m.test(cmd)) return e === 'PreToolUse' ? edits(e, cmd) : []; // a patch run through the shell
+        const fl = commandFlags(cmd);
+        const read = fl.test ? null : shellReadTarget(cmd, cwd, repoRoot);
+        const x = read ? { tool: 'Bash', ...read } : { tool: 'Bash', kind: fl.test ? 'test' : 'command', ...fl };
+        if (e === 'PreToolUse') return [L(e, x)];
+        if (exitCode === 0) return [L('PostToolUse', x)];
+        if (Number.isInteger(exitCode)) return [L('PostToolUseFailure', x)];
+        const { test, commit, push, ...plain } = x; // the outcome is unknown: no result is claimed
+        return [L('PostToolUse', plain)];
+      }
+      return [L(e, { tool })]; // MCP and other tools: the activity stays
+    }
     default: return [];
   }
 }
@@ -183,6 +364,7 @@ export function reduceSession(lines, { dedupe = false } = {}) {
         break;
       case 'PreCompact': set('compacting', x.t); break;
       case 'Stop': set('done', x.t); break;
+      case 'Interrupt': set('stopped', x.t); break; // you stopped the turn (R-8.22)
       case 'SessionEnd': s.ended = true; break;
       default: break;
     }
@@ -225,8 +407,16 @@ export function visible(s, now, limits = LIMITS) {
   return quiet < limits.doneMs;
 }
 const RUN_ACTIVE = new Set(['PreparingWorkspace', 'LaunchingAgent', 'Running', 'Verifying']);
+// Whose log a file is, by its name. In a Cursor log the same line twice is one
+// event (Cursor may run its own hooks and Claude Code's); the others are never thinned.
+const LOG_KINDS = [
+  { prefix: CURSOR_PREFIX, key: 'cursor', agent: 'cursor', label: 'Cursor', dedupe: true },
+  { prefix: CODEX_PREFIX, key: 'codex', agent: 'codex', label: 'Codex', dedupe: false },
+];
+const CLAUDE_LOG = { prefix: '', key: 'claude', agent: 'claude-code', label: 'Claude Code', dedupe: false };
+const kindOf = (name) => LOG_KINDS.find((k) => name.startsWith(k.prefix)) || CLAUDE_LOG;
 /**
- * What the agents are doing now: { agents: [...], hookSeen, claudeSeen, cursorSeen }
+ * What the agents are doing now: { agents: [...], hookSeen, claudeSeen, cursorSeen, codexSeen }
  * (…Seen: that agent's hook has written here within a day).
  * An agent: { id, agent, label, source, state, since, updated, file, tool,
  * recent: [{ file, read, edit, last }], edits, fails, test, commitT, pushT,
@@ -244,13 +434,13 @@ export function readLiveAgents({ atlasRoot, now = Date.now(), limits = LIMITS } 
     try { st = fs.statSync(file); } catch { continue; }
     if (now - st.mtimeMs > limits.sweepMs) continue;
     const id = n.replace(/\.jsonl$/, '');
-    const cursor = id.startsWith(CURSOR_PREFIX);
+    const k = kindOf(id);
     let s;
-    try { s = reduceSession(parseLines(readTail(file, limits.tailBytes)), { dedupe: cursor }); } catch { continue; }
+    try { s = reduceSession(parseLines(readTail(file, limits.tailBytes)), { dedupe: k.dedupe }); } catch { continue; }
     if (!visible(s, now, limits)) continue;
     agents.push({
-      id: cursor ? `cursor:${id.slice(CURSOR_PREFIX.length)}` : `claude:${id}`,
-      agent: cursor ? 'cursor' : 'claude-code', label: cursor ? 'Cursor' : 'Claude Code', source: 'hook',
+      id: `${k.key}:${id.slice(k.prefix.length)}`,
+      agent: k.agent, label: k.label, source: 'hook',
       state: s.state, since: s.since, updated: s.updated, file: s.file, tool: s.tool,
       recent: [...s.files].map(([f, v]) => ({ file: f, ...v })).sort((a, b) => b.last - a.last).slice(0, 6),
       edits: s.task.edits, fails: s.task.fails, test: s.test, commitT: s.commitT, pushT: s.pushT,
@@ -275,7 +465,8 @@ export function readLiveAgents({ atlasRoot, now = Date.now(), limits = LIMITS } 
     });
   }
   agents.sort((a, b) => b.updated - a.updated);
-  return { agents, hookSeen: names.length > 0, cursorSeen: names.some((n) => n.startsWith(CURSOR_PREFIX)), claudeSeen: names.some((n) => !n.startsWith(CURSOR_PREFIX)) };
+  const seen = (agent) => names.some((n) => kindOf(n).agent === agent);
+  return { agents, hookSeen: names.length > 0, claudeSeen: seen('claude-code'), cursorSeen: seen('cursor'), codexSeen: seen('codex') };
 }
 
 /** Removes session logs nobody wrote to for a day (a session that ended without SessionEnd). */

@@ -1,6 +1,6 @@
 # Sima Atlas Wiki
 
-_Auto-generated: 2026-11-28T02:21:01.807Z_
+_Auto-generated: 2026-11-28T08:23:40.170Z_
 
 ## Граф продукта
 
@@ -716,6 +716,7 @@ ai
 3. **`validate_cursor_hooks.mjs`** — gate в nightly: события и ключи, которые документирует Cursor; наши скрипты в режиме хука для своего события; без failClosed на наших; наши записи совпадают с генератором; `--json` для индикатора в шапке холста.
 4. **Integration test** `tests/cursor_hooks_actions.test.mjs` (19 случаев): три скрипта из терминала и так, как их запускает Cursor; ловит каждый способ сломать протокол; генератор сохраняет чужие хуки.
 5. **AGENTS.md / CLAUDE.md** генерируются `scripts/generate_agent_contracts.mjs` и одинаковы для всех агентов.
+6. **Агенты на карте** (R-8.20–R-8.22): каждый агент сам сообщает, что делает, через свой хук — Claude Code (`.claude/settings.json`), Cursor (`.cursor/hooks.json`), Codex (`.codex/hooks.json`); карта кода показывает, кто на каком файле, кто ждёт человека и чем кончились тесты (`GET /atlas/agents/live`).
 
 ## Что осталось до done
 - Live-проверка с реальным Cursor в IDE: запустить пример pip-команды, убедиться, что она блокируется в реальном окружении, а чат появляется на карте (сейчас — в тестах, которые запускают команды `.cursor/hooks.json` так, как Cursor; см. `atlas/ops/cursor_live_test.md`).
@@ -802,12 +803,12 @@ evidence_spec:
   expect_in_stdout: "OK"
 ```
 
-- [x] **A10 (agents on the map, R-8.20, R-8.21).** Агент сам сообщает карте, что он делает, и не мешает работе: хук Claude Code и хук Cursor пишут строку на событие (вид работы и файл в репозитории — без текста запроса, команды, содержимого файлов и вывода команд) и выходят с 0 при любом входе; состояние собирается правильно в любом порядке событий; ждущий разрешения агент виден как «ждёт вас», пока инструмент не выполнится. Cursor (R-8.21): каждое событие получает ответ, который нужен Cursor, — «allow» только на чтение файла, на команду никогда; итог теста — только по коду выхода; целый чат через команды настоящего `.cursor/hooks.json` появляется на карте как Cursor; большое событие (длинный вывод тестов) не теряется.
+- [x] **A10 (agents on the map, R-8.20, R-8.21, R-8.22).** Агент сам сообщает карте, что он делает, и не мешает работе: хуки Claude Code, Cursor и Codex пишут строку на событие (вид работы и файл в репозитории — без текста запроса, команды, содержимого файлов и вывода команд) и выходят с 0 при любом входе; состояние собирается правильно в любом порядке событий; ждущий разрешения агент виден как «ждёт вас», пока инструмент не выполнится. Cursor (R-8.21): каждое событие получает ответ, который нужен Cursor, — «allow» только на чтение файла, на команду никогда; итог теста — только по коду выхода; целый чат через команды настоящего `.cursor/hooks.json` появляется на карте как Cursor; большое событие (длинный вывод тестов) не теряется. Codex (R-8.22): хук не печатает ничего; простая команда чтения файла репозитория — «читает этот файл», apply_patch — правка файлов из его заголовков; итог теста — только по коду выхода из записи сессии, по id вызова; «ждёт вас» на запросе разрешения, «остановлен вами» на прерывании; целая сессия через команды настоящего `.codex/hooks.json` появляется на карте как Codex.
 ```yaml
 evidence_kind: selftest_run
 evidence_spec:
   cmd: node tests/agents_live.selftest.mjs
-  expect_in_stdout: "OK [(]8 groups[)]"
+  expect_in_stdout: "OK [(]9 groups[)]"
 ```
 
 ## Что считается NOT acceptance
@@ -824,7 +825,7 @@ evidence_spec:
 
 - pipeline_execution
 - block_meaning_api
-- live_agents (R-8.20: что делает каждый агент прямо сейчас — GET /atlas/agents/live: сессии Claude Code и (R-8.21) чаты Cursor по их хукам и активные прогоны Sima)
+- live_agents (R-8.20: что делает каждый агент прямо сейчас — GET /atlas/agents/live: сессии Claude Code, (R-8.21) чаты Cursor и (R-8.22) сессии Codex по их хукам и активные прогоны Sima)
 
 #### Depends on
 
@@ -918,14 +919,18 @@ These files had no owner in any files.md, so the code-graph check never saw thei
 
 ## R-8.20 — агенты на карте
 
-- scripts/agents_live.mjs [alive] (что делает каждый агент прямо сейчас: строка события из хука Claude Code или Cursor (R-8.21), сборка состояния из журнала сессии, чтение журналов и активных прогонов Sima. Зачем: чтобы карта показывала, кто над каким файлом работает, со слов самих агентов)
-- scripts/agent_live_hook.mjs [alive] (хук Claude Code и Cursor: дописывает строку события в atlas/run_state/agents/<сессия>.jsonl (Cursor — cursor__<чат>.jsonl); всегда выходит с 0; для Cursor сначала отвечает то, что нужно событию, и никогда не разрешает команду за человека. Зачем: чтобы агент сам сообщал карте, что он делает, не мешая ему)
-- tests/agents_live.selftest.mjs [alive] (8 групп: команды, событие → строка, сборка состояния в любом порядке, кто остаётся на карте, чтение источников, хук в копии репозитория, настройки, Cursor — целый чат через команды .cursor/hooks.json)
+- scripts/agents_live.mjs [alive] (что делает каждый агент прямо сейчас: строка события из хука Claude Code, Cursor (R-8.21) или Codex (R-8.22), сборка состояния из журнала сессии, чтение журналов и активных прогонов Sima. Зачем: чтобы карта показывала, кто над каким файлом работает, со слов самих агентов)
+- scripts/agent_live_hook.mjs [alive] (хук Claude Code, Cursor и Codex: дописывает строку события в atlas/run_state/agents/<сессия>.jsonl (Cursor — cursor__<чат>.jsonl, Codex — codex__<сессия>.jsonl); всегда выходит с 0; для Cursor сначала отвечает то, что нужно событию, и никогда не разрешает команду за человека. Зачем: чтобы агент сам сообщал карте, что он делает, не мешая ему)
+- tests/agents_live.selftest.mjs [alive] (9 групп: команды, событие → строка, сборка состояния в любом порядке, кто остаётся на карте, чтение источников, хук в копии репозитория, настройки, Cursor — целый чат через команды .cursor/hooks.json, Codex — целая сессия через команды .codex/hooks.json)
 - .claude/settings.json [alive] (хуки Claude Code этого репозитория: agent_live_hook.mjs на 9 событий агента, в фоне)
 
 ## R-8.21 — Cursor по настоящему протоколу и на карте
 
 - scripts/cursor_hook_io.mjs [alive] (протокол хуков Cursor в одном месте: какие события есть, что значит каждый ответ, флаги --hook= / --cursor=, ответы «пропустить» и «отказать». Зачем: чтобы ни один наш хук не заблокировал Cursor невалидным ответом и не разрешил команду за человека)
+
+## R-8.22 — Codex на карте
+
+- .codex/hooks.json [alive] (хуки Codex этого репозитория: agent_live_hook.mjs --codex на 10 событиях, в фоне, кроме SessionEnd и Interrupt; Codex запускает их после одобрения в /hooks. Зачем: чтобы сессия Codex была на карте, как Claude Code и Cursor)
 
 _Sources: [mission](blocks/b.agent-orchestrator/mission.md) · [kpi](blocks/b.agent-orchestrator/kpi.md) · [acceptance](blocks/b.agent-orchestrator/acceptance.md) · [depends_on](blocks/b.agent-orchestrator/depends_on.md) · [provides](blocks/b.agent-orchestrator/provides.md) · [patterns](blocks/b.agent-orchestrator/patterns.md) · [files](blocks/b.agent-orchestrator/files.md)_
 
@@ -6774,6 +6779,10 @@ _no summary_
 - 2026-11-28T02:20:56.931Z: smoke e2e distillate
 - 2026-11-28T02:21:01.402Z: smoke e2e queued insight
 - 2026-11-28T02:21:01.466Z: smoke e2e distillate
+- 2026-11-28T08:23:36.920Z: smoke e2e queued insight
+- 2026-11-28T08:23:36.955Z: smoke e2e distillate
+- 2026-11-28T08:23:39.917Z: smoke e2e queued insight
+- 2026-11-28T08:23:39.952Z: smoke e2e distillate
 
 #### Files
 

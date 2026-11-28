@@ -107,13 +107,15 @@ try {
     Stop: [{ hooks: [{ type: 'command', command: 'node "$CLAUDE_PROJECT_DIR"/scripts/hook.mjs' }] }],
   } }));
   w('.cursor/hooks.json', JSON.stringify({ version: 1, hooks: { afterFileEdit: [{ command: 'node scripts/edit.mjs' }] } }));
+  // R-8.22 — Codex: Claude Code's shape, the script from the repository root
+  w('.codex/hooks.json', JSON.stringify({ description: 'x', hooks: { PostToolUse: [{ hooks: [{ type: 'command', command: 'node "$(git rev-parse --show-toplevel 2>/dev/null || pwd)/scripts/live.mjs" --codex', async: true }] }] } }));
   const runs = entryPoints(tmp);
   const k = (p) => (runs.get(p) || []).map((r) => `${r.kind}:${r.name}`).join();
   check('g3: npm scripts', k('scripts/dev.mjs') === 'npm:dev' && k('tests/playwright/a.spec.ts') === 'npm:test:ui', JSON.stringify([...runs]));
   check('g3: nightly steps', k('tests/lib.selftest.mjs') === 'nightly:lib_selftest' && k('scripts/report.mjs') === 'nightly:report');
   check('g3: the canvas page, not the CDN', k('frontend/atlas_design/panel.jsx') === 'page:index.html' && ![...runs.keys()].some((p) => p.includes('react')));
   check('g3: the MCP config', k('scripts/mcp.mjs') === 'mcp:atlas');
-  check('g3: hooks of Claude Code and Cursor start their scripts (R-8.20)', k('scripts/hook.mjs') === 'hook:Claude Code · PreToolUse,hook:Claude Code · Stop' && k('scripts/edit.mjs') === 'hook:Cursor · afterFileEdit', JSON.stringify([...runs]));
+  check('g3: hooks of Claude Code, Cursor and Codex start their scripts (R-8.20, R-8.22)', k('scripts/hook.mjs') === 'hook:Claude Code · PreToolUse,hook:Claude Code · Stop' && k('scripts/edit.mjs') === 'hook:Cursor · afterFileEdit' && k('scripts/live.mjs') === 'hook:Codex · PostToolUse', JSON.stringify([...runs]));
 
   // ── g4: links that are not imports ──────────────────────────────────────
   const rts = segmentsOf("const s = (req) => {\n  if (req.url === '/atlas/state') {}\n  if (req.url.startsWith('/atlas/blocks/')) {}\n  if (req.url === '/runs/start') {}\n};\n", 'scripts/srv.mjs').segments.filter((s) => s.kind === 'route');

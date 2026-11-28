@@ -33,10 +33,10 @@
   },
   "verdict": "inconclusive",
   "duration_ms": 0,
-  "checked_at": "2026-11-28T02:18:27.013Z",
+  "checked_at": "2026-11-28T02:20:58.134Z",
   "cache": {
     "hit": false,
-    "reason": "code changed (a commit, or a changed / new file outside atlas/); a contract, graph.json or project rules changed",
-    "lookup_ms": 29.835001
+    "reason": "code changed (a commit, or a changed / new file outside atlas/)",
+    "lookup_ms": 23.957185
   }
 }

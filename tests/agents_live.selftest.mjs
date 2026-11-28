@@ -25,6 +25,13 @@
 //       only for a read — never for a command); a doubled event in a Cursor
 //       log counts once; Cursor running Claude Code's hooks is still Cursor;
 //       a huge read is answered and not logged
+//   g9  Codex (R-8.22): a plain shell read of a repository file is a read of
+//       that file, an apply_patch an edit of the files in its headers; a
+//       test's result only from the session record's exit code, by the call's
+//       id (also when the command ran on in the background) — never from the
+//       output's text; «waiting for you» on a permission request; «stopped»
+//       when you interrupt; a whole session through the commands of the real
+//       .codex/hooks.json lands on the map as Codex, printing nothing
 
 import fs from 'node:fs';
 import os from 'node:os';
@@ -34,6 +41,7 @@ import { fileURLToPath } from 'node:url';
 import {
   commandFlags, toolKind, eventFromHook, reduceSession, visible, readLiveAgents, parseLines, LIMITS, sessionLogPath,
   eventsFromCursor, cursorLogPath,
+  eventsFromCodex, codexLogPath, patchFiles, shellReadTarget, exitCodeFromRollout, waitForRolloutExitCode,
 } from '../scripts/agents_live.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -228,6 +236,95 @@ try {
   check('g8: off (SIMA_LIVE_AGENTS=0): the answer is still given, nothing is logged', off8.status === 0 && off8.stdout === '{"permission":"allow"}\n' && !fs.existsSync(cursorLogPath(atlas6, 'conv-off')));
   const big = spawnSync(process.execPath, [path.join(r6, 'scripts', 'agent_live_hook.mjs'), '--cursor=beforeReadFile'], { encoding: 'utf8', timeout: 30_000, input: JSON.stringify({ conversation_id: 'conv-big', hook_event_name: 'beforeReadFile', file_path: edited, content: 'x'.repeat(16 * 1024 * 1024 + 1) }) });
   check('g8: a huge read is still answered, and not logged', big.status === 0 && big.stdout === '{"permission":"allow"}\n' && !fs.existsSync(cursorLogPath(atlas6, 'conv-big')), `${big.status} ${JSON.stringify(big.stdout)}`);
+  check('g8: a chat you stopped is «stopped», not «finished»', sig(C({ hook_event_name: 'stop', status: 'aborted' })) === 'Interrupt' && reduceSession([L(1, 'UserPromptSubmit'), L(2, 'Interrupt')]).state === 'stopped' && visible({ state: 'stopped', updated: 1000, ended: false }, 1000 + LIMITS.doneMs - 1) && !visible({ state: 'stopped', updated: 1000, ended: false }, 1000 + LIMITS.doneMs + 1));
+
+  // ── g9: Codex (R-8.22) ────────────────────────────────────────────────
+  const X = (ev, opts = {}) => eventsFromCodex({ session_id: 'cx1', turn_id: 't1', model: 'm', permission_mode: 'default', transcript_path: null, cwd: r6, ...ev }, { repoRoot: r6, now: 9, ...opts });
+  const bash = (command, extra = {}) => ({ hook_event_name: 'PreToolUse', tool_name: 'Bash', tool_input: { command }, tool_use_id: 'c1', ...extra });
+  const one = (xs) => sig(xs);
+  check('g9: a plain read of a repository file is reading that file — through sed -n, cat, nl, rg with a path', one(X(bash("sed -n '1,200p' scripts/agents_live.mjs"))) === 'PreToolUse:Bash:read:scripts/agents_live.mjs' && one(X(bash('cat scripts/agents_live.mjs'))) === 'PreToolUse:Bash:read:scripts/agents_live.mjs' && one(X(bash("nl -ba scripts/agents_live.mjs | sed -n '1,80p'"))) === 'PreToolUse:Bash:read:scripts/agents_live.mjs' && one(X(bash('rg -n "eventsFromCodex" scripts/agents_live.mjs'))) === 'PreToolUse:Bash:read:scripts/agents_live.mjs', [one(X(bash("sed -n '1,200p' scripts/agents_live.mjs"))), one(X(bash("nl -ba scripts/agents_live.mjs | sed -n '1,80p'")))].join(' | '));
+  check('g9: …a search without a file, or a file outside the repository, is reading with no file', one(X(bash('rg -n "TODO"'))) === 'PreToolUse:Bash:read' && one(X(bash('cat /etc/hostname'))) === 'PreToolUse:Bash:read' && shellReadTarget('cat nope.txt', r6, r6)?.file === undefined);
+  check('g9: …what writes, edits in place or is not one plain command is a command', one(X(bash('cat a > scripts/agents_live.mjs'))) === 'PreToolUse:Bash:command' && one(X(bash("sed -i 's/a/b/' scripts/agents_live.mjs"))) === 'PreToolUse:Bash:command' && one(X(bash("sed -n -i '1d' scripts/agents_live.mjs"))) === 'PreToolUse:Bash:command' && one(X(bash('cd scripts && cat agents_live.mjs'))) === 'PreToolUse:Bash:command' && one(X(bash('cat "$F"'))) === 'PreToolUse:Bash:command' && one(X(bash('npm test'))) === 'PreToolUse:Bash:test:true');
+  const patch = '*** Begin Patch\n*** Update File: scripts/agents_live.mjs\n@@\n-SECRET-OLD\n+SECRET-NEW\n*** Add File: notes/new.md\n+SECRET-ADDED\n*** Delete File: /etc/passwd\n*** End Patch\n';
+  check('g9: an apply_patch is an edit of the repository files in its headers (one outside is dropped)', JSON.stringify(patchFiles(patch)) === '["scripts/agents_live.mjs","notes/new.md","/etc/passwd"]' && one(X({ hook_event_name: 'PostToolUse', tool_name: 'apply_patch', tool_input: { command: patch }, tool_response: 'Success. Updated the following files:', tool_use_id: 'c2' })) === 'PostToolUse:Edit:edit:scripts/agents_live.mjs PostToolUse:Edit:edit:notes/new.md');
+  check('g9: …and a patch run through the shell is an edit too', one(X(bash(`apply_patch <<'EOF'\n${patch}EOF`))) === 'PreToolUse:Edit:edit:scripts/agents_live.mjs PreToolUse:Edit:edit:notes/new.md');
+  const post = (exitCode, command = 'npm test') => X({ hook_event_name: 'PostToolUse', tool_name: 'Bash', tool_input: { command }, tool_response: 'all tests passed', tool_use_id: 'c3' }, { exitCode });
+  check('g9: a test passed only with exit code 0, failed with another; without one — no result, no commit, no push', one(post(0)) === 'PostToolUse:Bash:test:true' && one(post(1)) === 'PostToolUseFailure:Bash:test:true' && one(post(null)) === 'PostToolUse:Bash:test' && one(post(null, 'git commit -m x && git push')) === 'PostToolUse:Bash:command' && one(post(0, 'git commit -m x && git push')) === 'PostToolUse:Bash:command:true:true', [one(post(null)), one(post(null, 'git commit -m x && git push'))].join(' | '));
+  check('g9: a permission request is «waiting for you»; an interrupt «stopped»; a subagent counted and not moving its parent', one(X({ hook_event_name: 'PermissionRequest', tool_name: 'Bash', tool_input: { command: 'rm -rf build' } })) === 'Notification' && X({ hook_event_name: 'PermissionRequest' })[0].nt === 'permission_prompt' && one(X({ hook_event_name: 'Interrupt' })) === 'Interrupt' && X({ hook_event_name: 'SubagentStart', agent_id: 'sa1', agent_type: 'explorer' })[0].sub === 'sa1' && X({ ...bash('cat scripts/agents_live.mjs'), agent_id: 'sa1' })[0].sub === 'sa1');
+  const saidCx = JSON.stringify([X({ hook_event_name: 'UserPromptSubmit', prompt: 'my private plan' }), X(bash('TOKEN=abc npm test -- --grep x')), X({ hook_event_name: 'PostToolUse', tool_name: 'apply_patch', tool_input: { command: patch }, tool_response: 'SECRET-OUT' }), post(0), X({ hook_event_name: 'PermissionRequest', tool_name: 'Bash', tool_input: { command: 'rm -rf SECRET-DIR' } })]);
+  check('g9: never the prompt, the command, the patch or a command\'s output', !/private|SECRET|abc|grep|rm -rf/.test(saidCx), saidCx);
+  check('g9: not a Codex event → nothing', eventsFromCodex(null).length === 0 && eventsFromCodex({ hook_event_name: 'Stop' }).length === 0 && X({ hook_event_name: 'PreModelRequest' }).length === 0);
+
+  const R_ = (p) => JSON.stringify({ timestamp: '2026-11-28T00:00:00Z', type: 'response_item', payload: p });
+  const fco = (id, output) => R_({ type: 'function_call_output', call_id: id, output });
+  const rollout = [
+    JSON.stringify({ timestamp: 't', type: 'session_meta', payload: { id: 'cx1' } }),
+    R_({ type: 'function_call', name: 'exec_command', arguments: '{"cmd":"npm test"}', call_id: 'call_ok' }),
+    fco('call_ok', 'Chunk ID: a1\nWall time: 1.2000 seconds\nProcess exited with code 0\nOriginal token count: 9\nOutput:\nall passed\n'),
+    fco('call_bad', 'Wall time: 0.4000 seconds\nProcess exited with code 2\nOutput:\nboom\n'),
+    fco('call_bg', 'Chunk ID: b1\nWall time: 10.0000 seconds\nProcess running with session ID 7\nOutput:\nProcess exited with code 0\n'),
+    R_({ type: 'function_call', name: 'write_stdin', arguments: '{"session_id":7,"chars":""}', call_id: 'call_poll' }),
+    fco('call_poll', 'Chunk ID: b2\nWall time: 5.0000 seconds\nProcess exited with code 1\nOutput:\n1 failed\n'),
+    fco('call_fake', 'npm test\nProcess exited with code 0\nall good'),
+    fco('call_old', JSON.stringify({ output: 'ok', metadata: { exit_code: 0, duration_seconds: 0.1 } })),
+    JSON.stringify({ timestamp: 't', type: 'event_msg', payload: { type: 'exec_command_end', call_id: 'call_ev', exit_code: 3 } }),
+    '{"timestamp":"t","type":"response_item","payload":{"type":"function_call_output","call_id":"cut',
+  ].join('\n');
+  check('g9: the exit code from the session record, by the call\'s id — its own output, or the poll that saw a background command end', exitCodeFromRollout(rollout, 'call_ok') === 0 && exitCodeFromRollout(rollout, 'call_bad') === 2 && exitCodeFromRollout(rollout, 'call_bg') === 1 && exitCodeFromRollout(rollout, 'call_old') === 0 && exitCodeFromRollout(rollout, 'call_ev') === 3, [exitCodeFromRollout(rollout, 'call_ok'), exitCodeFromRollout(rollout, 'call_bg')].join());
+  check('g9: …never from the output\'s own text, another call, or a record that does not say', exitCodeFromRollout(rollout, 'call_fake') === null && exitCodeFromRollout(rollout, 'call_none') === null && exitCodeFromRollout(rollout, null) === null && exitCodeFromRollout('', 'call_ok') === null);
+  const tr9 = path.join(r6, 'rollout-2026-11-28T00-00-00-cx1.jsonl');
+  fs.writeFileSync(tr9, `${rollout.split('\n').slice(0, 2).join('\n')}\n`);
+  setTimeout(() => fs.appendFileSync(tr9, `${fco('call_late', 'Wall time: 0.1000 seconds\nProcess exited with code 0\nOutput:\nok\n')}\n`), 250);
+  const late = await waitForRolloutExitCode(tr9, 'call_late', { waitMs: 3000, stepMs: 50 });
+  const never = await waitForRolloutExitCode(tr9, 'call_never', { waitMs: 200, stepMs: 50 });
+  check('g9: the record is written in the background: the hook waits for the line, and gives up without a result', late === 0 && never === null && (await waitForRolloutExitCode(path.join(r6, 'nope.txt'), 'call_ok')) === null, `${late} ${never}`);
+
+  // a whole session through the commands of the real .codex/hooks.json, as Codex runs them: through a shell, in the tool's folder
+  const codexHooks = JSON.parse(fs.readFileSync(path.join(ROOT, '.codex', 'hooks.json'), 'utf8'));
+  const cxCmd = (event) => (codexHooks.hooks?.[event] || []).flatMap((g) => g.hooks || []).map((h) => h.command).find((c) => /scripts\/agent_live_hook\.mjs/.test(c || ''));
+  const cxEvents = ['SessionStart', 'UserPromptSubmit', 'PreToolUse', 'PermissionRequest', 'PostToolUse', 'PreCompact', 'SubagentStart', 'Stop', 'Interrupt', 'SessionEnd'];
+  check('g9: .codex/hooks.json runs the hook on every event the map follows, from the repository root, as --codex', cxEvents.every((e) => cxCmd(e) && /git rev-parse --show-toplevel/.test(cxCmd(e)) && / --codex$/.test(cxCmd(e))), cxEvents.filter((e) => !cxCmd(e)).join());
+  const HANDLER_KEYS = new Set(['type', 'command', 'commandWindows', 'timeout', 'async', 'statusMessage', 'onFailure', 'additionalContextLimit']);
+  const CODEX_EVENTS = new Set(['PreModelRequest', 'PostModelRequest', 'PreToolUse', 'PermissionRequest', 'PostToolUse', 'PreCompact', 'PostCompact', 'SessionStart', 'SessionEnd', 'UserPromptSubmit', 'SubagentStart', 'SubagentStop', 'Stop', 'Interrupt']);
+  const handlers = Object.entries(codexHooks.hooks || {}).flatMap(([e, gs]) => gs.flatMap((g) => (g.hooks || []).map((h) => [e, h])));
+  check('g9: …only what Codex reads: description and hooks on top (any other key breaks the whole file), its own event names, known handler keys', Object.keys(codexHooks).every((k) => k === 'description' || k === 'hooks') && Object.keys(codexHooks.hooks).every((e) => CODEX_EVENTS.has(e)) && handlers.every(([, h]) => h.type === 'command' && Object.keys(h).every((k) => HANDLER_KEYS.has(k))));
+  check('g9: …in the background, except SessionEnd and Interrupt, which Codex always waits for (3 s at most)', handlers.every(([e, h]) => (e === 'SessionEnd' || e === 'Interrupt' ? !h.async && h.timeout <= 3 : h.async === true)));
+  const r9 = r6;
+  spawnSync('git', ['init', '-q'], { cwd: r9 });
+  fs.mkdirSync(path.join(r9, 'scripts', 'deep'), { recursive: true });
+  const cxRun = (event, payload, { cwd = r9, env = {} } = {}) => spawnSync('/bin/sh', ['-c', cxCmd(event)], {
+    cwd, encoding: 'utf8', env: { ...process.env, ...env }, timeout: 15_000,
+    input: JSON.stringify({ session_id: 'cx-sess', turn_id: 'turn-1', model: 'gpt', permission_mode: 'default', transcript_path: null, cwd: r9, hook_event_name: event, ...payload }),
+  });
+  const trSess = path.join(r9, 'rollout-2026-11-28T00-00-00-cx-sess.jsonl');
+  fs.writeFileSync(trSess, `${fco('call_test', 'Chunk ID: z\nWall time: 2.0000 seconds\nProcess exited with code 0\nOutput:\n12 passed\n')}\n`);
+  const session = [
+    ['SessionStart', { source: 'startup' }],
+    ['UserPromptSubmit', { prompt: 'fix the reader' }],
+    ['PreToolUse', { tool_name: 'Bash', tool_input: { command: "sed -n '1,120p' scripts/agents_live.mjs" }, tool_use_id: 'call_read' }, { cwd: path.join(r9, 'scripts', 'deep') }],
+    ['PostToolUse', { tool_name: 'Bash', tool_input: { command: "sed -n '1,120p' scripts/agents_live.mjs" }, tool_response: '// R-8.20 …', tool_use_id: 'call_read' }],
+    ['PreToolUse', { tool_name: 'apply_patch', tool_input: { command: patch }, tool_use_id: 'call_patch' }],
+    ['PostToolUse', { tool_name: 'apply_patch', tool_input: { command: patch }, tool_response: 'Success.', tool_use_id: 'call_patch' }],
+    ['PreToolUse', { tool_name: 'Bash', tool_input: { command: 'npm test' }, tool_use_id: 'call_test' }],
+  ];
+  const noisy = session.map(([e, p, o]) => { const h = cxRun(e, p, o); return h.status === 0 && h.stdout === '' ? null : `${e}: ${h.status} ${JSON.stringify(h.stdout)} ${h.stderr}`; }).filter(Boolean);
+  check('g9: every event: exit 0 and not a word on stdout (Codex adds a hook\'s text to the conversation) — also from a subfolder', noisy.length === 0, noisy.join(' | '));
+  cxRun('PermissionRequest', { tool_name: 'Bash', tool_input: { command: 'npm test' } });
+  const w9 = readLiveAgents({ atlasRoot: atlas6 }).agents.find((x) => x.id === 'codex:cx-sess');
+  check('g9: a permission request: the session waits for you', w9 && w9.state === 'waiting', JSON.stringify(w9 && w9.state));
+  cxRun('PostToolUse', { tool_name: 'Bash', tool_input: { command: 'npm test' }, tool_response: '12 passed', tool_use_id: 'call_test', transcript_path: trSess });
+  cxRun('Stop', { stop_hook_active: false, last_assistant_message: 'done' });
+  const c9 = readLiveAgents({ atlasRoot: atlas6 });
+  const cx = c9.agents.find((x) => x.id === 'codex:cx-sess');
+  check('g9: the session is on the map as Codex: done, its test passed by the record, its read and its edit of the file', cx && cx.agent === 'codex' && cx.label === 'Codex' && cx.state === 'done' && cx.test?.ok === true && cx.edits === 2 && cx.recent.some((f) => f.file === 'scripts/agents_live.mjs' && f.read === 1 && f.edit === 1) && c9.codexSeen === true && fs.existsSync(codexLogPath(atlas6, 'cx-sess')), JSON.stringify(cx));
+  cxRun('UserPromptSubmit', { prompt: 'again' });
+  cxRun('PreToolUse', { tool_name: 'Bash', tool_input: { command: 'npm test' }, tool_use_id: 'call_test2' });
+  cxRun('PostToolUse', { tool_name: 'Bash', tool_input: { command: 'npm test' }, tool_response: '12 passed', tool_use_id: 'call_test2', transcript_path: null });
+  cxRun('Interrupt', {});
+  const cx2 = readLiveAgents({ atlasRoot: atlas6 }).agents.find((x) => x.id === 'codex:cx-sess');
+  check('g9: no record of the exit code — no result (the last one stays); you stopped it — «stopped»', cx2 && cx2.state === 'stopped' && cx2.test?.ok === true && cx2.test.t === cx.test.t, JSON.stringify(cx2 && [cx2.state, cx2.test]));
+  cxRun('SessionEnd', { reason: 'other' });
+  check('g9: an ended session leaves the map', !readLiveAgents({ atlasRoot: atlas6 }).agents.some((x) => x.id === 'codex:cx-sess'));
 } finally {
   for (const d of tmps) fs.rmSync(d, { recursive: true, force: true });
 }
@@ -237,4 +334,4 @@ if (failures.length) {
   failures.forEach((f) => console.error(' ✗', f));
   process.exit(1);
 }
-console.log('agents_live.selftest: OK (8 groups)');
+console.log('agents_live.selftest: OK (9 groups)');

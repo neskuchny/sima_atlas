@@ -1,6 +1,6 @@
 # Atlas Nightly Consolidation Report
 
-_Generated: 2026-11-28T02:20:01.929Z_
+_Generated: 2026-11-28T08:22:58.786Z_
 
 - ✅ ingestion_queue: ok
   - output: ingestion_queue: empty
@@ -18,7 +18,7 @@ _Generated: 2026-11-28T02:20:01.929Z_
   - output: build_code_graph --check: code_graph.json up-to-date
 - ✅ code_graph_drift: ok
 - ✅ code_graph_extractor_selftest: ok
-  - output: deterministic — sha256(37208cd22b42…) matches across runs
+  - output: deterministic — sha256(fb0d96088076…) matches across runs
 - ✅ code_graph_validator_selftest: ok
   - output: code_graph_validator.selftest: OK (8 test groups, all assertions green)
 - ✅ checks_append_endpoint_selftest: ok
@@ -30,7 +30,7 @@ _Generated: 2026-11-28T02:20:01.929Z_
 - ✅ openai_gemini_providers_selftest: ok
   - output: openai_gemini_providers.selftest: OK (5 test groups, all assertions green)
 - ✅ files_registry: ok
-  - output: Files registry validation: OK (alive=351, archived=4, dead=0)
+  - output: Files registry validation: OK (alive=352, archived=4, dead=0)
 - ✅ ownership: ok
   - output: validate_ownership: OK — 208 files, each owned by exactly one block
 - ✅ housekeeping_sweep: ok
@@ -52,7 +52,7 @@ _Generated: 2026-11-28T02:20:01.929Z_
 - ✅ desync_restore_selftest: ok
   - output: desync_restore.selftest: OK (2 groups, all assertions green)
 - ✅ verify_cache_selftest: ok
-  - output: (median hit lookup 19.5 ms)
+  - output: (median hit lookup 13.0 ms)
 - ✅ migrate_v1_v2_selftest: ok
   - output: migrate_v1_v2.selftest: OK (3 groups, all assertions green)
 - ✅ operator_profile_privacy_selftest: ok
@@ -88,7 +88,7 @@ _Generated: 2026-11-28T02:20:01.929Z_
 - ✅ operator_profile_selftest: ok
   - output: operator_profile.selftest: OK (7 test groups, all assertions green)
 - ✅ aggregate_operator_profile: ok
-  - output: operator_profile: live (done=13, invocations=14, traces=1625, proposals=18)
+  - output: operator_profile: live (done=13, invocations=14, traces=1803, proposals=20)
 - ✅ operator_profile_lessons_smoke: ok
   - output: operator_profile_lessons.smoke: OK (6 test groups, all assertions green)
 - ✅ operator_profile_inject_smoke: ok
@@ -112,7 +112,7 @@ _Generated: 2026-11-28T02:20:01.929Z_
 - ✅ run_state_selftest: ok
   - output: run_state.selftest: OK (8 test groups, all assertions green)
 - ✅ agents_live_selftest: ok
-  - output: agents_live.selftest: OK (8 groups)
+  - output: agents_live.selftest: OK (9 groups)
 - ✅ agent_workspace_selftest: ok
   - output: agent_workspace.selftest: OK (7 test groups, all assertions green)
 - ✅ detect_stalled_runs: ok

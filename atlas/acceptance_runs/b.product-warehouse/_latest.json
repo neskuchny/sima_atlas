@@ -142,11 +142,11 @@
     "skipped": 6
   },
   "verdict": "inconclusive",
-  "duration_ms": 2,
-  "checked_at": "2026-11-28T02:20:57.928Z",
+  "duration_ms": 1,
+  "checked_at": "2026-11-28T08:23:37.621Z",
   "cache": {
     "hit": false,
-    "reason": "code changed (a commit, or a changed / new file outside atlas/)",
-    "lookup_ms": 21.212755
+    "reason": "code changed (a commit, or a changed / new file outside atlas/); a contract, graph.json or project rules changed",
+    "lookup_ms": 17.620291
   }
 }

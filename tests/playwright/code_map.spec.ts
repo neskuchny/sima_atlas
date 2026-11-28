@@ -49,16 +49,19 @@ const CDN: Record<string, string> = {
 };
 let api: ChildProcess | null = null;
 // R-8.20 — two Claude Code sessions: one editing the map builder, one waiting for a permission after reading a canvas file.
-// R-8.21 — and a Cursor chat running the tests after an edit: its tests passed (postToolUse's exit code)
+// R-8.21 — and a Cursor chat running the tests after an edit: its tests passed (postToolUse's exit code).
+// R-8.22 — and a Codex session reading a file through the shell
 const liveAgents = () => {
   const now = Date.now();
   const base = { agent: 'claude-code', label: 'Claude Code', source: 'hook', tool: null, fails: 0, test: null, commitT: null, pushT: null, subagents: 0 };
   return {
-    ok: true, now, hook: { installed: true, seen: true, claude: { installed: true, seen: true }, cursor: { installed: true, seen: true } },
+    ok: true, now, hook: { installed: true, seen: true, claude: { installed: true, seen: true }, cursor: { installed: true, seen: true }, codex: { installed: true, seen: true } },
     agents: [
       { ...base, id: 'claude:demo-1', state: 'editing', since: now - 12_000, updated: now - 2_000, file: 'scripts/atlas_map.mjs', tool: 'Edit', recent: [{ file: 'scripts/atlas_map.mjs', read: 1, edit: 2, last: now - 2_000 }], edits: 2 },
       { ...base, id: 'claude:demo-2', state: 'waiting', since: now - 40_000, updated: now - 40_000, file: null, tool: 'Bash', recent: [{ file: 'frontend/atlas_design/panels.jsx', read: 1, edit: 0, last: now - 60_000 }], edits: 0 },
       { ...base, agent: 'cursor', label: 'Cursor', id: 'cursor:demo-3', state: 'testing', since: now - 8_000, updated: now - 3_000, file: null, tool: 'Shell', recent: [{ file: 'scripts/agents_live.mjs', read: 1, edit: 1, last: now - 9_000 }], edits: 1, test: { ok: true, t: now - 3_000 } },
+      { ...base, id: 'claude:demo-5', state: 'stopped', since: now - 30_000, updated: now - 30_000, file: null, recent: [], edits: 0 },
+      { ...base, agent: 'codex', label: 'Codex', id: 'codex:demo-4', state: 'reading', since: now - 4_000, updated: now - 1_000, file: 'scripts/validate_cursor_hooks.mjs', tool: 'Bash', recent: [{ file: 'scripts/validate_cursor_hooks.mjs', read: 2, edit: 0, last: now - 1_000 }], edits: 0 },
     ],
   };
 };
@@ -121,7 +124,12 @@ test('code map: building, pinned connections, file anatomy, back to the graph', 
   // R-8.21 — Cursor in the building: its own mark, the file it was last on, its test result
   await expect(page.locator('[data-room="b.agent-orchestrator"] .cm-agent.st-testing')).toContainText('Cu');
   await expect(page.locator('[data-tile="scripts/agents_live.mjs"].has-agent.ag-last')).toHaveCount(1);
-  await expect(page.locator('.cm-insp')).toContainText('Агенты сейчас · 3');
+  // R-8.22 — Codex too: its mark on the tile it reads
+  await expect(page.locator('[data-tile="scripts/validate_cursor_hooks.mjs"].has-agent.busy')).toHaveCount(1);
+  await expect(page.locator('[data-room="b.agent-orchestrator"] .cm-agent.st-reading')).toContainText('Cx');
+  await expect(page.locator('.cm-insp')).toContainText('Codex — читает');
+  await expect(page.locator('.cm-insp')).toContainText('Агенты сейчас · 5');
+  await expect(page.locator('.cm-insp')).toContainText('Claude Code — остановлен вами — ждёт следующего сообщения');
   await expect(page.locator('.cm-insp')).toContainText('Cursor — гоняет тесты');
   await expect(page.locator('.cm-insp')).toContainText('тесты прошли');
   await expect(page.locator('.cm-insp')).toContainText('Claude Code — правит');

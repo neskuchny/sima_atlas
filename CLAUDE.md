@@ -23,8 +23,9 @@ events, in the background (`async`): one line per event in
 `atlas/run_state/agents/` (ignored by git) — the kind of work and the
 repo-relative file, never the prompt, a command's text or file content. The
 canvas's Map view shows each session on the file it works on. It never blocks
-or changes a tool call. Turn it off with `SIMA_LIVE_AGENTS=0`. Cursor chats in
-this repository show up the same way, through `.cursor/hooks.json` (R-8.21).
+or changes a tool call. Turn it off with `SIMA_LIVE_AGENTS=0`. Cursor chats and
+Codex sessions in this repository show up the same way, through
+`.cursor/hooks.json` (R-8.21) and `.codex/hooks.json` (R-8.22).
 
 ## If MCP didn't auto-register
 
