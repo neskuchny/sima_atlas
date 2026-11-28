@@ -583,12 +583,11 @@ const server = http.createServer((req, res) => {
   // without it an empty map would look like «nobody is working».
   if (req.method === 'GET' && req.url === '/atlas/agents/live') {
     try {
-      const { agents, hookSeen } = readLiveAgents({ atlasRoot: ATLAS });
-      let installed = false;
-      for (const f of ['settings.json', 'settings.local.json']) {
-        try { if (fs.readFileSync(path.join(ROOT, '.claude', f), 'utf8').includes('agent_live_hook.mjs')) installed = true; } catch { /* no such settings */ }
-      }
-      return json(res, 200, { ok: true, now: Date.now(), agents, hook: { installed, seen: hookSeen } });
+      const { agents, hookSeen, claudeSeen, cursorSeen } = readLiveAgents({ atlasRoot: ATLAS });
+      const names = (f) => { try { return fs.readFileSync(path.join(ROOT, f), 'utf8').includes('agent_live_hook.mjs'); } catch { return false; } };
+      const claude = names('.claude/settings.json') || names('.claude/settings.local.json');
+      const cursor = names('.cursor/hooks.json'); // R-8.21
+      return json(res, 200, { ok: true, now: Date.now(), agents, hook: { installed: claude || cursor, seen: hookSeen, claude: { installed: claude, seen: claudeSeen }, cursor: { installed: cursor, seen: cursorSeen } } });
     } catch (e) {
       return json(res, 200, { ok: false, error: String(e.message || e) });
     }

@@ -268,8 +268,8 @@ function AgentsSection({ ix, agents, go, block }) {
   };
   const empty = !agents.loaded ? tr('map.ag_loading', 'Looking for agents at work…')
     : !agents.ok ? tr('map.ag_no_server', 'The server did not answer — live agents cannot be seen.')
-      : !agents.hook?.installed ? tr('map.ag_no_hook', 'Claude Code cannot be seen on the map: the hook in .claude/settings.json is not on.')
-        : !agents.hook?.seen ? tr('map.ag_hook_unseen', 'The hook is on but has not reported yet: Claude Code reads hooks when it starts — a new session in this repository will show up here.')
+      : !agents.hook?.installed ? tr('map.ag_no_hook', 'Agents cannot be seen on the map: neither the Claude Code hook (.claude/settings.json) nor the Cursor one (.cursor/hooks.json) is on.')
+        : !agents.hook?.seen ? tr('map.ag_hook_unseen', 'The hooks are on but have not reported yet: an agent reads them when it starts — a new Claude Code or Cursor session in this repository will show up here.')
           : tr('map.ag_none', 'Nobody is working right now.');
   return (
     <div className="cm-isec cm-agents-sec">

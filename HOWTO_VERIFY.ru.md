@@ -140,9 +140,9 @@ cat atlas/llm_traces/*.json | head -30
 ## 6. Проверить Cursor hooks actions (ТЗ: «реальное наблюдение за работой агентов»)
 
 ```bash
-# 9 case-тестов всех трёх hook-actions (observe / guard / inject)
+# 19 случаев: три hook-actions (observe / guard / inject) из терминала и так, как их запускает Cursor, валидатор, генератор
 node tests/cursor_hooks_actions.test.mjs
-# cursor_hooks_actions.test: OK (9 cases)
+# cursor_hooks_actions.test: OK (19 cases)
 ```
 
 Ручные проверки:
@@ -176,6 +176,14 @@ SIMA_BLOCK_ID=b.docs node scripts/inject_context_pack.mjs | head -30
 # 6.6. inject_context_pack автодетект блока из промпта
 node scripts/inject_context_pack.mjs "продолжи b.core-sync, добавь stack-mismatch detector" | head -5
 # <!-- block: b.core-sync -->
+
+# 6.7. так, как их запускает Cursor (R-8.21): событие — JSON на входе, ответ — JSON или ничего
+echo '{"hook_event_name":"beforeShellExecution","command":"pip install neo4j"}' | node scripts/guard_against_drift.mjs --hook=beforeShellExecution
+# {"permission":"deny","user_message":"Sima: «pip install neo4j» contradicts …","agent_message":"…"}
+echo '{"hook_event_name":"beforeShellExecution","command":"npm install react"}' | node scripts/guard_against_drift.mjs --hook=beforeShellExecution
+# (ничего — возражений нет; решает собственное одобрение пользователя)
+echo '{"hook_event_name":"sessionStart","session_id":"x"}' | node scripts/inject_context_pack.mjs --hook=sessionStart | head -c 120
+# {"additional_context":"<!-- ATLAS CONTEXT — …
 ```
 
 ---
@@ -206,12 +214,12 @@ cat .cursor/mcp.json
 
 ```bash
 node scripts/validate_cursor_hooks.mjs
-# cursor hooks validation: OK (4 events, 4 commands)
+# cursor hooks validation: OK (10 events, 14 commands)
 
 cat .cursor/hooks.json
 ```
 
-Должен быть формат `{ version: 1, hooks: { event: [{command}] } }` с 4 событиями и 4 валидными node-командами.
+Должен быть формат `{ version: 1, hooks: { event: [{command, timeout, matcher?}] } }` только с задокументированными событиями и ключами; каждая наша команда называет своё событие (`--hook=` / `--cursor=`) и совпадает с тем, что пишет `scripts/generate_cursor_hooks.mjs` (R-8.21).
 
 ---
 

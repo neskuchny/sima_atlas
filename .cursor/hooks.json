@@ -1,54 +1,82 @@
 {
   "version": 1,
-  "_generatedAt": "2026-05-09T14:49:23.629Z",
-  "_atlas": {
-    "root": "/atlas",
-    "blocks": [
-      "b.ui-control",
-      "b.core-sync",
-      "b.db",
-      "b.agent-orchestrator",
-      "b.docs",
-      "b.llm-gateway",
-      "b.operator-profile-learner",
-      "b.acceptance-verifier-loop",
-      "b.user-docs-generator",
-      "b.smoke-sandbox",
-      "b.product-auth",
-      "b.product-ingest",
-      "b.product-warehouse",
-      "b.product-dashboard",
-      "b.product-billing",
-      "b.block-1",
-      "b.block-2"
-    ],
-    "rules": "/atlas/rules.md",
-    "tech_stack": "/atlas/tech_stack.md",
-    "context_packs": "/atlas/context_packs"
-  },
   "hooks": {
+    "sessionStart": [
+      {
+        "command": "node scripts/inject_context_pack.mjs --hook=sessionStart",
+        "timeout": 10
+      },
+      {
+        "command": "node scripts/agent_live_hook.mjs --cursor=sessionStart",
+        "timeout": 10
+      }
+    ],
     "beforeSubmitPrompt": [
       {
-        "command": "node scripts/inject_context_pack.mjs",
-        "purpose": "Prepend block-scoped atlas context (mission/kpi/depends/files) to the agent prompt."
+        "command": "node scripts/agent_live_hook.mjs --cursor=beforeSubmitPrompt",
+        "timeout": 10
+      }
+    ],
+    "beforeReadFile": [
+      {
+        "command": "node scripts/agent_live_hook.mjs --cursor=beforeReadFile",
+        "timeout": 10
       }
     ],
     "afterFileEdit": [
       {
-        "command": "node scripts/observe_file_edit.mjs",
-        "purpose": "Map the edited file to its owner block via files.md and append a 'cursor_edit' line to that block's checks.log."
+        "command": "node scripts/observe_file_edit.mjs --hook=afterFileEdit",
+        "timeout": 10
+      },
+      {
+        "command": "node scripts/agent_live_hook.mjs --cursor=afterFileEdit",
+        "timeout": 10
       }
     ],
     "beforeShellExecution": [
       {
-        "command": "node scripts/guard_against_drift.mjs",
-        "purpose": "Reject shell commands that contradict /atlas/tech_stack.md or /atlas/rules.md (e.g., pip install when stack is React+Node)."
+        "command": "node scripts/guard_against_drift.mjs --hook=beforeShellExecution",
+        "timeout": 10
+      },
+      {
+        "command": "node scripts/agent_live_hook.mjs --cursor=beforeShellExecution",
+        "timeout": 10
+      }
+    ],
+    "postToolUse": [
+      {
+        "command": "node scripts/agent_live_hook.mjs --cursor=postToolUse",
+        "timeout": 10,
+        "matcher": "Shell"
+      }
+    ],
+    "postToolUseFailure": [
+      {
+        "command": "node scripts/agent_live_hook.mjs --cursor=postToolUseFailure",
+        "timeout": 10,
+        "matcher": "Shell"
+      }
+    ],
+    "preCompact": [
+      {
+        "command": "node scripts/agent_live_hook.mjs --cursor=preCompact",
+        "timeout": 10
       }
     ],
     "stop": [
       {
-        "command": "node scripts/calc_intelligence_health.mjs",
-        "purpose": "Recompute intelligence_health on session end so the dashboard is always fresh."
+        "command": "node scripts/agent_live_hook.mjs --cursor=stop",
+        "timeout": 10
+      }
+    ],
+    "sessionEnd": [
+      {
+        "command": "node scripts/calc_intelligence_health.mjs --quiet",
+        "timeout": 30
+      },
+      {
+        "command": "node scripts/agent_live_hook.mjs --cursor=sessionEnd",
+        "timeout": 10
       }
     ]
   }

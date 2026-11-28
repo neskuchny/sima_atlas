@@ -33,8 +33,8 @@ For "implement / fix block X":
    An atlas file belongs to the block whose `files.md` lists it; reading or
    writing another block's atlas file is a connection to that block (R-8.16, R-8.17).
    Your Claude Code session shows up on the code map through the hook in
-   `.claude/settings.json` (kind of work and file only; `SIMA_LIVE_AGENTS=0`
-   turns it off, R-8.20)
+   `.claude/settings.json`, a Cursor chat through `.cursor/hooks.json` (kind
+   of work and file only; `SIMA_LIVE_AGENTS=0` turns it off, R-8.20, R-8.21)
 7. For each dep `<D>`: only `atlas/blocks/<D>/provides.md`
 8. `atlas/blocks/<X>/tasks.md` — decomposed work
 9. **`atlas/blocks/<X>/narrative.md` — human-readable run history** (R-7.80)

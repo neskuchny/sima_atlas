@@ -55,4 +55,5 @@ if (issues.length){
   for (const u of issues){ md += `- **${u.block_id}** (${u.status}): ${u.issues.join('; ')}\n`; }
 }
 fs.writeFileSync(path.join(atlas,'intelligence_health.md'), md, 'utf8');
-console.log(`Intelligence health: ${payload.intelligence_health} (${synchronized}/${total})`);
+// R-8.21 — `--quiet` when Cursor runs it on sessionEnd: its stdout is a hook's answer channel
+if (!process.argv.includes('--quiet')) console.log(`Intelligence health: ${payload.intelligence_health} (${synchronized}/${total})`);

@@ -1,8 +1,8 @@
 # b.agent-orchestrator — tasks
 
-- [ ] T1: Заменить выдуманный `afterPromptSent` в `.cursor/hooks.json` на валидные Cursor события — **PR4**
-- [ ] T2: Реализовать `scripts/observe_file_edit.mjs`: на `afterFileEdit` пишет в `checks.log` блока с `git diff --stat` — **PR4**
-- [ ] T3: `scripts/guard_against_drift.mjs`: на `beforeShellExecution` сверяет команду с `tech_stack.md` — **PR4**
+- [x] T1: Заменить выдуманный `afterPromptSent` в `.cursor/hooks.json` на валидные Cursor события — **PR4**; R-8.21: и по настоящему протоколу Cursor — событие JSON на входе, ответ, который нужен событию (`generate_cursor_hooks.mjs`, `validate_cursor_hooks.mjs`)
+- [x] T2: Реализовать `scripts/observe_file_edit.mjs`: на `afterFileEdit` пишет в `checks.log` блока с `git diff --stat` — **PR4**; R-8.21: путь из JSON Cursor, git без shell
+- [x] T3: `scripts/guard_against_drift.mjs`: на `beforeShellExecution` сверяет команду с `tech_stack.md` — **PR4**; R-8.21: отказ ответом `deny`, иначе молчит. Живая проверка в Cursor — A5
 - [ ] T4: Adapter для Claude Code CLI: MCP tool `run_block_implementation(block_id)` — **PR4**
 - [ ] T5: `validate_agent_parity.mjs` — нечестная проверка форматов; нужно сравнение реального context-pack diff между агентами — **PR4**
 - [ ] T6: Distillate генератор через `b.llm-gateway`: чат → factual notes → блок — **PR3**
@@ -17,5 +17,5 @@
 - [x] T20.1: `scripts/agent_live_hook.mjs` + `.claude/settings.json` — хук Claude Code на 9 событий агента, в фоне (`async`): одна строка события в `atlas/run_state/agents/<сессия>.jsonl` (папку не берёт git). Выключается `SIMA_LIVE_AGENTS=0`.
 - [x] T20.2: `scripts/agents_live.mjs` — сборка состояния из журнала (в любом порядке событий), кто остаётся на карте, активные прогоны Sima на своих блоках.
 - [x] T20.3: `GET /atlas/agents/live` — агенты и честный ответ, подключён ли хук и сообщал ли он.
-- [ ] T20.4: Cursor на карте: хук `observe_file_edit.mjs` ждёт путь в переменных окружения, а настоящий Cursor шлёт JSON на вход — сейчас все «наблюдения Cursor» в атласе пишут тесты. Научить хук читать вход и метить настоящие события.
+- [x] T20.4: Cursor на карте (R-8.21): хуки читают событие из JSON на входе и отвечают по протоколу Cursor (`scripts/cursor_hook_io.mjs`); `agent_live_hook.mjs --cursor=<событие>` на 10 событиях `.cursor/hooks.json` — чат Cursor на карте как агент «Cu», итог тестов по коду выхода; наблюдения правок помечены `via`.
 - [ ] T20.5: Codex на карте: у Codex нет хуков — читать его файлы сессий (`~/.codex/sessions`).

@@ -173,6 +173,18 @@ Create `.cursor/mcp.json` in your project directory:
 
 Override with `CURSOR_STATE_DB=/path/to/state.vscdb`. Reads are `-readonly` so they don't fight Cursor's own writes. Try it: `node scripts/sima_watch_chats.mjs --once --source cursor --json`.
 
+**Hooks** (R-8.21). This repository's `.cursor/hooks.json` (regenerate with `node scripts/generate_cursor_hooks.mjs`; it keeps any hook you added yourself) runs, once the workspace is trusted:
+
+| Event | What happens |
+|---|---|
+| `sessionStart` | the chat starts with the atlas context — project, rules, stack, the operator's profile (`additional_context`) |
+| `beforeShellExecution` | a command `atlas/tech_stack.md` or your `dont_use` list forbids is refused (`deny`, with how to allow it); any other command gets no answer, so your own approval decides |
+| `afterFileEdit` | the edit is logged in its owner block's `checks.log` |
+| `sessionEnd` | `intelligence_health` is recomputed |
+| ten events (reads, edits, commands and their exit codes, stop…) | the chat shows up on the code map (`atlas/run_state/agents/cursor__<chat>.jsonl`, ignored by git; `SIMA_LIVE_AGENTS=0` turns it off) |
+
+Cursor hands a hook its event as JSON on stdin (not environment variables) and blocks a permission event whose answer is not JSON. Check the file with `node scripts/validate_cursor_hooks.mjs`; Cursor's Hooks output channel shows each run. A command a hook did not refuse shows there as a hook with no output: that is the hooks having no objection, not an error to fix.
+
 ---
 
 ## Codex CLI (OpenAI)

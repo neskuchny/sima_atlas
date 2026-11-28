@@ -1,5 +1,18 @@
 #!/usr/bin/env node
-// PR4: beforeSubmitPrompt hook action.
+// PR4 → R-8.21: the atlas context for a coding agent (a Cursor hook on sessionStart).
+//
+// R-8.21 — Cursor cannot add text to a prompt from beforeSubmitPrompt: that
+// event only answers {"continue": true|false}, so the pack printed there went
+// nowhere (and plain text is not a valid answer). As a Cursor hook the script
+// now runs on sessionStart (`--hook=sessionStart`) and answers
+// {"additional_context": "<pack>"} — the documented way to give a
+// conversation context. At the start of a chat there is no prompt yet, so the
+// pack is the project's part only: project, rules, tech stack and the
+// operator's profile (dont_use / always_use / lessons) — no guessed block.
+// Cursor does not wait for sessionStart (fire-and-forget); the pack is ready
+// in about 0.05 s, long before a person's first message. With
+// `--hook=beforeSubmitPrompt` (an older hooks.json) it just answers
+// {"continue": true}. Run from a terminal, it behaves as before.
 //
 // Detects which block the user is talking about and prints a compact context
 // pack to stdout so Cursor can prepend it to the agent prompt. The detection
@@ -24,6 +37,17 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { hookFlag, readHookInput, passAnswer } from './cursor_hook_io.mjs';
+
+const HOOK = hookFlag();
+if (HOOK && HOOK !== 'sessionStart') {
+  await readHookInput(); // drain the event; this event takes no context
+  const a = passAnswer(HOOK);
+  if (a) process.stdout.write(`${a}\n`);
+  process.exit(0);
+}
+const SESSION_START = HOOK === 'sessionStart';
+if (SESSION_START) await readHookInput();
 
 const __filename = fileURLToPath(import.meta.url);
 const ROOT = path.resolve(path.dirname(__filename), '..');
@@ -91,21 +115,21 @@ function shorten(s, max) {
 try {
   const graph = JSON.parse(readSafe(path.join(ATLAS, 'graph.json')) || '{}');
   const blockIds = (graph.blocks || []).map((b) => b.id);
-  const prompt = getPrompt();
-  const blockId =
+  const prompt = SESSION_START ? '' : getPrompt();
+  const blockId = SESSION_START ? null :
     process.env.CURSOR_BLOCK_ID ||
     process.env.SIMA_BLOCK_ID ||
     detectBlockIdFromPrompt(prompt, blockIds) ||
     lastObservedOwner() ||
     blockIds[0];
 
-  if (!blockId) {
+  if (!blockId && !SESSION_START) {
     process.stderr.write('inject_context_pack: no block id resolvable; nothing to inject\n');
     process.exit(0);
   }
 
-  const meta = blockMeta(blockId);
-  if (!meta) {
+  const meta = SESSION_START ? null : blockMeta(blockId);
+  if (!meta && !SESSION_START) {
     process.stderr.write(`inject_context_pack: block dir not found for ${blockId}\n`);
     process.exit(0);
   }
@@ -199,6 +223,22 @@ try {
 
   // Tight per-section budgets so we never overshoot MAX_BYTES.
   const SECTION = Math.floor(MAX_BYTES / 9);
+
+  // R-8.21 — the start of a Cursor chat: the project's part, as additional_context
+  if (SESSION_START) {
+    const pack = [
+      '<!-- ATLAS CONTEXT — Sima Atlas project context for this conversation -->',
+      '## Project', shorten(project, SECTION), '',
+      '## Rules', shorten(rules, SECTION), '',
+      '## Tech stack (forbidden commands are refused by guard_against_drift)', shorten(techStack, SECTION), '',
+      operatorProfileSection ? shorten(operatorProfileSection, SECTION) : '',
+      '## Blocks',
+      'Each block\'s contract is in atlas/blocks/<id>/ (mission.md, acceptance.md, depends_on.md, files.md); read the block you work on before its code.',
+      '<!-- /ATLAS CONTEXT -->',
+    ].join('\n');
+    process.stdout.write(`${JSON.stringify({ additional_context: pack })}\n`);
+    process.exit(0);
+  }
 
   const out = [
     '<!-- ATLAS CONTEXT PACK — auto-injected by .cursor/hooks.json -->',

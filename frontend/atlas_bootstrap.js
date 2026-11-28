@@ -806,9 +806,9 @@ window.SIMA_BOOTSTRAP = {
                 "sources": [
                   "scripts/mcp_atlas_server.mjs [alive] (21+ tools over JSON-RPC stdio)",
                   "scripts/atlas_api_server.mjs [alive] (HTTP facade for orchestration; R-8.08: GET /atlas/blocks/<id>/meaning — blockMeaningSummary from b.clarify, served verbatim to the canvas; R-8.09: POST /atlas/frame-review — the operator's «right»/«wrong» from the canvas, optionally starting the next phase; R-8.10: GET /llm/provider (cached 60 s), POST /atlas/blocks/trajectory, /atlas/state?client=)",
-                  "scripts/generate_cursor_hooks.mjs [alive] (PR4: emits valid Cursor format with real action scripts)",
-                  "scripts/validate_cursor_hooks.mjs [alive] (PR4: gate; fails if hooks.json has wrong shape or missing scripts)",
-                  "scripts/observe_file_edit.mjs [alive] (PR4: afterFileEdit action — files.md → block reverse-map)"
+                  "scripts/generate_cursor_hooks.mjs [alive] (PR4: emits valid Cursor format with real action scripts; R-8.21: documented keys only, every command names its event (--hook= / --cursor=), the hooks you added yourself are kept)",
+                  "scripts/validate_cursor_hooks.mjs [alive] (PR4: gate; fails if hooks.json has wrong shape or missing scripts; R-8.21: documented events and keys, our scripts in hook mode for their own event, no failClosed on ours, ours exactly as the generator writes them; --json for the canvas topbar)",
+                  "scripts/observe_file_edit.mjs [alive] (PR4: afterFileEdit action — files.md → block reverse-map; R-8.21: the path from Cursor's JSON on stdin, the observation marked via cursor / env / cli, git without a shell)"
                 ]
               },
               {
@@ -2422,9 +2422,9 @@ window.SIMA_BOOTSTRAP = {
           "sources": [
             "scripts/mcp_atlas_server.mjs [alive] (21+ tools over JSON-RPC stdio)",
             "scripts/atlas_api_server.mjs [alive] (HTTP facade for orchestration; R-8.08: GET /atlas/blocks/<id>/meaning — blockMeaningSummary from b.clarify, served verbatim to the canvas; R-8.09: POST /atlas/frame-review — the operator's «right»/«wrong» from the canvas, optionally starting the next phase; R-8.10: GET /llm/provider (cached 60 s), POST /atlas/blocks/trajectory, /atlas/state?client=)",
-            "scripts/generate_cursor_hooks.mjs [alive] (PR4: emits valid Cursor format with real action scripts)",
-            "scripts/validate_cursor_hooks.mjs [alive] (PR4: gate; fails if hooks.json has wrong shape or missing scripts)",
-            "scripts/observe_file_edit.mjs [alive] (PR4: afterFileEdit action — files.md → block reverse-map)"
+            "scripts/generate_cursor_hooks.mjs [alive] (PR4: emits valid Cursor format with real action scripts; R-8.21: documented keys only, every command names its event (--hook= / --cursor=), the hooks you added yourself are kept)",
+            "scripts/validate_cursor_hooks.mjs [alive] (PR4: gate; fails if hooks.json has wrong shape or missing scripts; R-8.21: documented events and keys, our scripts in hook mode for their own event, no failClosed on ours, ours exactly as the generator writes them; --json for the canvas topbar)",
+            "scripts/observe_file_edit.mjs [alive] (PR4: afterFileEdit action — files.md → block reverse-map; R-8.21: the path from Cursor's JSON on stdin, the observation marked via cursor / env / cli, git without a shell)"
           ],
           "tech_stack": [
             "nodejs",
@@ -3392,7 +3392,7 @@ window.SIMA_BOOTSTRAP = {
     }
   },
   "acceptanceSummary": {
-    "generated_at": "2026-11-28T01:03:17.235Z",
+    "generated_at": "2026-11-28T01:31:05.602Z",
     "blocks": [
       {
         "block_id": "b.ui-control",
@@ -3402,7 +3402,7 @@ window.SIMA_BOOTSTRAP = {
           "fail": 0,
           "skipped": 3
         },
-        "duration_ms": 67,
+        "duration_ms": 75,
         "sample_failures": []
       },
       {
@@ -3413,7 +3413,7 @@ window.SIMA_BOOTSTRAP = {
           "fail": 0,
           "skipped": 1
         },
-        "duration_ms": 978,
+        "duration_ms": 1042,
         "sample_failures": []
       },
       {
@@ -3424,18 +3424,18 @@ window.SIMA_BOOTSTRAP = {
           "fail": 0,
           "skipped": 0
         },
-        "duration_ms": 327,
+        "duration_ms": 328,
         "sample_failures": []
       },
       {
         "block_id": "b.agent-orchestrator",
         "verdict": "pass",
         "counts": {
-          "pass": 8,
+          "pass": 9,
           "fail": 0,
           "skipped": 1
         },
-        "duration_ms": 5105,
+        "duration_ms": 5143,
         "sample_failures": []
       },
       {
@@ -3446,7 +3446,7 @@ window.SIMA_BOOTSTRAP = {
           "fail": 0,
           "skipped": 0
         },
-        "duration_ms": 554,
+        "duration_ms": 553,
         "sample_failures": []
       },
       {
@@ -3457,7 +3457,7 @@ window.SIMA_BOOTSTRAP = {
           "fail": 0,
           "skipped": 1
         },
-        "duration_ms": 523,
+        "duration_ms": 517,
         "sample_failures": []
       },
       {
@@ -3468,7 +3468,7 @@ window.SIMA_BOOTSTRAP = {
           "fail": 0,
           "skipped": 0
         },
-        "duration_ms": 900,
+        "duration_ms": 802,
         "sample_failures": []
       },
       {
@@ -3479,7 +3479,7 @@ window.SIMA_BOOTSTRAP = {
           "fail": 0,
           "skipped": 1
         },
-        "duration_ms": 1459,
+        "duration_ms": 1213,
         "sample_failures": []
       },
       {
@@ -3490,7 +3490,7 @@ window.SIMA_BOOTSTRAP = {
           "fail": 0,
           "skipped": 0
         },
-        "duration_ms": 895,
+        "duration_ms": 851,
         "sample_failures": []
       },
       {
@@ -3501,7 +3501,7 @@ window.SIMA_BOOTSTRAP = {
           "fail": 0,
           "skipped": 0
         },
-        "duration_ms": 5491,
+        "duration_ms": 5208,
         "sample_failures": []
       },
       {
@@ -3512,7 +3512,7 @@ window.SIMA_BOOTSTRAP = {
           "fail": 0,
           "skipped": 0
         },
-        "duration_ms": 71,
+        "duration_ms": 53,
         "sample_failures": []
       },
       {
@@ -3523,7 +3523,7 @@ window.SIMA_BOOTSTRAP = {
           "fail": 0,
           "skipped": 0
         },
-        "duration_ms": 195,
+        "duration_ms": 138,
         "sample_failures": []
       },
       {
@@ -3534,7 +3534,7 @@ window.SIMA_BOOTSTRAP = {
           "fail": 0,
           "skipped": 0
         },
-        "duration_ms": 2196,
+        "duration_ms": 2036,
         "sample_failures": []
       },
       {
@@ -3567,7 +3567,7 @@ window.SIMA_BOOTSTRAP = {
           "fail": 0,
           "skipped": 6
         },
-        "duration_ms": 1,
+        "duration_ms": 2,
         "sample_failures": []
       },
       {
@@ -3578,7 +3578,7 @@ window.SIMA_BOOTSTRAP = {
           "fail": 0,
           "skipped": 6
         },
-        "duration_ms": 1,
+        "duration_ms": 2,
         "sample_failures": []
       },
       {
@@ -3589,7 +3589,7 @@ window.SIMA_BOOTSTRAP = {
           "fail": 0,
           "skipped": 6
         },
-        "duration_ms": 1,
+        "duration_ms": 2,
         "sample_failures": []
       },
       {
@@ -3611,7 +3611,7 @@ window.SIMA_BOOTSTRAP = {
           "fail": 0,
           "skipped": 1
         },
-        "duration_ms": 1,
+        "duration_ms": 0,
         "sample_failures": []
       },
       {
@@ -3622,12 +3622,12 @@ window.SIMA_BOOTSTRAP = {
           "fail": 0,
           "skipped": 0
         },
-        "duration_ms": 1095,
+        "duration_ms": 1004,
         "sample_failures": []
       }
     ],
     "totals": {
-      "pass": 98,
+      "pass": 99,
       "fail": 0,
       "skipped": 40,
       "blocks_pass": 14,
@@ -3644,7 +3644,7 @@ window.SIMA_BOOTSTRAP = {
         "fail": 0,
         "skipped": 1
       },
-      "checked_at": "2026-11-28T01:03:27.618Z",
+      "checked_at": "2026-11-28T02:18:17.409Z",
       "assertions": [
         {
           "id": "A1",
@@ -3653,7 +3653,7 @@ window.SIMA_BOOTSTRAP = {
           "checked": true,
           "verdict": "pass",
           "evidence_kind": "selftest_run",
-          "evidence": "node tests/parse_acceptance.selftest.mjs → exit 0 (55ms); first line: \"parse_acceptance.selftest: OK (10 test groups, all assertions green)\"",
+          "evidence": "node tests/parse_acceptance.selftest.mjs → exit 0 (54ms); first line: \"parse_acceptance.selftest: OK (10 test groups, all assertions green)\"",
           "reasoning": "shell exit code 0 and stdout matches /OK/"
         },
         {
@@ -3663,7 +3663,7 @@ window.SIMA_BOOTSTRAP = {
           "checked": true,
           "verdict": "pass",
           "evidence_kind": "selftest_run",
-          "evidence": "node tests/evidence_collectors.selftest.mjs → exit 0 (233ms); first line: \"evidence_collectors.selftest: OK (14 test groups, all assertions green)\"",
+          "evidence": "node tests/evidence_collectors.selftest.mjs → exit 0 (194ms); first line: \"evidence_collectors.selftest: OK (14 test groups, all assertions green)\"",
           "reasoning": "shell exit code 0 and stdout matches /OK/"
         },
         {
@@ -3673,7 +3673,7 @@ window.SIMA_BOOTSTRAP = {
           "checked": true,
           "verdict": "pass",
           "evidence_kind": "selftest_run",
-          "evidence": "node tests/llm_judge.smoke.mjs → exit 0 (76ms); first line: \"llm_judge.smoke: OK (4 test groups, all assertions green)\"",
+          "evidence": "node tests/llm_judge.smoke.mjs → exit 0 (97ms); first line: \"llm_judge.smoke: OK (4 test groups, all assertions green)\"",
           "reasoning": "shell exit code 0 and stdout matches /OK/"
         },
         {
@@ -3683,7 +3683,7 @@ window.SIMA_BOOTSTRAP = {
           "checked": true,
           "verdict": "pass",
           "evidence_kind": "selftest_run",
-          "evidence": "node tests/acceptance_verifier.e2e.smoke.mjs → exit 0 (547ms); first line: \"acceptance_verifier.e2e.smoke: OK (5 phases — verifier writes report; gate rejects fail; gate accepts pass; regression detected; proposal created)\"",
+          "evidence": "node tests/acceptance_verifier.e2e.smoke.mjs → exit 0 (409ms); first line: \"acceptance_verifier.e2e.smoke: OK (5 phases — verifier writes report; gate rejects fail; gate accepts pass; regression detected; proposal created)\"",
           "reasoning": "shell exit code 0 and stdout matches /OK/"
         },
         {
@@ -3703,7 +3703,7 @@ window.SIMA_BOOTSTRAP = {
           "checked": true,
           "verdict": "pass",
           "evidence_kind": "selftest_run",
-          "evidence": "node tests/acceptance_verifier.e2e.smoke.mjs → exit 0 (474ms); first line: \"acceptance_verifier.e2e.smoke: OK (5 phases — verifier writes report; gate rejects fail; gate accepts pass; regression detected; proposal created)\"",
+          "evidence": "node tests/acceptance_verifier.e2e.smoke.mjs → exit 0 (456ms); first line: \"acceptance_verifier.e2e.smoke: OK (5 phases — verifier writes report; gate rejects fail; gate accepts pass; regression detected; proposal created)\"",
           "reasoning": "shell exit code 0 and stdout matches /5 phases/"
         },
         {
@@ -3733,7 +3733,7 @@ window.SIMA_BOOTSTRAP = {
           "checked": true,
           "verdict": "pass",
           "evidence_kind": "selftest_run",
-          "evidence": "node tests/convergence_log.selftest.mjs → exit 0 (71ms); first line: \"convergence_log.selftest: OK (4 groups, all assertions green)\"",
+          "evidence": "node tests/convergence_log.selftest.mjs → exit 0 (57ms); first line: \"convergence_log.selftest: OK (4 groups, all assertions green)\"",
           "reasoning": "shell exit code 0 and stdout matches /OK/"
         }
       ]
@@ -3741,60 +3741,60 @@ window.SIMA_BOOTSTRAP = {
     "b.agent-orchestrator": {
       "verdict": "pass",
       "counts": {
-        "pass": 8,
+        "pass": 9,
         "fail": 0,
         "skipped": 1
       },
-      "checked_at": "2026-11-28T01:03:23.930Z",
+      "checked_at": "2026-11-28T02:18:13.890Z",
       "assertions": [
         {
           "id": "A1",
           "label": "hooks logic",
-          "text": "`.cursor/hooks.json` валиден (`validate_cursor_hooks.mjs` OK; 4 события beforeSubmitPrompt/afterFileEdit/beforeShellExecution/stop). UI sync ↔ MCP идёт через единый формат.",
+          "text": "`.cursor/hooks.json` валиден и следует протоколу Cursor (`validate_cursor_hooks.mjs` OK): только события и ключи, которые Cursor документирует; каждый наш скрипт запускается в режиме хука для своего события (`--hook=` / `--cursor=`), ни на одном нашем нет failClosed; наши записи — ровно то, что пишет `generate_cursor_hooks.mjs` (R-8.21: 10 событий, 14 команд). UI sync ↔ MCP идёт через единый формат.",
           "checked": true,
           "verdict": "pass",
           "evidence_kind": "exit_code",
-          "evidence": "node scripts/validate_cursor_hooks.mjs → exit 0 (66ms); first line: \"cursor hooks validation: OK (4 events, 4 commands)\"",
+          "evidence": "node scripts/validate_cursor_hooks.mjs → exit 0 (54ms); first line: \"cursor hooks validation: OK (10 events, 14 commands)\"",
           "reasoning": "shell exit code 0 and stdout matches /OK/"
         },
         {
           "id": "A2",
           "label": "afterFileEdit flow",
-          "text": "При file-edit на `frontend/app_v2.jsx` `observe_file_edit.mjs` находит owner-блок через `files.md` reverse-mapping и пишет `cursor_edit pass` в `b.ui-control/checks.log`. Зависимость на `files.md` атласа подтверждена `cursor_hooks_actions.test`.",
+          "text": "При правке `frontend/atlas_design/panels.jsx` `observe_file_edit.mjs` находит owner-блок через `files.md` reverse-mapping и пишет `cursor_edit pass` в `b.ui-control/checks.log` — и с пути из командной строки, и с абсолютного пути, который Cursor присылает в JSON на вход (R-8.21: наблюдение помечено `via: cursor`). Зависимость на `files.md` атласа подтверждена `cursor_hooks_actions.test`.",
           "checked": true,
           "verdict": "pass",
           "evidence_kind": "selftest_run",
-          "evidence": "node tests/cursor_hooks_actions.test.mjs → exit 0 (550ms); first line: \"cursor_hooks_actions.test: OK (9 cases)\"",
+          "evidence": "node tests/cursor_hooks_actions.test.mjs → exit 0 (2077ms); first line: \"cursor_hooks_actions.test: OK (19 cases)\"",
           "reasoning": "shell exit code 0 and stdout matches /OK/"
         },
         {
           "id": "A3",
           "label": "drift guard scenario",
-          "text": "Команда `pip install neo4j` отклоняется (exit 1) и пишет `drift_guard fail` в `b.agent-orchestrator/checks.log` + `atlas/transitions.log`. `npm install react` пропускается. Test 4–7 в `cursor_hooks_actions.test`.",
+          "text": "Команда `pip install neo4j` отклоняется — из терминала exit 1, как хук Cursor ответ `{\"permission\":\"deny\"}` с тем, как её разрешить, и выход 0 (Cursor не считает exit 1 отказом), — и пишет `drift_guard fail` в `b.agent-orchestrator/checks.log` + `atlas/transitions.log`. `npm install react` пропускается: хук молчит, и решает собственное одобрение пользователя — хук никогда не разрешает команду за человека. Test 4–7 и 10–12 в `cursor_hooks_actions.test`.",
           "checked": true,
           "verdict": "pass",
           "evidence_kind": "selftest_run",
-          "evidence": "node tests/cursor_hooks_actions.test.mjs → exit 0 (539ms); first line: \"cursor_hooks_actions.test: OK (9 cases)\"",
-          "reasoning": "shell exit code 0 and stdout matches /9 cases/"
+          "evidence": "node tests/cursor_hooks_actions.test.mjs → exit 0 (2015ms); first line: \"cursor_hooks_actions.test: OK (19 cases)\"",
+          "reasoning": "shell exit code 0 and stdout matches /19 cases/"
         },
         {
           "id": "A4",
           "label": "inject_context_pack flow",
-          "text": "`inject_context_pack.mjs` собирает project + rules + tech_stack + block-mission/kpi/acceptance/depends/files на запрос с `SIMA_BLOCK_ID` или с автодетектом блока из текста промпта. UI sync ↔ context-pack стабилен. Test 8–9 в `cursor_hooks_actions.test`.",
+          "text": "`inject_context_pack.mjs` собирает project + rules + tech_stack + block-mission/kpi/acceptance/depends/files на запрос с `SIMA_BLOCK_ID` или с автодетектом блока из текста промпта. Как хук Cursor (R-8.21) — на `sessionStart` отдаёт контекст проекта в `additional_context`: это единственный способ хука дать чату контекст (`beforeSubmitPrompt` отвечает только `{\"continue\":true}`). UI sync ↔ context-pack стабилен. Test 8–9 и 14–15 в `cursor_hooks_actions.test`.",
           "checked": true,
           "verdict": "pass",
           "evidence_kind": "selftest_run",
-          "evidence": "node tests/cursor_hooks_actions.test.mjs → exit 0 (583ms); first line: \"cursor_hooks_actions.test: OK (9 cases)\"",
+          "evidence": "node tests/cursor_hooks_actions.test.mjs → exit 0 (2143ms); first line: \"cursor_hooks_actions.test: OK (19 cases)\"",
           "reasoning": "shell exit code 0 and stdout matches /OK/"
         },
         {
           "id": "A5",
           "label": "live Cursor flow",
-          "text": "В реальной IDE открыт репо, hook `beforeShellExecution` блокирует `pip install` без необходимости запуска CLI вручную. Live-проверка после первого визуального теста (PR4.5). Headless эквивалент проверяет всю цепочку action-скриптов (validate_cursor_hooks → guard_against_drift → observe_file_edit → inject_context_pack → cursor_hooks_actions.test) с тем же env-shape, что Cursor выставляет.",
+          "text": "В реальной IDE открыт репо, hook `beforeShellExecution` блокирует `pip install` без необходимости запуска CLI вручную. Live-проверка после первого визуального теста (PR4.5). Headless эквивалент запускает команды `.cursor/hooks.json` так, как их запускает Cursor (через shell из корня проекта, событие — JSON на входе), и сводит их ответы, как Cursor (любой `deny` побеждает): validate_cursor_hooks → beforeShellExecution → afterFileEdit → sessionStart → cursor_hooks_actions.test. До R-8.21 он подавал скриптам придуманные переменные окружения, которых настоящий Cursor не выставляет.",
           "checked": false,
           "verdict": "pass",
           "evidence_kind": "selftest_run",
-          "evidence": "node tests/cursor_live.headless.smoke.mjs → exit 0 (958ms); first line: \"cursor_live.headless.smoke: OK (5 phases — hooks valid, drift guard fires, file-edit logged, context pack emitted, detailed suite green)\"",
+          "evidence": "node tests/cursor_live.headless.smoke.mjs → exit 0 (2499ms); first line: \"cursor_live.headless.smoke: OK (5 phases — hooks valid, drift guard refuses and stays silent otherwise, file-edit logged, context at session start, detailed suite green)\"",
           "reasoning": "shell exit code 0 and stdout matches /OK/"
         },
         {
@@ -3814,7 +3814,7 @@ window.SIMA_BOOTSTRAP = {
           "checked": false,
           "verdict": "pass",
           "evidence_kind": "exit_code",
-          "evidence": "node scripts/validate_agent_parity.mjs → exit 0 (52ms); first line: \"Agent parity validation: OK\"",
+          "evidence": "node scripts/validate_agent_parity.mjs → exit 0 (55ms); first line: \"Agent parity validation: OK\"",
           "reasoning": "shell exit code 0 and stdout matches /OK/"
         },
         {
@@ -3824,7 +3824,7 @@ window.SIMA_BOOTSTRAP = {
           "checked": true,
           "verdict": "pass",
           "evidence_kind": "selftest_run",
-          "evidence": "node tests/frame_gate_flow.selftest.mjs → exit 0 (2292ms); first line: \"frame_gate_flow.selftest: OK (3 groups, all assertions green)\"",
+          "evidence": "node tests/frame_gate_flow.selftest.mjs → exit 0 (2204ms); first line: \"frame_gate_flow.selftest: OK (3 groups, all assertions green)\"",
           "reasoning": "shell exit code 0 and stdout matches /OK/"
         },
         {
@@ -3834,8 +3834,18 @@ window.SIMA_BOOTSTRAP = {
           "checked": true,
           "verdict": "pass",
           "evidence_kind": "selftest_run",
-          "evidence": "node tests/agent_loop_budget.selftest.mjs → exit 0 (64ms); first line: \"agent_loop_budget.selftest: OK (2 groups, all assertions green)\"",
+          "evidence": "node tests/agent_loop_budget.selftest.mjs → exit 0 (69ms); first line: \"agent_loop_budget.selftest: OK (2 groups, all assertions green)\"",
           "reasoning": "shell exit code 0 and stdout matches /OK/"
+        },
+        {
+          "id": "A10",
+          "label": "agents on the map, R-8.20, R-8.21",
+          "text": "Агент сам сообщает карте, что он делает, и не мешает работе: хук Claude Code и хук Cursor пишут строку на событие (вид работы и файл в репозитории — без текста запроса, команды, содержимого файлов и вывода команд) и выходят с 0 при любом входе; состояние собирается правильно в любом порядке событий; ждущий разрешения агент виден как «ждёт вас», пока инструмент не выполнится. Cursor (R-8.21): каждое событие получает ответ, который нужен Cursor, — «allow» только на чтение файла, на команду никогда; итог теста — только по коду выхода; целый чат через команды настоящего `.cursor/hooks.json` появляется на карте как Cursor; большое событие (длинный вывод тестов) не теряется.",
+          "checked": true,
+          "verdict": "pass",
+          "evidence_kind": "selftest_run",
+          "evidence": "node tests/agents_live.selftest.mjs → exit 0 (1249ms); first line: \"agents_live.selftest: OK (8 groups)\"",
+          "reasoning": "shell exit code 0 and stdout matches /OK [(]8 groups[)]/"
         }
       ]
     },
@@ -3846,7 +3856,7 @@ window.SIMA_BOOTSTRAP = {
         "fail": 0,
         "skipped": 6
       },
-      "checked_at": "2026-11-28T01:03:37.059Z",
+      "checked_at": "2026-11-28T02:18:26.958Z",
       "assertions": [
         {
           "id": "A1",
@@ -3917,7 +3927,7 @@ window.SIMA_BOOTSTRAP = {
         "fail": 0,
         "skipped": 1
       },
-      "checked_at": "2026-11-28T01:03:37.105Z",
+      "checked_at": "2026-11-28T02:18:27.013Z",
       "assertions": [
         {
           "id": "A1",
@@ -3938,7 +3948,7 @@ window.SIMA_BOOTSTRAP = {
         "fail": 0,
         "skipped": 0
       },
-      "checked_at": "2026-11-28T01:03:38.248Z",
+      "checked_at": "2026-11-28T01:31:25.743Z",
       "assertions": [
         {
           "id": "A1",
@@ -3957,7 +3967,7 @@ window.SIMA_BOOTSTRAP = {
           "checked": true,
           "verdict": "pass",
           "evidence_kind": "selftest_run",
-          "evidence": "node tests/clarify_block.selftest.mjs → exit 0 (333ms); first line: \"clarify_block.selftest: OK (10 groups, all assertions green)\"",
+          "evidence": "node tests/clarify_block.selftest.mjs → exit 0 (290ms); first line: \"clarify_block.selftest: OK (10 groups, all assertions green)\"",
           "reasoning": "shell exit code 0 and stdout matches /OK/"
         },
         {
@@ -3967,7 +3977,7 @@ window.SIMA_BOOTSTRAP = {
           "checked": true,
           "verdict": "pass",
           "evidence_kind": "exit_code",
-          "evidence": "ATLAS_FORCE_MOCK_LLM=1 node scripts/clarify_block.mjs b.desktop --json | grep -q '\"verdict\": \"inconclusive\"' → exit 0 (68ms); first line: \"\"",
+          "evidence": "ATLAS_FORCE_MOCK_LLM=1 node scripts/clarify_block.mjs b.desktop --json | grep -q '\"verdict\": \"inconclusive\"' → exit 0 (66ms); first line: \"\"",
           "reasoning": "shell exit code 0"
         },
         {
@@ -3997,7 +4007,7 @@ window.SIMA_BOOTSTRAP = {
           "checked": true,
           "verdict": "pass",
           "evidence_kind": "exit_code",
-          "evidence": "node scripts/validate_clarifications.mjs → exit 0 (77ms); first line: \"validate_clarifications: 0 open marker(s), 0 question(s) answered on record — OK\"",
+          "evidence": "node scripts/validate_clarifications.mjs → exit 0 (68ms); first line: \"validate_clarifications: 0 open marker(s), 0 question(s) answered on record — OK\"",
           "reasoning": "shell exit code 0 and stdout matches /open marker/"
         },
         {
@@ -4017,7 +4027,7 @@ window.SIMA_BOOTSTRAP = {
           "checked": true,
           "verdict": "pass",
           "evidence_kind": "selftest_run",
-          "evidence": "node tests/block_meaning.selftest.mjs → exit 0 (201ms); first line: \"block_meaning.selftest: OK (13 groups, all assertions green)\"",
+          "evidence": "node tests/block_meaning.selftest.mjs → exit 0 (186ms); first line: \"block_meaning.selftest: OK (13 groups, all assertions green)\"",
           "reasoning": "shell exit code 0 and stdout matches /OK/"
         },
         {
@@ -4037,7 +4047,7 @@ window.SIMA_BOOTSTRAP = {
           "checked": true,
           "verdict": "pass",
           "evidence_kind": "exit_code",
-          "evidence": "node scripts/validate_meaning.mjs → exit 0 (106ms); first line: \" · b.acceptance-verifier-loop (review) — understanding: complete, frame: awaiting\"",
+          "evidence": "node scripts/validate_meaning.mjs → exit 0 (108ms); first line: \" · b.acceptance-verifier-loop (review) — understanding: complete, frame: awaiting\"",
           "reasoning": "shell exit code 0 and stdout matches /not a gate/"
         },
         {
@@ -4077,7 +4087,7 @@ window.SIMA_BOOTSTRAP = {
           "checked": true,
           "verdict": "pass",
           "evidence_kind": "exit_code",
-          "evidence": "node scripts/contract_lint.mjs → exit 0 (81ms); first line: \" · b.ui-control (wip) — 7 to fix\"",
+          "evidence": "node scripts/contract_lint.mjs → exit 0 (77ms); first line: \" · b.ui-control (wip) — 7 to fix\"",
           "reasoning": "shell exit code 0 and stdout matches /not a gate/"
         },
         {
@@ -4087,7 +4097,7 @@ window.SIMA_BOOTSTRAP = {
           "checked": true,
           "verdict": "pass",
           "evidence_kind": "exit_code",
-          "evidence": "node tests/contract_draft_review.selftest.mjs → exit 0 (99ms); first line: \"contract_draft_review.selftest: OK (7 groups)\"",
+          "evidence": "node tests/contract_draft_review.selftest.mjs → exit 0 (83ms); first line: \"contract_draft_review.selftest: OK (7 groups)\"",
           "reasoning": "shell exit code 0 and stdout matches /OK [(]7 groups[)]/"
         },
         {
@@ -4097,7 +4107,7 @@ window.SIMA_BOOTSTRAP = {
           "checked": true,
           "verdict": "pass",
           "evidence_kind": "exit_code",
-          "evidence": "node scripts/validate_meaning.mjs → exit 0 (121ms); first line: \" · b.acceptance-verifier-loop (review) — understanding: complete, frame: awaiting\"",
+          "evidence": "node scripts/validate_meaning.mjs → exit 0 (118ms); first line: \" · b.acceptance-verifier-loop (review) — understanding: complete, frame: awaiting\"",
           "reasoning": "shell exit code 0 and stdout matches /contract writes: [0-9]+ by the operator, [0-9]+ model drafts [(][0-9]+ edited before writing[)][^]*frame answers: [0-9]+ confirmed / [0-9]+ corrected/"
         }
       ]
@@ -4109,7 +4119,7 @@ window.SIMA_BOOTSTRAP = {
         "fail": 0,
         "skipped": 0
       },
-      "checked_at": "2026-11-28T01:03:34.118Z",
+      "checked_at": "2026-11-28T02:18:24.021Z",
       "assertions": [
         {
           "id": "A1",
@@ -4118,7 +4128,7 @@ window.SIMA_BOOTSTRAP = {
           "checked": false,
           "verdict": "pass",
           "evidence_kind": "exit_code",
-          "evidence": "node scripts/build_code_graph.mjs && node -e \"JSON.parse(require('fs').readFileSync('atlas/code_graph.json','utf8'))\" → exit 0 (303ms); first line: \"build_code_graph: wrote atlas/code_graph.json (205 files, 16 cross-block edges)\"",
+          "evidence": "node scripts/build_code_graph.mjs && node -e \"JSON.parse(require('fs').readFileSync('atlas/code_graph.json','utf8'))\" → exit 0 (280ms); first line: \"build_code_graph: wrote atlas/code_graph.json (209 files, 16 cross-block edges)\"",
           "reasoning": "shell exit code 0 and stdout matches /build_code_graph: wrote/"
         },
         {
@@ -4128,7 +4138,7 @@ window.SIMA_BOOTSTRAP = {
           "checked": false,
           "verdict": "pass",
           "evidence_kind": "selftest_run",
-          "evidence": "node tests/code_graph_extractor.selftest.mjs → exit 0 (594ms); first line: \"  deterministic — sha256(82a690d07cbb…) matches across runs\"",
+          "evidence": "node tests/code_graph_extractor.selftest.mjs → exit 0 (624ms); first line: \"  deterministic — sha256(5d4c27c0925f…) matches across runs\"",
           "reasoning": "shell exit code 0 and stdout matches /OK/"
         },
         {
@@ -4138,7 +4148,7 @@ window.SIMA_BOOTSTRAP = {
           "checked": false,
           "verdict": "pass",
           "evidence_kind": "selftest_run",
-          "evidence": "node tests/code_graph_validator.selftest.mjs → exit 0 (234ms); first line: \"code_graph_validator.selftest: OK (8 test groups, all assertions green)\"",
+          "evidence": "node tests/code_graph_validator.selftest.mjs → exit 0 (223ms); first line: \"code_graph_validator.selftest: OK (8 test groups, all assertions green)\"",
           "reasoning": "shell exit code 0 and stdout matches /OK/"
         },
         {
@@ -4158,7 +4168,7 @@ window.SIMA_BOOTSTRAP = {
           "checked": false,
           "verdict": "pass",
           "evidence_kind": "exit_code",
-          "evidence": "node scripts/validate_code_graph_vs_contracts.mjs → exit 0 (710ms); first line: \"Code-graph: OK (33 warning(s) — non-blocking; review atlas/sync_report.json codeGraphDrift)\"",
+          "evidence": "node scripts/validate_code_graph_vs_contracts.mjs → exit 0 (694ms); first line: \"Code-graph: OK (33 warning(s) — non-blocking; review atlas/sync_report.json codeGraphDrift)\"",
           "reasoning": "shell exit code 0 and stdout matches /OK/"
         },
         {
@@ -4178,7 +4188,7 @@ window.SIMA_BOOTSTRAP = {
           "checked": false,
           "verdict": "pass",
           "evidence_kind": "selftest_run",
-          "evidence": "node tests/code_graph_extractor.selftest.mjs → exit 0 (607ms); first line: \"  deterministic — sha256(82a690d07cbb…) matches across runs\"",
+          "evidence": "node tests/code_graph_extractor.selftest.mjs → exit 0 (614ms); first line: \"  deterministic — sha256(5d4c27c0925f…) matches across runs\"",
           "reasoning": "shell exit code 0 and stdout matches /deterministic/"
         },
         {
@@ -4188,7 +4198,7 @@ window.SIMA_BOOTSTRAP = {
           "checked": true,
           "verdict": "pass",
           "evidence_kind": "exit_code",
-          "evidence": "node tests/atlas_map.selftest.mjs → exit 0 (745ms); first line: \"atlas_map.selftest: OK (10 groups)\"",
+          "evidence": "node tests/atlas_map.selftest.mjs → exit 0 (861ms); first line: \"atlas_map.selftest: OK (10 groups)\"",
           "reasoning": "shell exit code 0 and stdout matches /OK [(]10 groups[)]/"
         },
         {
@@ -4198,7 +4208,7 @@ window.SIMA_BOOTSTRAP = {
           "checked": true,
           "verdict": "pass",
           "evidence_kind": "exit_code",
-          "evidence": "node scripts/atlas_map.mjs --summary → exit 0 (805ms); first line: \"{\"",
+          "evidence": "node scripts/atlas_map.mjs --summary → exit 0 (883ms); first line: \"{\"",
           "reasoning": "shell exit code 0 and stdout matches /\\\"code_graph\\\": true/"
         },
         {
@@ -4208,7 +4218,7 @@ window.SIMA_BOOTSTRAP = {
           "checked": true,
           "verdict": "pass",
           "evidence_kind": "exit_code",
-          "evidence": "node scripts/validate_code_graph_vs_contracts.mjs --runtime-calls → exit 0 (784ms); first line: \"runtime calls: 0 undeclared, 0 stale, 0 unknown\"",
+          "evidence": "node scripts/validate_code_graph_vs_contracts.mjs --runtime-calls → exit 0 (774ms); first line: \"runtime calls: 0 undeclared, 0 stale, 0 unknown\"",
           "reasoning": "shell exit code 0 and stdout matches /runtime calls: 0 undeclared, 0 stale, 0 unknown/"
         },
         {
@@ -4218,7 +4228,7 @@ window.SIMA_BOOTSTRAP = {
           "checked": false,
           "verdict": "pass",
           "evidence_kind": "exit_code",
-          "evidence": "node scripts/validate_code_graph_vs_contracts.mjs --data-links → exit 0 (704ms); first line: \"data links: 0 undeclared, 0 atlas files without an owner\"",
+          "evidence": "node scripts/validate_code_graph_vs_contracts.mjs --data-links → exit 0 (700ms); first line: \"data links: 0 undeclared, 0 atlas files without an owner\"",
           "reasoning": "shell exit code 0 and stdout matches /data links: 0 undeclared, 0 atlas files without an owner/"
         }
       ]
@@ -4230,7 +4240,7 @@ window.SIMA_BOOTSTRAP = {
         "fail": 0,
         "skipped": 1
       },
-      "checked_at": "2026-11-28T01:03:18.368Z",
+      "checked_at": "2026-11-28T02:18:01.136Z",
       "assertions": [
         {
           "id": "A1",
@@ -4239,7 +4249,7 @@ window.SIMA_BOOTSTRAP = {
           "checked": true,
           "verdict": "pass",
           "evidence_kind": "selftest_run",
-          "evidence": "node tests/atlas_sync.selftest.mjs → exit 0 (55ms); first line: \"atlas_sync.selftest: OK\"",
+          "evidence": "node tests/atlas_sync.selftest.mjs → exit 0 (61ms); first line: \"atlas_sync.selftest: OK\"",
           "reasoning": "shell exit code 0 and stdout matches /OK/"
         },
         {
@@ -4249,7 +4259,7 @@ window.SIMA_BOOTSTRAP = {
           "checked": true,
           "verdict": "pass",
           "evidence_kind": "exit_code",
-          "evidence": "node scripts/validate_dependency_contracts.mjs → exit 0 (65ms); first line: \"Dependency contract validation: OK\"",
+          "evidence": "node scripts/validate_dependency_contracts.mjs → exit 0 (71ms); first line: \"Dependency contract validation: OK\"",
           "reasoning": "shell exit code 0 and stdout matches /OK/"
         },
         {
@@ -4259,7 +4269,7 @@ window.SIMA_BOOTSTRAP = {
           "checked": true,
           "verdict": "pass",
           "evidence_kind": "selftest_run",
-          "evidence": "node tests/atlas_sync.selftest.mjs → exit 0 (55ms); first line: \"atlas_sync.selftest: OK\"",
+          "evidence": "node tests/atlas_sync.selftest.mjs → exit 0 (72ms); first line: \"atlas_sync.selftest: OK\"",
           "reasoning": "shell exit code 0 and stdout matches /OK/"
         },
         {
@@ -4279,7 +4289,7 @@ window.SIMA_BOOTSTRAP = {
           "checked": true,
           "verdict": "pass",
           "evidence_kind": "exit_code",
-          "evidence": "node scripts/validate_block_contracts.mjs → exit 0 (54ms); first line: \"Block contract validation: OK\"",
+          "evidence": "node scripts/validate_block_contracts.mjs → exit 0 (86ms); first line: \"Block contract validation: OK\"",
           "reasoning": "shell exit code 0 and stdout matches /OK/"
         },
         {
@@ -4289,7 +4299,7 @@ window.SIMA_BOOTSTRAP = {
           "checked": true,
           "verdict": "pass",
           "evidence_kind": "selftest_run",
-          "evidence": "node tests/dependency_graph.selftest.mjs → exit 0 (694ms); first line: \"dependency_graph.selftest: OK (11 groups, all assertions green)\"",
+          "evidence": "node tests/dependency_graph.selftest.mjs → exit 0 (663ms); first line: \"dependency_graph.selftest: OK (11 groups, all assertions green)\"",
           "reasoning": "shell exit code 0 and stdout matches /OK/"
         },
         {
@@ -4299,7 +4309,7 @@ window.SIMA_BOOTSTRAP = {
           "checked": true,
           "verdict": "pass",
           "evidence_kind": "exit_code",
-          "evidence": "node scripts/validate_dependency_graph.mjs → exit 0 (54ms); first line: \"validate_dependency_graph: OK — 19 blocks, graph.json mirrors depends_on.md, no unjustified cycles\"",
+          "evidence": "node scripts/validate_dependency_graph.mjs → exit 0 (52ms); first line: \"validate_dependency_graph: OK — 19 blocks, graph.json mirrors depends_on.md, no unjustified cycles\"",
           "reasoning": "shell exit code 0 and stdout matches /no unjustified cycles/"
         }
       ]
@@ -4311,7 +4321,7 @@ window.SIMA_BOOTSTRAP = {
         "fail": 0,
         "skipped": 0
       },
-      "checked_at": "2026-11-28T01:03:18.752Z",
+      "checked_at": "2026-11-28T02:18:01.473Z",
       "assertions": [
         {
           "id": "A1",
@@ -4320,7 +4330,7 @@ window.SIMA_BOOTSTRAP = {
           "checked": false,
           "verdict": "pass",
           "evidence_kind": "exit_code",
-          "evidence": "node scripts/validate_block_contracts.mjs → exit 0 (60ms); first line: \"Block contract validation: OK\"",
+          "evidence": "node scripts/validate_block_contracts.mjs → exit 0 (63ms); first line: \"Block contract validation: OK\"",
           "reasoning": "shell exit code 0 and stdout matches /OK/"
         },
         {
@@ -4340,7 +4350,7 @@ window.SIMA_BOOTSTRAP = {
           "checked": false,
           "verdict": "pass",
           "evidence_kind": "fs_glob",
-          "evidence": "glob atlas/db_schema.json → 1 files (min=1); newest 37516min ago",
+          "evidence": "glob atlas/db_schema.json → 1 files (min=1); newest 37591min ago",
           "reasoning": "1 files match (≥1)"
         },
         {
@@ -4350,7 +4360,7 @@ window.SIMA_BOOTSTRAP = {
           "checked": true,
           "verdict": "pass",
           "evidence_kind": "selftest_run",
-          "evidence": "node tests/migrate_v1_v2.selftest.mjs → exit 0 (193ms); first line: \"migrate_v1_v2.selftest: OK (3 groups, all assertions green)\"",
+          "evidence": "node tests/migrate_v1_v2.selftest.mjs → exit 0 (160ms); first line: \"migrate_v1_v2.selftest: OK (3 groups, all assertions green)\"",
           "reasoning": "shell exit code 0 and stdout matches /OK/"
         },
         {
@@ -4360,7 +4370,7 @@ window.SIMA_BOOTSTRAP = {
           "checked": false,
           "verdict": "pass",
           "evidence_kind": "exit_code",
-          "evidence": "node scripts/validate_files_registry.mjs → exit 0 (73ms); first line: \"Files registry validation: OK (alive=346, archived=4, dead=0)\"",
+          "evidence": "node scripts/validate_files_registry.mjs → exit 0 (55ms); first line: \"Files registry validation: OK (alive=351, archived=4, dead=0)\"",
           "reasoning": "shell exit code 0 and stdout matches /OK/"
         }
       ]
@@ -4372,7 +4382,7 @@ window.SIMA_BOOTSTRAP = {
         "fail": 0,
         "skipped": 0
       },
-      "checked_at": "2026-11-28T01:03:34.238Z",
+      "checked_at": "2026-11-28T02:18:24.152Z",
       "assertions": [
         {
           "id": "A1",
@@ -4381,7 +4391,7 @@ window.SIMA_BOOTSTRAP = {
           "checked": true,
           "verdict": "pass",
           "evidence_kind": "fs_glob",
-          "evidence": "glob extensions/desktop/main.mjs → 1 files (min=1); newest 37516min ago",
+          "evidence": "glob extensions/desktop/main.mjs → 1 files (min=1); newest 37591min ago",
           "reasoning": "1 files match (≥1)"
         },
         {
@@ -4391,7 +4401,7 @@ window.SIMA_BOOTSTRAP = {
           "checked": true,
           "verdict": "pass",
           "evidence_kind": "selftest_run",
-          "evidence": "node tests/desktop_structure.selftest.mjs → exit 0 (70ms); first line: \"desktop_structure.selftest: OK (16 test groups, all assertions green)\"",
+          "evidence": "node tests/desktop_structure.selftest.mjs → exit 0 (67ms); first line: \"desktop_structure.selftest: OK (16 test groups, all assertions green)\"",
           "reasoning": "shell exit code 0 and stdout matches /OK/"
         },
         {
@@ -4453,7 +4463,7 @@ window.SIMA_BOOTSTRAP = {
         "fail": 0,
         "skipped": 0
       },
-      "checked_at": "2026-11-28T01:03:34.491Z",
+      "checked_at": "2026-11-28T02:18:24.344Z",
       "assertions": [
         {
           "id": "A1",
@@ -4462,7 +4472,7 @@ window.SIMA_BOOTSTRAP = {
           "checked": true,
           "verdict": "pass",
           "evidence_kind": "exit_code",
-          "evidence": "printf '' | node scripts/review_diff.mjs --block b.nonexistent-empty --json → exit 0 (101ms); first line: \"{\"",
+          "evidence": "printf '' | node scripts/review_diff.mjs --block b.nonexistent-empty --json → exit 0 (62ms); first line: \"{\"",
           "reasoning": "shell exit code 0 and stdout matches /inconclusive/"
         },
         {
@@ -4472,7 +4482,7 @@ window.SIMA_BOOTSTRAP = {
           "checked": true,
           "verdict": "pass",
           "evidence_kind": "selftest_run",
-          "evidence": "node tests/review_diff.selftest.mjs → exit 0 (90ms); first line: \"review_diff.selftest: OK (7 test groups, all assertions green)\"",
+          "evidence": "node tests/review_diff.selftest.mjs → exit 0 (69ms); first line: \"review_diff.selftest: OK (7 test groups, all assertions green)\"",
           "reasoning": "shell exit code 0 and stdout matches /OK/"
         },
         {
@@ -4524,7 +4534,7 @@ window.SIMA_BOOTSTRAP = {
         "fail": 0,
         "skipped": 0
       },
-      "checked_at": "2026-11-28T01:03:39.021Z",
+      "checked_at": "2026-11-28T02:18:14.554Z",
       "assertions": [
         {
           "id": "A1",
@@ -4533,7 +4543,7 @@ window.SIMA_BOOTSTRAP = {
           "checked": true,
           "verdict": "pass",
           "evidence_kind": "exit_code",
-          "evidence": "node scripts/validate_no_template_placeholders.mjs → exit 0 (79ms); first line: \"Template-placeholder validation: OK (21 blocks scanned)\"",
+          "evidence": "node scripts/validate_no_template_placeholders.mjs → exit 0 (61ms); first line: \"Template-placeholder validation: OK (21 blocks scanned)\"",
           "reasoning": "shell exit code 0 and stdout matches /OK/"
         },
         {
@@ -4553,7 +4563,7 @@ window.SIMA_BOOTSTRAP = {
           "checked": true,
           "verdict": "pass",
           "evidence_kind": "selftest_run",
-          "evidence": "node tests/docs_generators.selftest.mjs → exit 0 (270ms); first line: \"docs_generators.selftest: OK (3 groups, all assertions green)\"",
+          "evidence": "node tests/docs_generators.selftest.mjs → exit 0 (267ms); first line: \"docs_generators.selftest: OK (3 groups, all assertions green)\"",
           "reasoning": "shell exit code 0 and stdout matches /OK/"
         },
         {
@@ -4573,7 +4583,7 @@ window.SIMA_BOOTSTRAP = {
           "checked": true,
           "verdict": "pass",
           "evidence_kind": "selftest_run",
-          "evidence": "node tests/docs_generators.selftest.mjs → exit 0 (255ms); first line: \"docs_generators.selftest: OK (3 groups, all assertions green)\"",
+          "evidence": "node tests/docs_generators.selftest.mjs → exit 0 (264ms); first line: \"docs_generators.selftest: OK (3 groups, all assertions green)\"",
           "reasoning": "shell exit code 0 and stdout matches /OK/"
         }
       ]
@@ -4585,7 +4595,7 @@ window.SIMA_BOOTSTRAP = {
         "fail": 0,
         "skipped": 1
       },
-      "checked_at": "2026-11-28T01:03:25.143Z",
+      "checked_at": "2026-11-28T02:18:15.203Z",
       "assertions": [
         {
           "id": "A1",
@@ -4594,7 +4604,7 @@ window.SIMA_BOOTSTRAP = {
           "checked": true,
           "verdict": "pass",
           "evidence_kind": "selftest_run",
-          "evidence": "node tests/llm_gateway.selftest.mjs → exit 0 (85ms); first line: \"[llm-gateway] using provider=mock (explicit LLM_DEFAULT_PROVIDER)\"",
+          "evidence": "node tests/llm_gateway.selftest.mjs → exit 0 (90ms); first line: \"[llm-gateway] using provider=mock (explicit LLM_DEFAULT_PROVIDER)\"",
           "reasoning": "shell exit code 0 and stdout matches /OK/"
         },
         {
@@ -4604,7 +4614,7 @@ window.SIMA_BOOTSTRAP = {
           "checked": true,
           "verdict": "pass",
           "evidence_kind": "selftest_run",
-          "evidence": "node scripts/simulate_conversation_branches.mjs → exit 0 (349ms); first line: \"PASS: created b.realtime-ingestion in graph.json\"",
+          "evidence": "node scripts/simulate_conversation_branches.mjs → exit 0 (371ms); first line: \"PASS: created b.realtime-ingestion in graph.json\"",
           "reasoning": "shell exit code 0 and stdout matches /simulate_conversation_branches: OK/"
         },
         {
@@ -4624,8 +4634,8 @@ window.SIMA_BOOTSTRAP = {
           "checked": true,
           "verdict": "pass",
           "evidence_kind": "fs_glob",
-          "evidence": "glob atlas/llm_traces/*.json → 1169 files (min=1); newest 0min ago",
-          "reasoning": "1169 files match (≥1)"
+          "evidence": "glob atlas/llm_traces/*.json → 1526 files (min=1); newest 0min ago",
+          "reasoning": "1526 files match (≥1)"
         },
         {
           "id": "A5",
@@ -4634,7 +4644,7 @@ window.SIMA_BOOTSTRAP = {
           "checked": true,
           "verdict": "pass",
           "evidence_kind": "selftest_run",
-          "evidence": "node tests/llm_extraction.eval.mjs → exit 0 (76ms); first line: \"llm_extraction.eval — PLUMBING ONLY (mock provider): the mock answers are the golden set itself, so 1.00 measures the pipeline, not extraction quality (cases=30/30)\"",
+          "evidence": "node tests/llm_extraction.eval.mjs → exit 0 (79ms); first line: \"llm_extraction.eval — PLUMBING ONLY (mock provider): the mock answers are the golden set itself, so 1.00 measures the pipeline, not extraction quality (cases=30/30)\"",
           "reasoning": "shell exit code 0 and stdout matches /llm_extraction.eval: (plumbing OK|OK)/"
         }
       ]
@@ -4646,7 +4656,7 @@ window.SIMA_BOOTSTRAP = {
         "fail": 0,
         "skipped": 0
       },
-      "checked_at": "2026-11-28T01:03:26.101Z",
+      "checked_at": "2026-11-28T02:18:16.087Z",
       "assertions": [
         {
           "id": "A1",
@@ -4655,7 +4665,7 @@ window.SIMA_BOOTSTRAP = {
           "checked": false,
           "verdict": "pass",
           "evidence_kind": "selftest_run",
-          "evidence": "node tests/operator_profile.selftest.mjs → exit 0 (75ms); first line: \"operator_profile.selftest: OK (7 test groups, all assertions green)\"",
+          "evidence": "node tests/operator_profile.selftest.mjs → exit 0 (74ms); first line: \"operator_profile.selftest: OK (7 test groups, all assertions green)\"",
           "reasoning": "shell exit code 0 and stdout matches /OK/"
         },
         {
@@ -4665,7 +4675,7 @@ window.SIMA_BOOTSTRAP = {
           "checked": false,
           "verdict": "pass",
           "evidence_kind": "selftest_run",
-          "evidence": "node tests/pick_template.selftest.mjs → exit 0 (57ms); first line: \"pick_template.selftest: OK (8 test groups, all assertions green)\"",
+          "evidence": "node tests/pick_template.selftest.mjs → exit 0 (53ms); first line: \"pick_template.selftest: OK (8 test groups, all assertions green)\"",
           "reasoning": "shell exit code 0 and stdout matches /OK/"
         },
         {
@@ -4675,7 +4685,7 @@ window.SIMA_BOOTSTRAP = {
           "checked": false,
           "verdict": "pass",
           "evidence_kind": "selftest_run",
-          "evidence": "node tests/dont_use_management.selftest.mjs → exit 0 (349ms); first line: \"dont_use_management.selftest: OK (7 test groups, all assertions green)\"",
+          "evidence": "node tests/dont_use_management.selftest.mjs → exit 0 (265ms); first line: \"dont_use_management.selftest: OK (7 test groups, all assertions green)\"",
           "reasoning": "shell exit code 0 and stdout matches /OK/"
         },
         {
@@ -4685,7 +4695,7 @@ window.SIMA_BOOTSTRAP = {
           "checked": false,
           "verdict": "pass",
           "evidence_kind": "selftest_run",
-          "evidence": "node tests/operator_profile_lessons.smoke.mjs → exit 0 (82ms); first line: \"operator_profile_lessons.smoke: OK (6 test groups, all assertions green)\"",
+          "evidence": "node tests/operator_profile_lessons.smoke.mjs → exit 0 (76ms); first line: \"operator_profile_lessons.smoke: OK (6 test groups, all assertions green)\"",
           "reasoning": "shell exit code 0 and stdout matches /OK/"
         },
         {
@@ -4695,7 +4705,7 @@ window.SIMA_BOOTSTRAP = {
           "checked": false,
           "verdict": "pass",
           "evidence_kind": "selftest_run",
-          "evidence": "node tests/operator_profile_inject.smoke.mjs → exit 0 (270ms); first line: \"operator_profile_inject.smoke: OK (4 test groups, all assertions green)\"",
+          "evidence": "node tests/operator_profile_inject.smoke.mjs → exit 0 (286ms); first line: \"operator_profile_inject.smoke: OK (4 test groups, all assertions green)\"",
           "reasoning": "shell exit code 0 and stdout matches /OK/"
         },
         {
@@ -4715,7 +4725,7 @@ window.SIMA_BOOTSTRAP = {
           "checked": true,
           "verdict": "pass",
           "evidence_kind": "selftest_run",
-          "evidence": "node tests/operator_profile_privacy.selftest.mjs → exit 0 (64ms); first line: \"operator_profile_privacy.selftest: OK (4 groups, 11 profile files scanned)\"",
+          "evidence": "node tests/operator_profile_privacy.selftest.mjs → exit 0 (60ms); first line: \"operator_profile_privacy.selftest: OK (4 groups, 11 profile files scanned)\"",
           "reasoning": "shell exit code 0 and stdout matches /OK/"
         },
         {
@@ -4737,7 +4747,7 @@ window.SIMA_BOOTSTRAP = {
         "fail": 0,
         "skipped": 2
       },
-      "checked_at": "2026-11-28T01:03:36.806Z",
+      "checked_at": "2026-11-28T02:18:26.684Z",
       "assertions": [
         {
           "id": "A1",
@@ -4768,7 +4778,7 @@ window.SIMA_BOOTSTRAP = {
         "fail": 0,
         "skipped": 6
       },
-      "checked_at": "2026-11-28T01:03:37.012Z",
+      "checked_at": "2026-11-28T02:18:26.903Z",
       "assertions": [
         {
           "id": "A1",
@@ -4839,7 +4849,7 @@ window.SIMA_BOOTSTRAP = {
         "fail": 0,
         "skipped": 6
       },
-      "checked_at": "2026-11-28T01:03:36.964Z",
+      "checked_at": "2026-11-28T02:18:26.842Z",
       "assertions": [
         {
           "id": "A7",
@@ -4910,7 +4920,7 @@ window.SIMA_BOOTSTRAP = {
         "fail": 0,
         "skipped": 6
       },
-      "checked_at": "2026-11-28T01:03:36.862Z",
+      "checked_at": "2026-11-28T02:18:26.740Z",
       "assertions": [
         {
           "id": "A1",
@@ -4981,7 +4991,7 @@ window.SIMA_BOOTSTRAP = {
         "fail": 0,
         "skipped": 6
       },
-      "checked_at": "2026-11-28T01:03:36.907Z",
+      "checked_at": "2026-11-28T02:18:26.791Z",
       "assertions": [
         {
           "id": "A1",
@@ -5052,7 +5062,7 @@ window.SIMA_BOOTSTRAP = {
         "fail": 0,
         "skipped": 0
       },
-      "checked_at": "2026-11-28T01:03:36.751Z",
+      "checked_at": "2026-11-28T02:18:26.632Z",
       "assertions": [
         {
           "id": "A1",
@@ -5071,7 +5081,7 @@ window.SIMA_BOOTSTRAP = {
           "checked": true,
           "verdict": "pass",
           "evidence_kind": "exit_code",
-          "evidence": "! grep -lF 'b.smoke-sandbox' atlas/blocks/*/mission.md | grep -vF 'atlas/blocks/b.smoke-sandbox/' → exit 0 (6ms); first line: \"\"",
+          "evidence": "! grep -lF 'b.smoke-sandbox' atlas/blocks/*/mission.md | grep -vF 'atlas/blocks/b.smoke-sandbox/' → exit 0 (5ms); first line: \"\"",
           "reasoning": "shell exit code 0"
         },
         {
@@ -5081,7 +5091,7 @@ window.SIMA_BOOTSTRAP = {
           "checked": false,
           "verdict": "pass",
           "evidence_kind": "exit_code",
-          "evidence": "node scripts/mcp_smoke_e2e.mjs → exit 0 (2190ms); first line: \"mcp_smoke_e2e: OK (32 tools exercised)\"",
+          "evidence": "node scripts/mcp_smoke_e2e.mjs → exit 0 (2232ms); first line: \"mcp_smoke_e2e: OK (32 tools exercised)\"",
           "reasoning": "shell exit code 0 and stdout matches /OK/"
         }
       ]
@@ -5093,7 +5103,7 @@ window.SIMA_BOOTSTRAP = {
         "fail": 0,
         "skipped": 3
       },
-      "checked_at": "2026-11-28T01:03:17.336Z",
+      "checked_at": "2026-11-28T02:18:00.058Z",
       "assertions": [
         {
           "id": "A1",
@@ -5132,7 +5142,7 @@ window.SIMA_BOOTSTRAP = {
           "checked": false,
           "verdict": "pass",
           "evidence_kind": "exit_code",
-          "evidence": "node scripts/validate_block_contracts.mjs → exit 0 (64ms); first line: \"Block contract validation: OK\"",
+          "evidence": "node scripts/validate_block_contracts.mjs → exit 0 (65ms); first line: \"Block contract validation: OK\"",
           "reasoning": "shell exit code 0 and stdout matches /OK/"
         },
         {
@@ -5164,7 +5174,7 @@ window.SIMA_BOOTSTRAP = {
         "fail": 0,
         "skipped": 0
       },
-      "checked_at": "2026-11-28T01:03:28.566Z",
+      "checked_at": "2026-11-28T02:18:18.307Z",
       "assertions": [
         {
           "id": "A1",
@@ -5173,7 +5183,7 @@ window.SIMA_BOOTSTRAP = {
           "checked": true,
           "verdict": "pass",
           "evidence_kind": "selftest_run",
-          "evidence": "node tests/introspect_block_ui.selftest.mjs → exit 0 (162ms); first line: \"introspect_block_ui.selftest: OK (7 test groups, all assertions green)\"",
+          "evidence": "node tests/introspect_block_ui.selftest.mjs → exit 0 (113ms); first line: \"introspect_block_ui.selftest: OK (7 test groups, all assertions green)\"",
           "reasoning": "shell exit code 0 and stdout matches /OK/"
         },
         {
@@ -5183,7 +5193,7 @@ window.SIMA_BOOTSTRAP = {
           "checked": true,
           "verdict": "pass",
           "evidence_kind": "selftest_run",
-          "evidence": "node tests/user_docs.smoke.mjs → exit 0 (118ms); first line: \"user_docs.smoke: OK (5 test groups, all assertions green)\"",
+          "evidence": "node tests/user_docs.smoke.mjs → exit 0 (107ms); first line: \"user_docs.smoke: OK (5 test groups, all assertions green)\"",
           "reasoning": "shell exit code 0 and stdout matches /OK/"
         },
         {
@@ -5193,7 +5203,7 @@ window.SIMA_BOOTSTRAP = {
           "checked": true,
           "verdict": "pass",
           "evidence_kind": "selftest_run",
-          "evidence": "node tests/screenshots_integration.selftest.mjs → exit 0 (102ms); first line: \"screenshots_integration.selftest: OK (7 test groups, all assertions green)\"",
+          "evidence": "node tests/screenshots_integration.selftest.mjs → exit 0 (80ms); first line: \"screenshots_integration.selftest: OK (7 test groups, all assertions green)\"",
           "reasoning": "shell exit code 0 and stdout matches /OK/"
         },
         {
@@ -5203,7 +5213,7 @@ window.SIMA_BOOTSTRAP = {
           "checked": true,
           "verdict": "pass",
           "evidence_kind": "selftest_run",
-          "evidence": "node tests/user_docs_drift.selftest.mjs → exit 0 (511ms); first line: \"user_docs_drift.selftest: OK (5 test groups, all assertions green)\"",
+          "evidence": "node tests/user_docs_drift.selftest.mjs → exit 0 (550ms); first line: \"user_docs_drift.selftest: OK (5 test groups, all assertions green)\"",
           "reasoning": "shell exit code 0 and stdout matches /OK/"
         },
         {
@@ -5251,7 +5261,7 @@ window.SIMA_BOOTSTRAP = {
   },
   "operatorProfile": {
     "operator_id": "default",
-    "updated_at": "2026-11-28T01:30:53.793Z",
+    "updated_at": "2026-11-28T02:20:14.615Z",
     "_status": "live",
     "_min_data": {
       "done_transitions": 13,
@@ -5585,23 +5595,23 @@ window.SIMA_BOOTSTRAP = {
         "avg_cost_usd": 0
       },
       "mock": {
-        "count": 1264,
-        "fallback_to_mock_count": 8,
+        "count": 1621,
+        "fallback_to_mock_count": 10,
         "total_cost_usd": 0,
-        "schema_ok_count": 1264,
+        "schema_ok_count": 1621,
         "fallback_rate": 0.01,
         "schema_ok_rate": 1,
         "avg_cost_usd": 0
       }
     },
     "proposals_stats": {
-      "total": 14,
+      "total": 18,
       "accept_rate": 0,
       "reject_rate": 0,
-      "pending": 14
+      "pending": 18
     },
     "decisions_stats": {
-      "total": 3773,
+      "total": 3793,
       "blocks_with_decisions": 13
     },
     "patterns_stats": {
@@ -6010,8 +6020,8 @@ window.SIMA_BOOTSTRAP = {
     "_preview": {
       "total_done": 13,
       "total_invocations": 14,
-      "total_traces": 1268,
-      "total_proposals": 14
+      "total_traces": 1625,
+      "total_proposals": 18
     }
   },
   "operatorLessons": [],

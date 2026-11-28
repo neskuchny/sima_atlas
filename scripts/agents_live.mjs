@@ -2,7 +2,12 @@
 // is doing right now, from what the agents report themselves. Nothing is
 // guessed from timing or from the terminal.
 //
-// Two local sources:
+// Three local sources:
+//   * Cursor (R-8.21) — the hooks in .cursor/hooks.json run
+//     agent_live_hook.mjs --cursor=<event>; the same kind of line goes to
+//     atlas/run_state/agents/cursor__<conversation>.jsonl. A command's result
+//     comes from postToolUse's exit code; a command whose exit code Cursor
+//     did not give has no result here — never a pass;
 //   * Claude Code — the hooks in .claude/settings.json run
 //     agent_live_hook.mjs on every event, and it appends ONE line to
 //     atlas/run_state/agents/<session>.jsonl: the event, the tool, the kind of
@@ -21,8 +26,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 export const agentsDir = (atlasRoot) => path.join(atlasRoot, 'run_state', 'agents');
-export const sessionLogPath = (atlasRoot, sessionId) =>
-  path.join(agentsDir(atlasRoot), `${String(sessionId || 'unknown').replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 80)}.jsonl`);
+const safeId = (id) => String(id || 'unknown').replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 80);
+export const sessionLogPath = (atlasRoot, sessionId) => path.join(agentsDir(atlasRoot), `${safeId(sessionId)}.jsonl`);
+export const CURSOR_PREFIX = 'cursor__';
+export const cursorLogPath = (atlasRoot, conversationId) => path.join(agentsDir(atlasRoot), `${CURSOR_PREFIX}${safeId(conversationId)}.jsonl`);
+/** A payload Cursor wrote (its own hooks, or Claude Code's hooks run by Cursor). */
+export const isCursorPayload = (ev) => Boolean(ev && typeof ev === 'object' && (ev.cursor_version || ev.conversation_id));
 
 // ── one hook event → one line ──────────────────────────────────────────────
 const READ = new Set(['Read', 'Grep', 'Glob', 'LS', 'NotebookRead']);
@@ -81,11 +90,60 @@ export function eventFromHook(ev, { repoRoot, now = Date.now() } = {}) {
   return out;
 }
 
+/** A shell command's exit code from Cursor's postToolUse `tool_output` (a JSON string), or null. */
+export function exitCodeOf(out) {
+  let o = out;
+  if (typeof o === 'string') { try { o = JSON.parse(o); } catch { return null; } }
+  const c = o && typeof o === 'object' ? o.exitCode : null;
+  return Number.isInteger(c) ? c : null;
+}
+/**
+ * R-8.21 — the lines one Cursor hook event becomes (Cursor's own event names,
+ * https://cursor.com/docs/agent/hooks). An edit is reported after the fact,
+ * so it is both the start and the end of the edit. A shell command starts on
+ * beforeShellExecution and ends on postToolUse — its exit code says whether a
+ * test passed — or on postToolUseFailure (an error or a timeout: it failed;
+ * denied or cancelled: no result). No exit code, no result: a command whose
+ * outcome is unknown never counts as passed.
+ */
+export function eventsFromCursor(ev, { repoRoot, now = Date.now(), event = '' } = {}) {
+  if (!ev || typeof ev !== 'object') return [];
+  const name = cut(ev.hook_event_name || event, 40);
+  const L = (e, extra = {}) => ({ t: now, e, ...extra });
+  const fileOf = () => { const f = repoRel(ev.file_path, repoRoot); return f ? { file: f } : {}; };
+  const shell = (cmd) => { const fl = commandFlags(cmd); return { tool: 'Shell', kind: fl.test ? 'test' : 'command', ...fl }; };
+  switch (name) {
+    case 'sessionStart': return [L('SessionStart', { src: cut(ev.composer_mode, 20) })];
+    case 'beforeSubmitPrompt': return [L('UserPromptSubmit')];
+    case 'beforeReadFile': return [L('PreToolUse', { tool: 'Read', kind: 'read', ...fileOf() })];
+    case 'afterFileEdit': { const x = { tool: 'Edit', kind: 'edit', ...fileOf() }; return [L('PreToolUse', x), L('PostToolUse', x)]; }
+    case 'beforeShellExecution': return [L('PreToolUse', shell(ev.command))];
+    case 'postToolUse': {
+      if (ev.tool_name !== 'Shell') return []; // reads and edits have events of their own
+      const code = exitCodeOf(ev.tool_output);
+      if (code == null) return [];
+      return [L(code === 0 ? 'PostToolUse' : 'PostToolUseFailure', shell(ev.tool_input?.command))];
+    }
+    case 'postToolUseFailure':
+      if (ev.tool_name !== 'Shell' || ev.failure_type === 'permission_denied' || ev.is_interrupt === true) return [];
+      return [L('PostToolUseFailure', shell(ev.tool_input?.command))];
+    case 'preCompact': return [L('PreCompact')];
+    case 'stop': return [L('Stop')];
+    case 'sessionEnd': return [L('SessionEnd')];
+    default: return [];
+  }
+}
+
 // ── a session's lines → what the agent is doing ────────────────────────────
 const STATE_OF = { read: 'reading', edit: 'editing', test: 'testing', command: 'command', web: 'web' };
 export const WORKING = new Set(['thinking', 'reading', 'editing', 'testing', 'command', 'web', 'compacting']);
-export function reduceSession(lines) {
-  const ev = [...lines].filter((x) => x && Number.isFinite(x.t)).sort((a, b) => a.t - b.t);
+// In a Cursor log the same line twice within a moment is one event: Cursor may
+// run both its own hooks and Claude Code's. A Claude Code log is never thinned.
+const body = ({ t, ...rest }) => JSON.stringify(rest);
+const sameEvent = (a, b) => Boolean(a && b && b.t - a.t < 1500 && body(a) === body(b));
+export function reduceSession(lines, { dedupe = false } = {}) {
+  const sorted = [...lines].filter((x) => x && Number.isFinite(x.t)).sort((a, b) => a.t - b.t);
+  const ev = dedupe ? sorted.filter((x, i) => !sameEvent(sorted[i - 1], x)) : sorted;
   const s = {
     state: 'idle', since: 0, started: null, updated: 0, ended: false,
     file: null, tool: null, task: { started: null, edits: 0, fails: 0 },
@@ -137,7 +195,7 @@ export const LIMITS = {
   tailBytes: 64 * 1024, // a session's recent past is enough to know where it is now
   staleMs: 20 * 60 * 1000, // working, but nothing for 20 minutes: the session is gone
   doneMs: 15 * 60 * 1000, // «finished» stays on the map this long
-  sweepMs: 24 * 60 * 60 * 1000, // logs older than a day are removed when a session starts
+  sweepMs: 24 * 60 * 60 * 1000, // logs older than a day are removed when a new session starts logging
 };
 function readTail(file, bytes) {
   const fd = fs.openSync(file, 'r');
@@ -168,7 +226,8 @@ export function visible(s, now, limits = LIMITS) {
 }
 const RUN_ACTIVE = new Set(['PreparingWorkspace', 'LaunchingAgent', 'Running', 'Verifying']);
 /**
- * What the agents are doing now: { agents: [...], hookSeen }.
+ * What the agents are doing now: { agents: [...], hookSeen, claudeSeen, cursorSeen }
+ * (…Seen: that agent's hook has written here within a day).
  * An agent: { id, agent, label, source, state, since, updated, file, tool,
  * recent: [{ file, read, edit, last }], edits, fails, test, commitT, pushT,
  * subagents, block?, run? }. Files stay repo-relative; placing them on the
@@ -184,12 +243,14 @@ export function readLiveAgents({ atlasRoot, now = Date.now(), limits = LIMITS } 
     let st;
     try { st = fs.statSync(file); } catch { continue; }
     if (now - st.mtimeMs > limits.sweepMs) continue;
-    let s;
-    try { s = reduceSession(parseLines(readTail(file, limits.tailBytes))); } catch { continue; }
-    if (!visible(s, now, limits)) continue;
     const id = n.replace(/\.jsonl$/, '');
+    const cursor = id.startsWith(CURSOR_PREFIX);
+    let s;
+    try { s = reduceSession(parseLines(readTail(file, limits.tailBytes)), { dedupe: cursor }); } catch { continue; }
+    if (!visible(s, now, limits)) continue;
     agents.push({
-      id: `claude:${id}`, agent: 'claude-code', label: 'Claude Code', source: 'hook',
+      id: cursor ? `cursor:${id.slice(CURSOR_PREFIX.length)}` : `claude:${id}`,
+      agent: cursor ? 'cursor' : 'claude-code', label: cursor ? 'Cursor' : 'Claude Code', source: 'hook',
       state: s.state, since: s.since, updated: s.updated, file: s.file, tool: s.tool,
       recent: [...s.files].map(([f, v]) => ({ file: f, ...v })).sort((a, b) => b.last - a.last).slice(0, 6),
       edits: s.task.edits, fails: s.task.fails, test: s.test, commitT: s.commitT, pushT: s.pushT,
@@ -214,7 +275,7 @@ export function readLiveAgents({ atlasRoot, now = Date.now(), limits = LIMITS } 
     });
   }
   agents.sort((a, b) => b.updated - a.updated);
-  return { agents, hookSeen: names.length > 0 };
+  return { agents, hookSeen: names.length > 0, cursorSeen: names.some((n) => n.startsWith(CURSOR_PREFIX)), claudeSeen: names.some((n) => !n.startsWith(CURSOR_PREFIX)) };
 }
 
 /** Removes session logs nobody wrote to for a day (a session that ended without SessionEnd). */

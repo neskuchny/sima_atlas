@@ -1,75 +1,82 @@
 #!/usr/bin/env node
-// PR4: emit a Cursor-valid .cursor/hooks.json that wires real action scripts.
+// PR4 → R-8.21 (b.agent-orchestrator) — writes .cursor/hooks.json, the hooks
+// Cursor runs in this repository:
+//   * sessionStart — the chat starts with the atlas context (project, rules,
+//     stack, the operator's profile) as additional_context (inject_context_pack);
+//   * beforeShellExecution — a command the project's stack forbids is refused,
+//     with what to do instead and how to allow it (guard_against_drift);
+//   * afterFileEdit — the edit is logged in its owner block's checks.log
+//     (observe_file_edit);
+//   * sessionEnd — intelligence_health is recomputed for the dashboard;
+//   * and on every event the code map follows, agent_live_hook puts the chat
+//     on the map (atlas/run_state/agents/, ignored by git): reads, edits,
+//     commands, and a command's result from postToolUse's exit code.
 //
-// Cursor hook spec (current public format):
-//   {
-//     "version": 1,
-//     "hooks": {
-//       "<event>": [{ "command": "<shell command>" }, ...]
-//     }
-//   }
-// Supported events used here:
-//   * beforeSubmitPrompt    — runs before user's prompt is sent to the agent;
-//                             we inject atlas context-pack hints.
-//   * beforeShellExecution  — runs before agent executes a shell command;
-//                             we validate the command against tech_stack/rules.
-//   * afterFileEdit         — runs after the agent edits a file; we map the
-//                             file to its owner block and append a checks.log
-//                             line with a `git diff --stat` snippet.
-//   * stop                  — runs at session end; we capture intelligence_health.
+// Format (https://cursor.com/docs/agent/hooks):
+//   { "version": 1, "hooks": { "<event>": [{ "command", "timeout"?, "matcher"? }, …] } }
+// with documented keys only — what each command is for is written here, not
+// in the file. `timeout` is in seconds; `matcher` is a regex on the tool name.
+// Cursor hands a command its event as JSON on stdin (not env variables), and
+// each of ours names its event with --hook=<event> / --cursor=<event>, so it
+// gives the answer that event needs (scripts/cursor_hook_io.mjs).
 //
-// Cursor passes context through env variables. Different builds use different
-// names; the action scripts read them with fallback (env → argv) so they also
-// run from CLI for tests.
+// Entries that run anything else — a hook you added yourself — are kept as
+// they are; ours are replaced. A hooks.json that is not JSON is left alone
+// and nothing is written. validate_cursor_hooks.mjs checks the file is what
+// this writes.
+
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const repoRoot = process.cwd();
-const atlasRoot = path.join(repoRoot, 'atlas');
-const outPath = path.join(repoRoot, '.cursor', 'hooks.json');
+/** A command that runs one of our hook scripts. */
+export const OUR_SCRIPT = /(?:^|[\s"'/])scripts\/(?:agent_live_hook|inject_context_pack|observe_file_edit|guard_against_drift|calc_intelligence_health)\.mjs\b/;
+const live = (event, extra = {}) => ({ command: `node scripts/agent_live_hook.mjs --cursor=${event}`, timeout: 10, ...extra });
 
-const graph = JSON.parse(fs.readFileSync(path.join(atlasRoot, 'graph.json'), 'utf8'));
-const blockIds = (graph.blocks || []).map((b) => b.id);
-
-const hooks = {
-  version: 1,
-  _generatedAt: new Date().toISOString(),
-  _atlas: {
-    root: '/atlas',
-    blocks: blockIds,
-    rules: '/atlas/rules.md',
-    tech_stack: '/atlas/tech_stack.md',
-    context_packs: '/atlas/context_packs',
-  },
-  hooks: {
-    beforeSubmitPrompt: [
-      {
-        command: 'node scripts/inject_context_pack.mjs',
-        purpose: 'Prepend block-scoped atlas context (mission/kpi/depends/files) to the agent prompt.',
-      },
-    ],
-    afterFileEdit: [
-      {
-        command: 'node scripts/observe_file_edit.mjs',
-        purpose: "Map the edited file to its owner block via files.md and append a 'cursor_edit' line to that block's checks.log.",
-      },
-    ],
-    beforeShellExecution: [
-      {
-        command: 'node scripts/guard_against_drift.mjs',
-        purpose: 'Reject shell commands that contradict /atlas/tech_stack.md or /atlas/rules.md (e.g., pip install when stack is React+Node).',
-      },
-    ],
-    stop: [
-      {
-        command: 'node scripts/calc_intelligence_health.mjs',
-        purpose: 'Recompute intelligence_health on session end so the dashboard is always fresh.',
-      },
-    ],
-  },
+/** Our hooks, event by event, in the order Cursor runs them. */
+export const HOOKS = {
+  sessionStart: [{ command: 'node scripts/inject_context_pack.mjs --hook=sessionStart', timeout: 10 }, live('sessionStart')],
+  beforeSubmitPrompt: [live('beforeSubmitPrompt')],
+  beforeReadFile: [live('beforeReadFile')],
+  afterFileEdit: [{ command: 'node scripts/observe_file_edit.mjs --hook=afterFileEdit', timeout: 10 }, live('afterFileEdit')],
+  beforeShellExecution: [{ command: 'node scripts/guard_against_drift.mjs --hook=beforeShellExecution', timeout: 10 }, live('beforeShellExecution')],
+  postToolUse: [live('postToolUse', { matcher: 'Shell' })],
+  postToolUseFailure: [live('postToolUseFailure', { matcher: 'Shell' })],
+  preCompact: [live('preCompact')],
+  stop: [live('stop')],
+  sessionEnd: [{ command: 'node scripts/calc_intelligence_health.mjs --quiet', timeout: 30 }, live('sessionEnd')],
 };
 
-fs.mkdirSync(path.dirname(outPath), { recursive: true });
-fs.writeFileSync(outPath, JSON.stringify(hooks, null, 2) + '\n', 'utf8');
-console.log(`Generated ${outPath}`);
-console.log(`  events: ${Object.keys(hooks.hooks).join(', ')}`);
+/** The file to write, given the one there is now (or null): ours, then the entries that are not ours. */
+export function buildHooks(existing) {
+  const out = { version: 1, hooks: {} };
+  for (const [event, list] of Object.entries(HOOKS)) out.hooks[event] = list.map((x) => ({ ...x }));
+  const kept = [];
+  const prev = existing && existing.hooks && typeof existing.hooks === 'object' && !Array.isArray(existing.hooks) ? existing.hooks : {};
+  for (const [event, list] of Object.entries(prev)) {
+    for (const h of Array.isArray(list) ? list : []) {
+      if (!h || typeof h !== 'object' || OUR_SCRIPT.test(String(h.command || ''))) continue;
+      (out.hooks[event] ||= []).push(h);
+      kept.push(`${event}: ${h.command}`);
+    }
+  }
+  return { file: out, kept };
+}
+
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isMain) {
+  const outPath = path.join(process.cwd(), '.cursor', 'hooks.json');
+  let existing = null;
+  if (fs.existsSync(outPath)) {
+    try { existing = JSON.parse(fs.readFileSync(outPath, 'utf8')); } catch (e) {
+      console.error(`✗ ${outPath} is not JSON (${e.message}) — fix or move it; nothing written.`);
+      process.exit(1);
+    }
+  }
+  const { file, kept } = buildHooks(existing);
+  fs.mkdirSync(path.dirname(outPath), { recursive: true });
+  fs.writeFileSync(outPath, `${JSON.stringify(file, null, 2)}\n`, 'utf8');
+  console.log(`Generated ${outPath}`);
+  console.log(`  events: ${Object.keys(file.hooks).join(', ')}`);
+  if (kept.length) console.log(`  kept ${kept.length} entr${kept.length === 1 ? 'y' : 'ies'} of your own:\n${kept.map((k) => `    ${k}`).join('\n')}`);
+}

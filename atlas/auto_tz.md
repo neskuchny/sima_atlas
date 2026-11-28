@@ -224,17 +224,18 @@ ai
 ## Что реализовано (после PR4)
 
 1. **MCP-сервер** `scripts/mcp_atlas_server.mjs` (21+ tools: read_block / list_dependencies / sync_check / build_context_pack / log_check / mark_file_dead / update_block / generate_validated_bundle / nightly_consolidation / render_wiki_html / ingest_chat_distillate / enqueue_ingestion / apply_ingestion_queue ...). Cursor подключает его через `.cursor/mcp.json`.
-2. **Валидный `.cursor/hooks.json`** в формате Cursor (`{ version: 1, hooks: { event: [{ command }] } }`) с 4 событиями:
-   - `beforeSubmitPrompt` → `node scripts/inject_context_pack.mjs` (вкладывает block-scoped context).
-   - `afterFileEdit` → `node scripts/observe_file_edit.mjs` (записывает правку в `checks.log` блока через `files.md` reverse-mapping).
-   - `beforeShellExecution` → `node scripts/guard_against_drift.mjs` (отклоняет команды против `tech_stack.md`).
-   - `stop` → `node scripts/calc_intelligence_health.mjs` (обновляет дашборд).
-3. **`validate_cursor_hooks.mjs`** — gate в nightly: фейлится если формат не соответствует Cursor или command ссылается на несуществующий скрипт.
-4. **9-case integration test** `tests/cursor_hooks_actions.test.mjs`: known/unknown/empty path, pip-rejected / npm-approved / yarn-vue-rejected / empty-command, inject-by-env / inject-by-prompt-detection.
+2. **`.cursor/hooks.json` по настоящему протоколу Cursor** (R-8.21; пишет `generate_cursor_hooks.mjs`): `{ version: 1, hooks: { event: [{ command, timeout, matcher? }] } }`, только задокументированные ключи. Cursor отдаёт событие JSON на вход, каждая наша команда называет своё событие (`--hook=` / `--cursor=`) и отвечает то, что нужно ему (`scripts/cursor_hook_io.mjs`):
+   - `sessionStart` → `inject_context_pack.mjs` (контекст проекта в `additional_context` — единственный способ хука дать чату контекст).
+   - `beforeShellExecution` → `guard_against_drift.mjs` (команда против `tech_stack.md` отклоняется ответом `deny` с тем, как её разрешить; иначе хук молчит — решает одобрение пользователя).
+   - `afterFileEdit` → `observe_file_edit.mjs` (правка в `checks.log` блока через `files.md` reverse-mapping).
+   - `sessionEnd` → `calc_intelligence_health.mjs` (обновляет дашборд в конце чата).
+   - `agent_live_hook.mjs --cursor=<событие>` на 10 событиях — чат Cursor на карте кода.
+3. **`validate_cursor_hooks.mjs`** — gate в nightly: события и ключи, которые документирует Cursor; наши скрипты в режиме хука для своего события; без failClosed на наших; наши записи совпадают с генератором; `--json` для индикатора в шапке холста.
+4. **Integration test** `tests/cursor_hooks_actions.test.mjs` (19 случаев): три скрипта из терминала и так, как их запускает Cursor; ловит каждый способ сломать протокол; генератор сохраняет чужие хуки.
 5. **AGENTS.md / CLAUDE.md** генерируются `scripts/generate_agent_contracts.mjs` и одинаковы для всех агентов.
 
 ## Что осталось до done
-- Live-проверка с реальным Cursor в IDE: запустить пример pip-команды, убедиться, что она блокируется в реальном окружении (а не только в наших тестах через CLI argv).
+- Live-проверка с реальным Cursor в IDE: запустить пример pip-команды, убедиться, что она блокируется в реальном окружении, а чат появляется на карте (сейчас — в тестах, которые запускают команды `.cursor/hooks.json` так, как Cursor; см. `atlas/ops/cursor_live_test.md`).
 - Adapter для Claude Code CLI: MCP tool `run_block_implementation(block_id)` → `claude --print --add-dir atlas/blocks/<id>`.
 - Real diff-парити между Cursor MCP и Claude CLI context-packs (PR4.5).
 
@@ -244,17 +245,17 @@ ai
 
 # b.agent-orchestrator — KPI
 
-- **KPI-1 (valid hooks)**: `.cursor/hooks.json` использует только реальные Cursor события и формат `action.run_command` соответствует Cursor SDK. Сейчас: ✗ (`afterPromptSent` не существует у Cursor).
-- **KPI-2 (real observation)**: после каждого `afterFileEdit` в `checks.log` соответствующего блока появляется запись с актуальным `git diff --stat`. Сейчас: ✗ (хук просто дописывает напоминание, не читает diff).
-- **KPI-3 (drift guard)**: shell-команда, противоречащая `tech_stack.md`, блокируется хуком и логируется в `decisions.log`. Сейчас: ✗ (validate_text без реальной проверки).
+- **KPI-1 (valid hooks)**: `.cursor/hooks.json` использует только реальные Cursor события и ключи, а каждый хук отвечает по протоколу Cursor (событие — JSON на входе, ответ — то, что нужно событию). Сейчас: ✓ (R-8.21: `validate_cursor_hooks.mjs` проверяет события, ключи, флаги событий и совпадение с генератором).
+- **KPI-2 (real observation)**: после каждого `afterFileEdit` в `checks.log` соответствующего блока появляется запись с актуальным `git diff --stat`. Сейчас: △ (R-8.21: хук берёт путь из JSON Cursor, считает `git diff --stat` и помечает наблюдение `via: cursor` — проверено тестами; в живом Cursor ещё нет).
+- **KPI-3 (drift guard)**: shell-команда, противоречащая `tech_stack.md`, блокируется хуком и логируется (`checks.log` блока и `atlas/transitions.log`). Сейчас: △ (R-8.21: ответ `deny` с тем, как разрешить, и запись `drift_guard fail` — проверено тестами, которые запускают команды `.cursor/hooks.json` как Cursor; в живом Cursor ещё нет — A5).
 - **KPI-4 (parity)**: `validate_agent_parity.mjs` подтверждает, что для любого блока context-pack одинаков для Cursor (через MCP `build_context_pack`) и для Claude Code (через CLI с `--add-dir`). Сейчас: △ (есть `validate_parity_matrix.mjs`, но проверка формальная).
 - **KPI-5 (no-chat-leak)**: чат с агентом не попадает в долгую память Atlas; в `decisions.log` блока — только distillate, не сырые сообщения. Сейчас: ✓ (есть, но distillate приходит через regex-grep, не LLM).
 
 # b.agent-orchestrator — tasks
 
-- [ ] T1: Заменить выдуманный `afterPromptSent` в `.cursor/hooks.json` на валидные Cursor события — **PR4**
-- [ ] T2: Реализовать `scripts/observe_file_edit.mjs`: на `afterFileEdit` пишет в `checks.log` блока с `git diff --stat` — **PR4**
-- [ ] T3: `scripts/guard_against_drift.mjs`: на `beforeShellExecution` сверяет команду с `tech_stack.md` — **PR4**
+- [x] T1: Заменить выдуманный `afterPromptSent` в `.cursor/hooks.json` на валидные Cursor события — **PR4**; R-8.21: и по настоящему протоколу Cursor — событие JSON на входе, ответ, который нужен событию (`generate_cursor_hooks.mjs`, `validate_cursor_hooks.mjs`)
+- [x] T2: Реализовать `scripts/observe_file_edit.mjs`: на `afterFileEdit` пишет в `checks.log` блока с `git diff --stat` — **PR4**; R-8.21: путь из JSON Cursor, git без shell
+- [x] T3: `scripts/guard_against_drift.mjs`: на `beforeShellExecution` сверяет команду с `tech_stack.md` — **PR4**; R-8.21: отказ ответом `deny`, иначе молчит. Живая проверка в Cursor — A5
 - [ ] T4: Adapter для Claude Code CLI: MCP tool `run_block_implementation(block_id)` — **PR4**
 - [ ] T5: `validate_agent_parity.mjs` — нечестная проверка форматов; нужно сравнение реального context-pack diff между агентами — **PR4**
 - [ ] T6: Distillate генератор через `b.llm-gateway`: чат → factual notes → блок — **PR3**
@@ -269,7 +270,7 @@ ai
 - [x] T20.1: `scripts/agent_live_hook.mjs` + `.claude/settings.json` — хук Claude Code на 9 событий агента, в фоне (`async`): одна строка события в `atlas/run_state/agents/<сессия>.jsonl` (папку не берёт git). Выключается `SIMA_LIVE_AGENTS=0`.
 - [x] T20.2: `scripts/agents_live.mjs` — сборка состояния из журнала (в любом порядке событий), кто остаётся на карте, активные прогоны Sima на своих блоках.
 - [x] T20.3: `GET /atlas/agents/live` — агенты и честный ответ, подключён ли хук и сообщал ли он.
-- [ ] T20.4: Cursor на карте: хук `observe_file_edit.mjs` ждёт путь в переменных окружения, а настоящий Cursor шлёт JSON на вход — сейчас все «наблюдения Cursor» в атласе пишут тесты. Научить хук читать вход и метить настоящие события.
+- [x] T20.4: Cursor на карте (R-8.21): хуки читают событие из JSON на входе и отвечают по протоколу Cursor (`scripts/cursor_hook_io.mjs`); `agent_live_hook.mjs --cursor=<событие>` на 10 событиях `.cursor/hooks.json` — чат Cursor на карте как агент «Cu», итог тестов по коду выхода; наблюдения правок помечены `via`.
 - [ ] T20.5: Codex на карте: у Codex нет хуков — читать его файлы сессий (`~/.codex/sessions`).
 
 _Sources: [mission](blocks/b.agent-orchestrator/mission.md) · [kpi](blocks/b.agent-orchestrator/kpi.md) · [acceptance](blocks/b.agent-orchestrator/acceptance.md) · [tasks](blocks/b.agent-orchestrator/tasks.md)_

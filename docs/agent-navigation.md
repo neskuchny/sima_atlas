@@ -301,6 +301,18 @@ or file content. The code map shows you on the tile of the file you work on,
 and «waiting for you» while a permission prompt is open. It never blocks or
 changes a tool call; `SIMA_LIVE_AGENTS=0` turns it off.
 
+**Cursor too (R-8.21).** `.cursor/hooks.json` (written by
+`scripts/generate_cursor_hooks.mjs`) runs the same hook as
+`agent_live_hook.mjs --cursor=<event>`, into `cursor__<chat>.jsonl`; a test's
+result comes from the command's exit code, and no exit code means no result.
+Cursor hands a hook its event as JSON on stdin and blocks a permission event
+whose answer is not JSON, so every command there names its event
+(`--hook=` / `--cursor=`) and answers what that event needs
+(`scripts/cursor_hook_io.mjs`): the chat gets the atlas context at
+`sessionStart`; a command the stack forbids is refused with `deny` and how to
+allow it; the hooks never answer `allow` for a command — your own approval
+decides. `node scripts/validate_cursor_hooks.mjs` checks all of it.
+
 ---
 
 ## Stop-signals — when to stop and ask

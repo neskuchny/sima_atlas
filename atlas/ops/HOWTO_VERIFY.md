@@ -248,13 +248,13 @@ Pre-requisite: Cursor установлен и поддерживает hooks API
 node tests/cursor_live.headless.smoke.mjs
 ```
 
-Это симулирует то, что Cursor делает с теми же env-vars. **5 фаз**:
+Он запускает команды `.cursor/hooks.json` так, как их запускает Cursor: через shell из корня проекта, событие — JSON на входе, ответы сводятся, как у Cursor (любой `deny` побеждает). **5 фаз**:
 
-1. `validate_cursor_hooks` — проверка структуры `.cursor/hooks.json`
-2. `guard_against_drift` — `pip install neo4j` отвергается, `npm install react` пропускается
-3. `observe_file_edit` — fake edit JSX → запись в `b.ui-control/checks.log`
-4. `inject_context_pack` — emits `## Block: b.docs` пакет
-5. `cursor_hooks_actions.test.mjs` — детальный 9-кейсовый тест
+1. `validate_cursor_hooks` — `.cursor/hooks.json` по протоколу Cursor
+2. `beforeShellExecution` — `pip install neo4j` отклоняется ответом `deny`, на `npm install react` хуки молчат (решает одобрение пользователя)
+3. `afterFileEdit` — правка JSX по абсолютному пути → запись в `b.ui-control/checks.log`, наблюдение `via: cursor`
+4. `sessionStart` — контекст проекта в `additional_context`
+5. `cursor_hooks_actions.test.mjs` — детальный тест на 19 случаев
 
 Если headless smoke зелёный — все хуки и action-скрипты технически рабочие.
 
@@ -343,7 +343,7 @@ node scripts/verify_all.mjs --skip-cursor        # без хук-симуляц�
 
 Если фейлится `screenshots` — открой `tests/playwright/screenshots/canvas_full.png` — boot-status overlay скажет причину (CDN заблокирован, Babel ещё компилирует, atlas_bootstrap.js устарел).
 
-Если фейлится `cursor` — посмотри какая фаза упала: `validate_cursor_hooks` (структура), `guard_against_drift` (отсутствует drift-pattern в tech_stack.md), `observe_file_edit` (env CURSOR_FILE_PATH не считался), `inject_context_pack` (block не найден), детальный test (один из 9 кейсов).
+Если фейлится `cursor` — посмотри какая фаза упала: `validate_cursor_hooks` (структура), `guard_against_drift` (отсутствует drift-pattern в tech_stack.md), `observe_file_edit` (путь из JSON Cursor не дошёл до блока), `inject_context_pack` (нет `additional_context` на sessionStart), детальный test (один из 19 случаев).
 
 ## Reporting
 

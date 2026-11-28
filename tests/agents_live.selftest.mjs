@@ -13,9 +13,18 @@
 //       Sima's active runs on their block, day-old logs ignored
 //   g6  the hook itself, in a scratch copy of the repo: one line per event,
 //       nothing on stdout, exit 0 on garbage, off with SIMA_LIVE_AGENTS=0,
-//       silent outside a Sima atlas, day-old logs swept when a session starts
+//       silent outside a Sima atlas, day-old logs swept when a new session
+//       starts logging, a big event (a long test output) still logged
 //   g7  .claude/settings.json registers it for every event it reads, in the
 //       background
+//   g8  Cursor (R-8.21): its events become the same lines; a command's result
+//       comes from its exit code, and no exit code means no result; never the
+//       prompt, the command, a file's content or a command's output; a whole
+//       chat through the commands of the real .cursor/hooks.json lands on the
+//       map as Cursor, each event getting the answer Cursor needs («allow»
+//       only for a read — never for a command); a doubled event in a Cursor
+//       log counts once; Cursor running Claude Code's hooks is still Cursor;
+//       a huge read is answered and not logged
 
 import fs from 'node:fs';
 import os from 'node:os';
@@ -24,6 +33,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import {
   commandFlags, toolKind, eventFromHook, reduceSession, visible, readLiveAgents, parseLines, LIMITS, sessionLogPath,
+  eventsFromCursor, cursorLogPath,
 } from '../scripts/agents_live.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -117,7 +127,7 @@ try {
   // ── g6: the hook itself, in a scratch copy of the repo ────────────────
   const r6 = tmpdir('sima-hook-');
   fs.mkdirSync(path.join(r6, 'scripts'));
-  for (const f of ['agent_live_hook.mjs', 'agents_live.mjs']) fs.copyFileSync(path.join(ROOT, 'scripts', f), path.join(r6, 'scripts', f));
+  for (const f of ['agent_live_hook.mjs', 'agents_live.mjs', 'cursor_hook_io.mjs']) fs.copyFileSync(path.join(ROOT, 'scripts', f), path.join(r6, 'scripts', f));
   const hook = (input, env = {}) => spawnSync(process.execPath, [path.join(r6, 'scripts', 'agent_live_hook.mjs')], { input, encoding: 'utf8', env: { ...process.env, ...env }, timeout: 10_000 });
   const ev6 = (name, extra = {}) => JSON.stringify({ session_id: 'abc/../x', hook_event_name: name, cwd: r6, ...extra });
   let h = hook(ev6('PreToolUse', { tool_name: 'Edit', tool_input: { file_path: path.join(r6, 'scripts', 'agents_live.mjs') } }));
@@ -135,8 +145,12 @@ try {
   fs.writeFileSync(stale, '{"t":1,"e":"Stop"}\n');
   const st6 = (Date.now() - 2 * LIMITS.sweepMs) / 1000;
   fs.utimesSync(stale, st6, st6);
-  h = hook(ev6('SessionStart', { source: 'startup' }));
-  check('g6: a new session sweeps the folder\'s day-old logs — and keeps the live ones', h.status === 0 && !fs.existsSync(stale) && parseLines(fs.readFileSync(logFile, 'utf8')).length === 2);
+  h = hook(ev6('SessionStart', { source: 'resume' }));
+  check('g6: an event of a session already logged sweeps nothing', h.status === 0 && fs.existsSync(stale) && parseLines(fs.readFileSync(logFile, 'utf8')).length === 2);
+  h = hook(JSON.stringify({ session_id: 'fresh', hook_event_name: 'UserPromptSubmit', cwd: r6 }));
+  check('g6: a new session\'s first event sweeps the folder\'s day-old logs — and keeps the live ones', h.status === 0 && !fs.existsSync(stale) && fs.existsSync(logFile) && fs.existsSync(sessionLogPath(path.join(r6, 'atlas'), 'fresh')));
+  h = hook(ev6('PostToolUse', { tool_name: 'Bash', tool_input: { command: 'npm test' }, tool_response: { stdout: 'y'.repeat(300_000), exitCode: 0 } }));
+  check('g6: a big event (a test run\'s long output) is still logged — the input is read as a stream, not with one read that fails on a non-blocking pipe', h.status === 0 && parseLines(fs.readFileSync(logFile, 'utf8')).some((x) => x.e === 'PostToolUse' && x.test === true && !JSON.stringify(x).includes('yyy')));
 
   // ── g7: the settings ──────────────────────────────────────────────────
   const settings = JSON.parse(fs.readFileSync(path.join(ROOT, '.claude', 'settings.json'), 'utf8'));
@@ -145,6 +159,75 @@ try {
   check('g7: registered for every event the reducer reads', cmds.every(Boolean), wanted.filter((e, i) => !cmds[i]).join());
   check('g7: in the background, as a command, through the project folder', cmds.every((c) => c && c.type === 'command' && c.async === true && /"\$CLAUDE_PROJECT_DIR"/.test(c.command)));
   check('g7: the script it names exists', fs.existsSync(path.join(ROOT, 'scripts', 'agent_live_hook.mjs')));
+
+  // ── g8: Cursor (R-8.21) ───────────────────────────────────────────────
+  const C = (ev) => eventsFromCursor({ conversation_id: 'c1', cursor_version: '2.1.36', ...ev }, { repoRoot: repo, now: 7 });
+  const sig = (xs) => xs.map((x) => [x.e, x.tool, x.kind, x.file, x.test, x.commit, x.push].filter((v) => v !== undefined).join(':')).join(' ');
+  check('g8: Cursor\'s events become the same lines as Claude Code\'s',
+    sig(C({ hook_event_name: 'sessionStart', composer_mode: 'agent' })) === 'SessionStart'
+    && sig(C({ hook_event_name: 'beforeSubmitPrompt', prompt: 'x' })) === 'UserPromptSubmit'
+    && sig(C({ hook_event_name: 'beforeReadFile', file_path: '/repo/a.mjs', content: 'x' })) === 'PreToolUse:Read:read:a.mjs'
+    && sig(C({ hook_event_name: 'afterFileEdit', file_path: '/repo/b.mjs', edits: [] })) === 'PreToolUse:Edit:edit:b.mjs PostToolUse:Edit:edit:b.mjs'
+    && sig(C({ hook_event_name: 'beforeShellExecution', command: 'npm test' })) === 'PreToolUse:Shell:test:true'
+    && sig(C({ hook_event_name: 'preCompact' })) === 'PreCompact' && sig(C({ hook_event_name: 'stop' })) === 'Stop' && sig(C({ hook_event_name: 'sessionEnd' })) === 'SessionEnd'
+    && C({ hook_event_name: 'afterAgentThought' }).length === 0 && eventsFromCursor(null).length === 0,
+    sig(C({ hook_event_name: 'beforeShellExecution', command: 'npm test' })));
+  const ran = (code, cmd = 'npm test') => C({ hook_event_name: 'postToolUse', tool_name: 'Shell', tool_input: { command: cmd, working_directory: '/repo' }, tool_output: JSON.stringify({ exitCode: code, stdout: 'SECRET-OUT' }), duration: 10 });
+  check('g8: a command\'s result from its exit code: 0 passed, anything else failed; commit and push too', sig(ran(0)) === 'PostToolUse:Shell:test:true' && sig(ran(1)) === 'PostToolUseFailure:Shell:test:true' && sig(ran(0, 'git commit -m x && git push')) === 'PostToolUse:Shell:command:true:true', [sig(ran(0)), sig(ran(1)), sig(ran(0, 'git commit -m x && git push'))].join(' | '));
+  check('g8: no exit code — no result; not a shell command — nothing', C({ hook_event_name: 'postToolUse', tool_name: 'Shell', tool_input: { command: 'npm test' }, tool_output: 'not json' }).length === 0 && C({ hook_event_name: 'postToolUse', tool_name: 'Shell', tool_input: { command: 'npm test' }, tool_output: '{"exitCode":"0"}' }).length === 0 && C({ hook_event_name: 'postToolUse', tool_name: 'Read', tool_input: {}, tool_output: '{"exitCode":0}' }).length === 0);
+  const failed = (extra) => C({ hook_event_name: 'postToolUseFailure', tool_name: 'Shell', tool_input: { command: 'npm test' }, error_message: 'x', ...extra });
+  check('g8: an error or a timeout failed; a denied or cancelled command has no result', sig(failed({ failure_type: 'timeout' })) === 'PostToolUseFailure:Shell:test:true' && failed({ failure_type: 'permission_denied' }).length === 0 && failed({ failure_type: 'error', is_interrupt: true }).length === 0);
+  const said = JSON.stringify([C({ hook_event_name: 'beforeSubmitPrompt', prompt: 'my private plan' }), C({ hook_event_name: 'beforeReadFile', file_path: '/repo/a.mjs', content: 'SECRET-CONTENT' }), C({ hook_event_name: 'afterFileEdit', file_path: '/repo/b.mjs', edits: [{ old_string: 'SECRET-OLD', new_string: 'SECRET-NEW' }] }), C({ hook_event_name: 'beforeShellExecution', command: 'TOKEN=abc npm test -- --grep x' }), ran(0)]);
+  check('g8: never the prompt, the command, a file\'s content or a command\'s output', !/private|SECRET|abc|grep/.test(said), said);
+  check('g8: a file outside the repository is not recorded', !('file' in C({ hook_event_name: 'beforeReadFile', file_path: '/etc/passwd' })[0]));
+
+  const cursorHooks = JSON.parse(fs.readFileSync(path.join(ROOT, '.cursor', 'hooks.json'), 'utf8')).hooks;
+  const liveCmd = (event) => (cursorHooks[event] || []).map((h) => h.command).find((c) => /scripts\/agent_live_hook\.mjs/.test(c));
+  const followed = ['sessionStart', 'beforeSubmitPrompt', 'beforeReadFile', 'afterFileEdit', 'beforeShellExecution', 'postToolUse', 'postToolUseFailure', 'preCompact', 'stop', 'sessionEnd'];
+  check('g8: .cursor/hooks.json runs the hook on every event the map follows', followed.every((e) => liveCmd(e) === `node scripts/agent_live_hook.mjs --cursor=${e}`), followed.filter((e) => !liveCmd(e)).join());
+  const atlas6 = path.join(r6, 'atlas');
+  // as Cursor runs a command: from the project root, the event as JSON on stdin
+  const cursorRun = (event, payload, env = {}) => spawnSync(process.execPath, liveCmd(event).split(/\s+/).slice(1), {
+    cwd: r6, encoding: 'utf8', env: { ...process.env, ...env }, timeout: 10_000,
+    input: JSON.stringify({ conversation_id: 'conv-1', generation_id: 'g', cursor_version: '2.1.36', workspace_roots: [r6], hook_event_name: event, ...payload }),
+  });
+  const edited = path.join(r6, 'scripts', 'agents_live.mjs');
+  const chat = [
+    ['sessionStart', { session_id: 'conv-1', composer_mode: 'agent', is_background_agent: false }, ''],
+    ['beforeSubmitPrompt', { prompt: 'fix it', attachments: [] }, '{"continue":true}\n'],
+    ['beforeReadFile', { file_path: edited, content: '…', attachments: [] }, '{"permission":"allow"}\n'],
+    ['afterFileEdit', { file_path: edited, edits: [{ old_string: 'a', new_string: 'b' }] }, ''],
+    ['beforeShellExecution', { command: 'npm test', cwd: r6, sandbox: false }, ''],
+    ['postToolUse', { tool_name: 'Shell', tool_input: { command: 'npm test', working_directory: r6 }, tool_output: '{"exitCode":0,"stdout":"ok"}', duration: 900 }, ''],
+    ['stop', { status: 'completed', loop_count: 0 }, ''],
+  ];
+  const wrong = chat.map(([e, p, want]) => { const h = cursorRun(e, p); return h.status === 0 && h.stdout === want ? null : `${e}: ${h.status} ${JSON.stringify(h.stdout)} ${h.stderr}`; }).filter(Boolean);
+  check('g8: each event gets the answer Cursor needs — «allow» only for a read, nothing for a command', wrong.length === 0, wrong.join(' | '));
+  const c8 = readLiveAgents({ atlasRoot: atlas6 });
+  const cur = c8.agents.find((x) => x.id === 'cursor:conv-1');
+  check('g8: the chat is on the map as Cursor: done, its test passed, its edit and its file', cur && cur.agent === 'cursor' && cur.label === 'Cursor' && cur.state === 'done' && cur.test?.ok === true && cur.edits === 1 && cur.recent.some((f) => f.file === 'scripts/agents_live.mjs' && f.read === 1 && f.edit === 1) && c8.cursorSeen === true && fs.existsSync(cursorLogPath(atlas6, 'conv-1')), JSON.stringify(cur));
+  cursorRun('beforeSubmitPrompt', { prompt: 'again' });
+  cursorRun('beforeShellExecution', { command: 'npm test' });
+  cursorRun('postToolUse', { tool_name: 'Shell', tool_input: { command: 'npm test' }, tool_output: '{"exitCode":1,"stdout":"1 failed"}' });
+  const cur2 = readLiveAgents({ atlasRoot: atlas6 }).agents.find((x) => x.id === 'cursor:conv-1');
+  check('g8: a test that exits 1 failed', cur2 && cur2.test?.ok === false && cur2.state === 'testing' && cur2.fails === 1, JSON.stringify(cur2));
+  const doubled = [L(1, 'UserPromptSubmit'), L(2, 'PostToolUse', { tool: 'Edit', kind: 'edit', file: 'b.mjs' }), L(40, 'PostToolUse', { tool: 'Edit', kind: 'edit', file: 'b.mjs' })];
+  check('g8: in a Cursor log the same line twice within a moment is one event; a Claude Code log is never thinned', reduceSession(doubled, { dedupe: true }).task.edits === 1 && reduceSession(doubled).task.edits === 2 && reduceSession([...doubled, L(3000, 'PostToolUse', { tool: 'Edit', kind: 'edit', file: 'b.mjs' })], { dedupe: true }).task.edits === 2);
+  const a8 = path.join(tmpdir('sima-live8-'), 'atlas');
+  fs.mkdirSync(path.join(a8, 'run_state', 'agents'), { recursive: true });
+  const t8 = Date.now();
+  const twice = log(doubled.map((x) => ({ ...x, t: t8 - 5000 + x.t })));
+  fs.writeFileSync(cursorLogPath(a8, 'dup'), twice);
+  fs.writeFileSync(sessionLogPath(a8, 'dup'), twice);
+  const r8 = readLiveAgents({ atlasRoot: a8, now: t8 });
+  check('g8: …and the reader thins only Cursor\'s logs', r8.agents.find((x) => x.id === 'cursor:dup')?.edits === 1 && r8.agents.find((x) => x.id === 'claude:dup')?.edits === 2, JSON.stringify(r8.agents.map((x) => [x.id, x.edits])));
+  const viaClaude = spawnSync(process.execPath, [path.join(r6, 'scripts', 'agent_live_hook.mjs')], { encoding: 'utf8', timeout: 10_000, input: JSON.stringify({ conversation_id: 'conv-2', cursor_version: '2.1.36', hook_event_name: 'PreToolUse', tool_name: 'Read', tool_input: { file_path: edited } }) });
+  const l2 = fs.existsSync(cursorLogPath(atlas6, 'conv-2')) ? parseLines(fs.readFileSync(cursorLogPath(atlas6, 'conv-2'), 'utf8')) : [];
+  check('g8: Cursor running Claude Code\'s hooks: filed under Cursor by its conversation, no answer printed', viaClaude.status === 0 && viaClaude.stdout === '' && l2.length === 1 && l2[0].e === 'PreToolUse' && l2[0].file === 'scripts/agents_live.mjs' && !fs.existsSync(sessionLogPath(atlas6, 'conv-2')), JSON.stringify(l2));
+  const off8 = cursorRun('beforeReadFile', { conversation_id: 'conv-off', file_path: edited, content: '' }, { SIMA_LIVE_AGENTS: '0' });
+  check('g8: off (SIMA_LIVE_AGENTS=0): the answer is still given, nothing is logged', off8.status === 0 && off8.stdout === '{"permission":"allow"}\n' && !fs.existsSync(cursorLogPath(atlas6, 'conv-off')));
+  const big = spawnSync(process.execPath, [path.join(r6, 'scripts', 'agent_live_hook.mjs'), '--cursor=beforeReadFile'], { encoding: 'utf8', timeout: 30_000, input: JSON.stringify({ conversation_id: 'conv-big', hook_event_name: 'beforeReadFile', file_path: edited, content: 'x'.repeat(16 * 1024 * 1024 + 1) }) });
+  check('g8: a huge read is still answered, and not logged', big.status === 0 && big.stdout === '{"permission":"allow"}\n' && !fs.existsSync(cursorLogPath(atlas6, 'conv-big')), `${big.status} ${JSON.stringify(big.stdout)}`);
 } finally {
   for (const d of tmps) fs.rmSync(d, { recursive: true, force: true });
 }
@@ -154,4 +237,4 @@ if (failures.length) {
   failures.forEach((f) => console.error(' ✗', f));
   process.exit(1);
 }
-console.log('agents_live.selftest: OK (7 groups)');
+console.log('agents_live.selftest: OK (8 groups)');

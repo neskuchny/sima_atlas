@@ -1,17 +1,31 @@
 #!/usr/bin/env node
 // PR4: beforeShellExecution hook action.
 //
-// Reads the proposed shell command from env (CURSOR_COMMAND /
-// CURSOR_BEFORE_SHELL_EXECUTION_COMMAND / CURSOR_HOOK_COMMAND) or argv (joined),
-// then matches it against:
+// R-8.21 — as a Cursor hook (`--hook=beforeShellExecution`) it reads the
+// command from the event JSON on stdin. A forbidden command is refused in
+// JSON, exit 0: {"permission":"deny","user_message","agent_message"} — what
+// to do instead, and how to allow it. Any other command gets NO answer: the
+// guard has no objection, and the user's own approval decides (a hook's
+// «allow» might skip it — see cursor_hook_io.mjs). Before R-8.21 it read
+// invented env variables and answered in plain text — and Cursor blocks a
+// permission event whose answer is not JSON, so every command was blocked —
+// while «exit 1 to refuse» refused nothing (Cursor lets any non-zero exit but
+// 2 through).
+//
+// From a terminal it reads the proposed command from env (CURSOR_COMMAND /
+// CURSOR_BEFORE_SHELL_EXECUTION_COMMAND / CURSOR_HOOK_COMMAND) or argv
+// (joined). Either way it matches the command against:
 //   * `forbidden` regex block in atlas/tech_stack.md
 //   * `forbidden_substrings` block in atlas/tech_stack.md
+//   * the operator's dont_use list (operator_profile/)
 //
-// On mismatch — exit code 1 (Cursor blocks the command) AND log a `drift_blocked`
-// line into b.agent-orchestrator/checks.log AND a daily summary line into
-// atlas/transitions.log so the visual UI sees rejected drift attempts.
+// A forbidden command: the refusal (a hook) or exit 1 (a terminal), AND a
+// `drift_blocked` line in b.agent-orchestrator/checks.log AND in
+// atlas/transitions.log, so the visual UI sees rejected drift attempts. Both
+// logs are kept by git, so the command is written without its credentials
+// (a URL's user:token@, TOKEN=… / --token … values) and cut at 200 chars.
 //
-// On match — exit 0, no log spam (we don't want noise).
+// An allowed one — no log spam (we don't want noise).
 //
 // CLI usage (for tests):
 //   node scripts/guard_against_drift.mjs "pip install neo4j"
@@ -20,6 +34,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { hookFlag, readHookInput, passAnswer, denyAnswer } from './cursor_hook_io.mjs';
+
+// R-8.21 — a Cursor hook: the event is on stdin; the answer is JSON, or nothing at all
+const HOOK = hookFlag();
+const hookEvent = HOOK ? await readHookInput() : null;
+const answer = (line) => { if (line) process.stdout.write(`${line}\n`); process.exit(0); };
 
 const __filename = fileURLToPath(import.meta.url);
 const ROOT = path.resolve(path.dirname(__filename), '..');
@@ -29,6 +49,7 @@ const BLOCKS = path.join(ATLAS, 'blocks');
 function readSafe(p) { return fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : ''; }
 
 function getCommand() {
+  if (HOOK) return String(hookEvent?.command || '').trim();
   const candidates = [
     process.env.CURSOR_COMMAND,
     process.env.CURSOR_BEFORE_SHELL_EXECUTION_COMMAND,
@@ -49,6 +70,16 @@ function parseFencedSection(md, fenceTag) {
     .filter((l) => l && !l.startsWith('#'));
 }
 
+// R-8.21 — the command as the logs and the refusal show it: no credentials
+const SECRET_NAME = String.raw`[A-Za-z0-9_]*(?:TOKEN|KEY|SECRET|PASS(?:WORD)?|PASSWD|AUTH|CREDENTIALS?)[A-Za-z0-9_]*`;
+function redact(c) {
+  return String(c)
+    .replace(/(\/\/)[^\s/@]+@/g, '$1***@') // https://user:token@host
+    .replace(new RegExp(String.raw`\b(${SECRET_NAME})=("[^"]*"|'[^']*'|\S+)`, 'gi'), '$1=***')
+    .replace(/(--?(?:token|password|passwd|api[-_]?key|secret|auth)(?:=|\s+))("[^"]*"|'[^']*'|\S+)/gi, '$1***')
+    .slice(0, 200);
+}
+
 function matchesForbidden(cmd, regexes, substrings) {
   for (const r of regexes) {
     let re;
@@ -65,6 +96,7 @@ function matchesForbidden(cmd, regexes, substrings) {
 const cmd = getCommand();
 if (!cmd) {
   // No command supplied — neither Cursor nor CLI passed one. Approve by default.
+  if (HOOK) answer(passAnswer(HOOK));
   process.stdout.write('guard_against_drift: no command supplied; approving\n');
   process.exit(0);
 }
@@ -107,13 +139,21 @@ const ts = new Date().toISOString();
 
 if (hit) {
   const source = isPersonal ? 'operator_profile/dont_use.json' : 'tech_stack.md';
-  const reason = `drift_blocked: command "${cmd}" matched ${hit.kind} "${hit.pattern}" in ${source}`;
+  const shown = redact(cmd);
+  const reason = `drift_blocked: command "${shown}" matched ${hit.kind} "${hit.pattern}" in ${source}`;
   const orch = path.join(BLOCKS, 'b.agent-orchestrator', 'checks.log');
   if (fs.existsSync(path.dirname(orch))) {
     fs.appendFileSync(orch, `${ts}\tdrift_guard\tfail\t${reason}\n`, 'utf8');
   }
   const transitions = path.join(ATLAS, 'transitions.log');
   fs.appendFileSync(transitions, `${ts}\tdrift_guard\tfail\t${reason}\n`, 'utf8');
+  if (HOOK) {
+    const fix = isPersonal ? `lift the ban: node scripts/manage_dont_use.mjs clear ${hit.pattern}` : 'edit atlas/tech_stack.md';
+    answer(denyAnswer(
+      `Sima: «${shown.slice(0, 120)}» contradicts the project's stack (${source}: ${hit.pattern}). To allow it: ${fix}.`,
+      `This command is forbidden by ${source} (matched «${hit.pattern}»). Use the project's stack instead; if it is really needed, ask the operator to allow it (${fix}).`,
+    ));
+  }
   process.stderr.write(`✗ guard_against_drift: ${reason}\n`);
   if (isPersonal) {
     process.stderr.write(`  Source: personal operator dont_use list.\n`);
@@ -124,5 +164,6 @@ if (hit) {
   process.exit(1);
 }
 
+if (HOOK) answer(passAnswer(HOOK));
 process.stdout.write(`guard_against_drift: OK — "${cmd.slice(0, 80)}${cmd.length > 80 ? '…' : ''}"\n`);
 process.exit(0);

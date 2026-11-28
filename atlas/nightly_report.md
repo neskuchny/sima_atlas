@@ -1,6 +1,6 @@
 # Atlas Nightly Consolidation Report
 
-_Generated: 2026-11-28T01:30:40.350Z_
+_Generated: 2026-11-28T02:20:01.929Z_
 
 - ✅ ingestion_queue: ok
   - output: ingestion_queue: empty
@@ -18,7 +18,7 @@ _Generated: 2026-11-28T01:30:40.350Z_
   - output: build_code_graph --check: code_graph.json up-to-date
 - ✅ code_graph_drift: ok
 - ✅ code_graph_extractor_selftest: ok
-  - output: deterministic — sha256(e90fb9b74275…) matches across runs
+  - output: deterministic — sha256(37208cd22b42…) matches across runs
 - ✅ code_graph_validator_selftest: ok
   - output: code_graph_validator.selftest: OK (8 test groups, all assertions green)
 - ✅ checks_append_endpoint_selftest: ok
@@ -30,9 +30,9 @@ _Generated: 2026-11-28T01:30:40.350Z_
 - ✅ openai_gemini_providers_selftest: ok
   - output: openai_gemini_providers.selftest: OK (5 test groups, all assertions green)
 - ✅ files_registry: ok
-  - output: Files registry validation: OK (alive=350, archived=4, dead=0)
+  - output: Files registry validation: OK (alive=351, archived=4, dead=0)
 - ✅ ownership: ok
-  - output: validate_ownership: OK — 207 files, each owned by exactly one block
+  - output: validate_ownership: OK — 208 files, each owned by exactly one block
 - ✅ housekeeping_sweep: ok
   - output: housekeeping_sweeper: 0 proposal(s) — see atlas/cleanup_proposals.md
 - ✅ projects_contracts: ok
@@ -52,7 +52,7 @@ _Generated: 2026-11-28T01:30:40.350Z_
 - ✅ desync_restore_selftest: ok
   - output: desync_restore.selftest: OK (2 groups, all assertions green)
 - ✅ verify_cache_selftest: ok
-  - output: (median hit lookup 21.7 ms)
+  - output: (median hit lookup 19.5 ms)
 - ✅ migrate_v1_v2_selftest: ok
   - output: migrate_v1_v2.selftest: OK (3 groups, all assertions green)
 - ✅ operator_profile_privacy_selftest: ok
@@ -88,7 +88,7 @@ _Generated: 2026-11-28T01:30:40.350Z_
 - ✅ operator_profile_selftest: ok
   - output: operator_profile.selftest: OK (7 test groups, all assertions green)
 - ✅ aggregate_operator_profile: ok
-  - output: operator_profile: live (done=13, invocations=14, traces=1268, proposals=14)
+  - output: operator_profile: live (done=13, invocations=14, traces=1625, proposals=18)
 - ✅ operator_profile_lessons_smoke: ok
   - output: operator_profile_lessons.smoke: OK (6 test groups, all assertions green)
 - ✅ operator_profile_inject_smoke: ok
@@ -112,13 +112,13 @@ _Generated: 2026-11-28T01:30:40.350Z_
 - ✅ run_state_selftest: ok
   - output: run_state.selftest: OK (8 test groups, all assertions green)
 - ✅ agents_live_selftest: ok
-  - output: agents_live.selftest: OK (7 groups)
+  - output: agents_live.selftest: OK (8 groups)
 - ✅ agent_workspace_selftest: ok
   - output: agent_workspace.selftest: OK (7 test groups, all assertions green)
 - ✅ detect_stalled_runs: ok
   - output: {
 - ✅ cursor_live_headless_smoke: ok
-  - output: cursor_live.headless.smoke: OK (5 phases — hooks valid, drift guard fires, file-edit logged, context pack emitted, detailed suite green)
+  - output: cursor_live.headless.smoke: OK (5 phases — hooks valid, drift guard refuses and stays silent otherwise, file-edit logged, context at session start, detailed suite green)
 - ✅ playwright_canvas: ok
   - output: skip: @playwright/test not installed — tests/playwright/canvas_screenshots.spec.ts not run here (CI installs it via npm ci)
 - ✅ sima_design_payload_selftest: ok
@@ -166,9 +166,9 @@ _Generated: 2026-11-28T01:30:40.350Z_
 - ✅ simulate_conversation_branches: ok
   - output: PASS: created b.realtime-ingestion in graph.json
 - ✅ validate_cursor_hooks: ok
-  - output: cursor hooks validation: OK (4 events, 4 commands)
+  - output: cursor hooks validation: OK (10 events, 14 commands)
 - ✅ cursor_hooks_actions: ok
-  - output: cursor_hooks_actions.test: OK (9 cases)
+  - output: cursor_hooks_actions.test: OK (19 cases)
 - ✅ proposals_flow_smoke: ok
   - output: proposals_flow.smoke: OK (accept + reject + filter, state restored)
 - ✅ list_proposals_index: ok

@@ -1,7 +1,7 @@
 # b.agent-orchestrator — KPI
 
-- **KPI-1 (valid hooks)**: `.cursor/hooks.json` использует только реальные Cursor события и формат `action.run_command` соответствует Cursor SDK. Сейчас: ✗ (`afterPromptSent` не существует у Cursor).
-- **KPI-2 (real observation)**: после каждого `afterFileEdit` в `checks.log` соответствующего блока появляется запись с актуальным `git diff --stat`. Сейчас: ✗ (хук просто дописывает напоминание, не читает diff).
-- **KPI-3 (drift guard)**: shell-команда, противоречащая `tech_stack.md`, блокируется хуком и логируется в `decisions.log`. Сейчас: ✗ (validate_text без реальной проверки).
+- **KPI-1 (valid hooks)**: `.cursor/hooks.json` использует только реальные Cursor события и ключи, а каждый хук отвечает по протоколу Cursor (событие — JSON на входе, ответ — то, что нужно событию). Сейчас: ✓ (R-8.21: `validate_cursor_hooks.mjs` проверяет события, ключи, флаги событий и совпадение с генератором).
+- **KPI-2 (real observation)**: после каждого `afterFileEdit` в `checks.log` соответствующего блока появляется запись с актуальным `git diff --stat`. Сейчас: △ (R-8.21: хук берёт путь из JSON Cursor, считает `git diff --stat` и помечает наблюдение `via: cursor` — проверено тестами; в живом Cursor ещё нет).
+- **KPI-3 (drift guard)**: shell-команда, противоречащая `tech_stack.md`, блокируется хуком и логируется (`checks.log` блока и `atlas/transitions.log`). Сейчас: △ (R-8.21: ответ `deny` с тем, как разрешить, и запись `drift_guard fail` — проверено тестами, которые запускают команды `.cursor/hooks.json` как Cursor; в живом Cursor ещё нет — A5).
 - **KPI-4 (parity)**: `validate_agent_parity.mjs` подтверждает, что для любого блока context-pack одинаков для Cursor (через MCP `build_context_pack`) и для Claude Code (через CLI с `--add-dir`). Сейчас: △ (есть `validate_parity_matrix.mjs`, но проверка формальная).
 - **KPI-5 (no-chat-leak)**: чат с агентом не попадает в долгую память Atlas; в `decisions.log` блока — только distillate, не сырые сообщения. Сейчас: ✓ (есть, но distillate приходит через regex-grep, не LLM).

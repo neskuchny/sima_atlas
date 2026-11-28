@@ -48,15 +48,17 @@ const CDN: Record<string, string> = {
   'cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js': 'highlight.min.js',
 };
 let api: ChildProcess | null = null;
-// R-8.20 — two Claude Code sessions: one editing the map builder, one waiting for a permission after reading a canvas file
+// R-8.20 — two Claude Code sessions: one editing the map builder, one waiting for a permission after reading a canvas file.
+// R-8.21 — and a Cursor chat running the tests after an edit: its tests passed (postToolUse's exit code)
 const liveAgents = () => {
   const now = Date.now();
   const base = { agent: 'claude-code', label: 'Claude Code', source: 'hook', tool: null, fails: 0, test: null, commitT: null, pushT: null, subagents: 0 };
   return {
-    ok: true, now, hook: { installed: true, seen: true },
+    ok: true, now, hook: { installed: true, seen: true, claude: { installed: true, seen: true }, cursor: { installed: true, seen: true } },
     agents: [
       { ...base, id: 'claude:demo-1', state: 'editing', since: now - 12_000, updated: now - 2_000, file: 'scripts/atlas_map.mjs', tool: 'Edit', recent: [{ file: 'scripts/atlas_map.mjs', read: 1, edit: 2, last: now - 2_000 }], edits: 2 },
       { ...base, id: 'claude:demo-2', state: 'waiting', since: now - 40_000, updated: now - 40_000, file: null, tool: 'Bash', recent: [{ file: 'frontend/atlas_design/panels.jsx', read: 1, edit: 0, last: now - 60_000 }], edits: 0 },
+      { ...base, agent: 'cursor', label: 'Cursor', id: 'cursor:demo-3', state: 'testing', since: now - 8_000, updated: now - 3_000, file: null, tool: 'Shell', recent: [{ file: 'scripts/agents_live.mjs', read: 1, edit: 1, last: now - 9_000 }], edits: 1, test: { ok: true, t: now - 3_000 } },
     ],
   };
 };
@@ -116,7 +118,12 @@ test('code map: building, pinned connections, file anatomy, back to the graph', 
   await expect(page.locator('[data-tile="scripts/atlas_map.mjs"].has-agent.busy')).toHaveCount(1);
   await expect(page.locator('[data-room="b.ui-control"] .cm-agent.st-waiting')).toContainText('C2');
   await expect(page.locator('[data-tile="frontend/atlas_design/panels.jsx"].has-agent.ag-last')).toHaveCount(1);
-  await expect(page.locator('.cm-insp')).toContainText('Агенты сейчас · 2');
+  // R-8.21 — Cursor in the building: its own mark, the file it was last on, its test result
+  await expect(page.locator('[data-room="b.agent-orchestrator"] .cm-agent.st-testing')).toContainText('Cu');
+  await expect(page.locator('[data-tile="scripts/agents_live.mjs"].has-agent.ag-last')).toHaveCount(1);
+  await expect(page.locator('.cm-insp')).toContainText('Агенты сейчас · 3');
+  await expect(page.locator('.cm-insp')).toContainText('Cursor — гоняет тесты');
+  await expect(page.locator('.cm-insp')).toContainText('тесты прошли');
   await expect(page.locator('.cm-insp')).toContainText('Claude Code — правит');
   await expect(page.locator('.cm-insp')).toContainText('atlas_map.mjs · Code Graph');
   await expect(page.locator('.cm-insp')).toContainText('ждёт вашего ответа в своём терминале');

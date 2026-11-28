@@ -1,6 +1,17 @@
 #!/usr/bin/env node
 // PR4: afterFileEdit hook action.
 //
+// R-8.21 — as a Cursor hook (`--hook=afterFileEdit`) it takes the edited file
+// from the event JSON on stdin (`file_path`, absolute) and prints nothing (the
+// event expects no answer). Its observation says where it came from: `via`
+// is «cursor» for a real Cursor edit, «env» for the old environment variables
+// and «cli» for a path given on the command line (the tests) — so the map
+// can tell a real edit from a test's. `git diff` runs without a shell: a file
+// name with `$(…)` in it is a name, not a command. A file outside the
+// repository (Cursor reports every edit the agent makes, wherever it is) is
+// none of the atlas's business and is not logged — its absolute path would
+// land in a checks.log that git keeps.
+//
 // When the coding agent edits a file, this script:
 //   1. Reads the file path from env (CURSOR_FILE_PATH / CURSOR_AFTER_FILE_EDIT_PATH /
 //      CURSOR_HOOK_FILE_PATH) or argv[2] (for CLI tests).
@@ -25,8 +36,14 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { execSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { hookFlag, readHookInput } from './cursor_hook_io.mjs';
+
+const HOOK = hookFlag();
+const hookEvent = HOOK ? await readHookInput() : null;
+// In hook mode the event expects no answer: whatever this script would print goes nowhere
+const say = (text) => { if (!HOOK) process.stdout.write(text); };
 
 const __filename = fileURLToPath(import.meta.url);
 const ROOT = path.resolve(path.dirname(__filename), '..');
@@ -38,23 +55,23 @@ function readSafe(p) { return fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : ''
 function ensureDir(p) { if (!fs.existsSync(p)) fs.mkdirSync(p, { recursive: true }); }
 
 function getEditedPath() {
-  const candidates = [
-    process.env.CURSOR_FILE_PATH,
-    process.env.CURSOR_AFTER_FILE_EDIT_PATH,
-    process.env.CURSOR_HOOK_FILE_PATH,
-    process.argv[2],
-  ];
-  for (const c of candidates) if (c && c.trim()) return c.trim();
-  return null;
+  if (HOOK) {
+    const p = typeof hookEvent?.file_path === 'string' ? hookEvent.file_path.trim() : '';
+    return p ? { p, via: 'cursor' } : null;
+  }
+  for (const c of [process.env.CURSOR_FILE_PATH, process.env.CURSOR_AFTER_FILE_EDIT_PATH, process.env.CURSOR_HOOK_FILE_PATH]) {
+    if (c && c.trim()) return { p: c.trim(), via: 'env' };
+  }
+  const a = process.argv.slice(2).find((x) => !x.startsWith('--'));
+  return a && a.trim() ? { p: a.trim(), via: 'cli' } : null;
 }
 
-function relToRoot(absOrRel) {
-  if (!absOrRel) return null;
-  if (path.isAbsolute(absOrRel)) {
-    if (absOrRel.startsWith(ROOT)) return path.relative(ROOT, absOrRel);
-    return absOrRel; // outside the repo — leave as-is
-  }
-  return absOrRel;
+/** The repo-relative path, or null for a file outside the repository. */
+function relToRoot(p) {
+  if (!p) return null;
+  const rel = path.relative(ROOT, path.resolve(ROOT, p));
+  if (!rel || rel.startsWith('..') || path.isAbsolute(rel)) return null;
+  return rel.split(path.sep).join('/');
 }
 
 function listFilesMd(blockId) {
@@ -90,7 +107,7 @@ function findOwnerBlocks(rel) {
 
 function gitDiffStat(rel) {
   try {
-    const out = execSync(`git diff --stat -- ${JSON.stringify(rel)}`, {
+    const out = execFileSync('git', ['diff', '--stat', '--', rel], {
       cwd: ROOT,
       stdio: ['ignore', 'pipe', 'ignore'],
       timeout: 4000,
@@ -101,28 +118,32 @@ function gitDiffStat(rel) {
   }
 }
 
-const editedRaw = getEditedPath();
-if (!editedRaw) {
+const edited = getEditedPath();
+if (!edited) {
   // No path passed — nothing to observe. Don't fail the hook.
-  process.stdout.write('observe_file_edit: no path supplied; skipping\n');
+  say('observe_file_edit: no path supplied; skipping\n');
   process.exit(0);
 }
 
-const rel = relToRoot(editedRaw);
+const rel = relToRoot(edited.p);
+if (!rel) {
+  say('observe_file_edit: outside the repository; skipping\n');
+  process.exit(0);
+}
 const owners = findOwnerBlocks(rel);
 const ts = new Date().toISOString();
 const stat = gitDiffStat(rel);
 
 ensureDir(OBS_DIR);
 const eventPath = path.join(OBS_DIR, `${ts.replace(/[:.]/g, '-')}__${owners.join('+') || 'unowned'}.json`);
-fs.writeFileSync(eventPath, JSON.stringify({ at: ts, file: rel, owners, diff_stat: stat }, null, 2) + '\n', 'utf8');
+fs.writeFileSync(eventPath, JSON.stringify({ at: ts, file: rel, owners, diff_stat: stat, via: edited.via }, null, 2) + '\n', 'utf8');
 
 if (owners.length) {
   for (const owner of owners) {
     const log = path.join(BLOCKS, owner, 'checks.log');
     fs.appendFileSync(log, `${ts}\tcursor_edit\tpass\t${rel} :: ${stat}\n`, 'utf8');
   }
-  process.stdout.write(`observe_file_edit: ${rel} → ${owners.join(', ')}\n`);
+  say(`observe_file_edit: ${rel} → ${owners.join(', ')}\n`);
   process.exit(0);
 }
 
@@ -131,5 +152,5 @@ const orchLog = path.join(BLOCKS, 'b.agent-orchestrator', 'checks.log');
 if (fs.existsSync(path.dirname(orchLog))) {
   fs.appendFileSync(orchLog, `${ts}\tcursor_edit\twarn\tunowned file: ${rel} (consider adding to a block files.md)\n`, 'utf8');
 }
-process.stdout.write(`observe_file_edit: ${rel} unowned (warned)\n`);
+say(`observe_file_edit: ${rel} unowned (warned)\n`);
 process.exit(0);

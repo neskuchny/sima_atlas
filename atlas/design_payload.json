@@ -167,7 +167,7 @@
       },
       "progress": {
         "tasks": {
-          "done": 6,
+          "done": 10,
           "total": 14
         },
         "kpi": {
@@ -1299,8 +1299,8 @@
     "b.agent-orchestrator": [
       {
         "id": "T1",
-        "title": "Заменить выдуманный `afterPromptSent` в `.cursor/hooks.json` на валидные Cursor события — PR4",
-        "status": "todo",
+        "title": "Заменить выдуманный `afterPromptSent` в `.cursor/hooks.json` на валидные Cursor события — PR4; R-8.21: и по настоящему протоколу Cursor — событие JSON на входе, ответ, который нужен событию (`generate",
+        "status": "done",
         "priority": "P2",
         "agent": null,
         "why": "",
@@ -1308,8 +1308,8 @@
       },
       {
         "id": "T2",
-        "title": "Реализовать `scripts/observe_file_edit.mjs`: на `afterFileEdit` пишет в `checks.log` блока с `git diff --stat` — PR4",
-        "status": "todo",
+        "title": "Реализовать `scripts/observe_file_edit.mjs`: на `afterFileEdit` пишет в `checks.log` блока с `git diff --stat` — PR4; R-8.21: путь из JSON Cursor, git без shell",
+        "status": "done",
         "priority": "P2",
         "agent": null,
         "why": "",
@@ -1317,8 +1317,8 @@
       },
       {
         "id": "T3",
-        "title": "`scripts/guard_against_drift.mjs`: на `beforeShellExecution` сверяет команду с `tech_stack.md` — PR4",
-        "status": "todo",
+        "title": "`scripts/guard_against_drift.mjs`: на `beforeShellExecution` сверяет команду с `tech_stack.md` — PR4; R-8.21: отказ ответом `deny`, иначе молчит. Живая проверка в Cursor — A5",
+        "status": "done",
         "priority": "P2",
         "agent": null,
         "why": "",
@@ -1407,8 +1407,8 @@
       },
       {
         "id": "T20.4",
-        "title": "Cursor на карте: хук `observe_file_edit.mjs` ждёт путь в переменных окружения, а настоящий Cursor шлёт JSON на вход — сейчас все «наблюдения Cursor» в атласе пишут тесты. Научить хук читать вход и мет",
-        "status": "todo",
+        "title": "Cursor на карте (R-8.21): хуки читают событие из JSON на входе и отвечают по протоколу Cursor (`scripts/cursor_hook_io.mjs`); `agent_live_hook.mjs --cursor=<событие>` на 10 событиях `.cursor/hooks.jso",
+        "status": "done",
         "priority": "P2",
         "agent": null,
         "why": "",
@@ -3475,7 +3475,7 @@
     }
   ],
   "_meta": {
-    "generated_at": "2026-11-28T01:30:58.878Z",
+    "generated_at": "2026-11-28T02:20:22.583Z",
     "atlas_root": "atlas",
     "client_id": null,
     "block_count": 21,

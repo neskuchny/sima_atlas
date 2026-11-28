@@ -5153,3 +5153,15 @@
 2026-11-28T01:31:28.657Z  smoke  pass  nightly smoke e2e
 2026-11-28T01:31:28.765Z	ingestion	pass	queue applied
 2026-11-28T01:31:28.817Z	ingestion	pass	distillate saved
+2026-11-28T02:18:25.557Z  sync  pass  update_block
+2026-11-28T02:18:25.558Z  smoke  pass  nightly smoke e2e
+2026-11-28T02:18:25.661Z	ingestion	pass	queue applied
+2026-11-28T02:18:25.709Z	ingestion	pass	distillate saved
+2026-11-28T02:20:56.789Z  sync  pass  update_block
+2026-11-28T02:20:56.790Z  smoke  pass  nightly smoke e2e
+2026-11-28T02:20:56.883Z	ingestion	pass	queue applied
+2026-11-28T02:20:56.931Z	ingestion	pass	distillate saved
+2026-11-28T02:21:01.301Z  sync  pass  update_block
+2026-11-28T02:21:01.302Z  smoke  pass  nightly smoke e2e
+2026-11-28T02:21:01.402Z	ingestion	pass	queue applied
+2026-11-28T02:21:01.466Z	ingestion	pass	distillate saved

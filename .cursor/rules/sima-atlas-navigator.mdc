@@ -49,6 +49,16 @@ If `mcp__sima-atlas__*` tools are available, use them instead of `Read`:
 
 Connect via `.cursor/mcp.json`; see `docs/integrations.md` for setup.
 
+## Hooks in this repository (R-8.21)
+
+`.cursor/hooks.json` runs Sima's hooks on your events (the workspace must be
+trusted): the chat starts with the atlas context (project, rules, stack); a
+shell command the stack forbids is refused, with how to allow it; your edits
+are logged in their block's `checks.log`; and the chat shows up on the code
+map — the kind of work and the file, never the prompt, a command's text or
+its output. A hook never answers `allow` for a command: your own approval
+decides. `SIMA_LIVE_AGENTS=0` takes the chat off the map.
+
 ## Skip-list — NEVER auto-read these directories
 
 These are logs / snapshots / historical state. Reading them burns tokens

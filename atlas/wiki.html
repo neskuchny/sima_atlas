@@ -15,7 +15,7 @@
 </style>
 </head><body>
 <h1>Sima Atlas Wiki</h1>
-<p><em>Auto-generated: 2026-11-28T01:31:28.949Z</em></p>
+<p><em>Auto-generated: 2026-11-28T02:21:01.582Z</em></p>
 <h2>Граф продукта</h2>
 <div class="mermaid">flowchart TB
   classDef done    fill:#dcfce7,stroke:#16a34a,color:#15803d;
@@ -667,17 +667,18 @@ evidence_spec:
 <p>ai</p>
 <h2>Что реализовано (после PR4)</h2>
 <p>1. <strong>MCP-сервер</strong> <code>scripts/mcp<em>atlas</em>server.mjs</code> (21+ tools: read<em>block / list</em>dependencies / sync<em>check / build</em>context<em>pack / log</em>check / mark<em>file</em>dead / update<em>block / generate</em>validated<em>bundle / nightly</em>consolidation / render<em>wiki</em>html / ingest<em>chat</em>distillate / enqueue<em>ingestion / apply</em>ingestion_queue ...). Cursor подключает его через <code>.cursor/mcp.json</code>.</p>
-<p>2. <strong>Валидный <code>.cursor/hooks.json</code></strong> в формате Cursor (<code>{ version: 1, hooks: { event: [{ command }] } }</code>) с 4 событиями:</p>
-<p>   - <code>beforeSubmitPrompt</code> → <code>node scripts/inject<em>context</em>pack.mjs</code> (вкладывает block-scoped context).</p>
-<p>   - <code>afterFileEdit</code> → <code>node scripts/observe<em>file</em>edit.mjs</code> (записывает правку в <code>checks.log</code> блока через <code>files.md</code> reverse-mapping).</p>
-<p>   - <code>beforeShellExecution</code> → <code>node scripts/guard<em>against</em>drift.mjs</code> (отклоняет команды против <code>tech_stack.md</code>).</p>
-<p>   - <code>stop</code> → <code>node scripts/calc<em>intelligence</em>health.mjs</code> (обновляет дашборд).</p>
-<p>3. <strong><code>validate<em>cursor</em>hooks.mjs</code></strong> — gate в nightly: фейлится если формат не соответствует Cursor или command ссылается на несуществующий скрипт.</p>
-<p>4. <strong>9-case integration test</strong> <code>tests/cursor<em>hooks</em>actions.test.mjs</code>: known/unknown/empty path, pip-rejected / npm-approved / yarn-vue-rejected / empty-command, inject-by-env / inject-by-prompt-detection.</p>
+<p>2. <strong><code>.cursor/hooks.json</code> по настоящему протоколу Cursor</strong> (R-8.21; пишет <code>generate<em>cursor</em>hooks.mjs</code>): <code>{ version: 1, hooks: { event: [{ command, timeout, matcher? }] } }</code>, только задокументированные ключи. Cursor отдаёт событие JSON на вход, каждая наша команда называет своё событие (<code>--hook=</code> / <code>--cursor=</code>) и отвечает то, что нужно ему (<code>scripts/cursor<em>hook</em>io.mjs</code>):</p>
+<p>   - <code>sessionStart</code> → <code>inject<em>context</em>pack.mjs</code> (контекст проекта в <code>additional_context</code> — единственный способ хука дать чату контекст).</p>
+<p>   - <code>beforeShellExecution</code> → <code>guard<em>against</em>drift.mjs</code> (команда против <code>tech_stack.md</code> отклоняется ответом <code>deny</code> с тем, как её разрешить; иначе хук молчит — решает одобрение пользователя).</p>
+<p>   - <code>afterFileEdit</code> → <code>observe<em>file</em>edit.mjs</code> (правка в <code>checks.log</code> блока через <code>files.md</code> reverse-mapping).</p>
+<p>   - <code>sessionEnd</code> → <code>calc<em>intelligence</em>health.mjs</code> (обновляет дашборд в конце чата).</p>
+<p>   - <code>agent<em>live</em>hook.mjs --cursor=&lt;событие&gt;</code> на 10 событиях — чат Cursor на карте кода.</p>
+<p>3. <strong><code>validate<em>cursor</em>hooks.mjs</code></strong> — gate в nightly: события и ключи, которые документирует Cursor; наши скрипты в режиме хука для своего события; без failClosed на наших; наши записи совпадают с генератором; <code>--json</code> для индикатора в шапке холста.</p>
+<p>4. <strong>Integration test</strong> <code>tests/cursor<em>hooks</em>actions.test.mjs</code> (19 случаев): три скрипта из терминала и так, как их запускает Cursor; ловит каждый способ сломать протокол; генератор сохраняет чужие хуки.</p>
 <p>5. <strong>AGENTS.md / CLAUDE.md</strong> генерируются <code>scripts/generate<em>agent</em>contracts.mjs</code> и одинаковы для всех агентов.</p>
 <h2>Что осталось до done</h2>
 <ul>
-<li>Live-проверка с реальным Cursor в IDE: запустить пример pip-команды, убедиться, что она блокируется в реальном окружении (а не только в наших тестах через CLI argv).</li>
+<li>Live-проверка с реальным Cursor в IDE: запустить пример pip-команды, убедиться, что она блокируется в реальном окружении, а чат появляется на карте (сейчас — в тестах, которые запускают команды <code>.cursor/hooks.json</code> так, как Cursor; см. <code>atlas/ops/cursor<em>live</em>test.md</code>).</li>
 <li>Adapter для Claude Code CLI: MCP tool <code>run<em>block</em>implementation(block_id)</code> → <code>claude --print --add-dir atlas/blocks/&lt;id&gt;</code>.</li>
 <li>Real diff-парити между Cursor MCP и Claude CLI context-packs (PR4.5).</li>
 </ul>
@@ -689,9 +690,9 @@ evidence_spec:
 <h4>KPI</h4>
 <h1>b.agent-orchestrator — KPI</h1>
 <ul>
-<li><strong>KPI-1 (valid hooks)</strong>: <code>.cursor/hooks.json</code> использует только реальные Cursor события и формат <code>action.run_command</code> соответствует Cursor SDK. Сейчас: ✗ (<code>afterPromptSent</code> не существует у Cursor).</li>
-<li><strong>KPI-2 (real observation)</strong>: после каждого <code>afterFileEdit</code> в <code>checks.log</code> соответствующего блока появляется запись с актуальным <code>git diff --stat</code>. Сейчас: ✗ (хук просто дописывает напоминание, не читает diff).</li>
-<li><strong>KPI-3 (drift guard)</strong>: shell-команда, противоречащая <code>tech<em>stack.md</code>, блокируется хуком и логируется в <code>decisions.log</code>. Сейчас: ✗ (validate</em>text без реальной проверки).</li>
+<li><strong>KPI-1 (valid hooks)</strong>: <code>.cursor/hooks.json</code> использует только реальные Cursor события и ключи, а каждый хук отвечает по протоколу Cursor (событие — JSON на входе, ответ — то, что нужно событию). Сейчас: ✓ (R-8.21: <code>validate<em>cursor</em>hooks.mjs</code> проверяет события, ключи, флаги событий и совпадение с генератором).</li>
+<li><strong>KPI-2 (real observation)</strong>: после каждого <code>afterFileEdit</code> в <code>checks.log</code> соответствующего блока появляется запись с актуальным <code>git diff --stat</code>. Сейчас: △ (R-8.21: хук берёт путь из JSON Cursor, считает <code>git diff --stat</code> и помечает наблюдение <code>via: cursor</code> — проверено тестами; в живом Cursor ещё нет).</li>
+<li><strong>KPI-3 (drift guard)</strong>: shell-команда, противоречащая <code>tech<em>stack.md</code>, блокируется хуком и логируется (<code>checks.log</code> блока и <code>atlas/transitions.log</code>). Сейчас: △ (R-8.21: ответ <code>deny</code> с тем, как разрешить, и запись <code>drift</em>guard fail</code> — проверено тестами, которые запускают команды <code>.cursor/hooks.json</code> как Cursor; в живом Cursor ещё нет — A5).</li>
 <li><strong>KPI-4 (parity)</strong>: <code>validate<em>agent</em>parity.mjs</code> подтверждает, что для любого блока context-pack одинаков для Cursor (через MCP <code>build<em>context</em>pack</code>) и для Claude Code (через CLI с <code>--add-dir</code>). Сейчас: △ (есть <code>validate<em>parity</em>matrix.mjs</code>, но проверка формальная).</li>
 <li><strong>KPI-5 (no-chat-leak)</strong>: чат с агентом не попадает в долгую память Atlas; в <code>decisions.log</code> блока — только distillate, не сырые сообщения. Сейчас: ✓ (есть, но distillate приходит через regex-grep, не LLM).</li>
 </ul>
@@ -699,35 +700,35 @@ evidence_spec:
 <h1>b.agent-orchestrator — acceptance</h1>
 <p>Acceptance gate для перехода <code>review → done</code>. Каждый пункт привязан к конкретному scenario flow и подтверждается через nightly или ручной live-test.</p>
 <ul>
-<li>[x] <strong>A1 (hooks logic).</strong> <code>.cursor/hooks.json</code> валиден (<code>validate<em>cursor</em>hooks.mjs</code> OK; 4 события beforeSubmitPrompt/afterFileEdit/beforeShellExecution/stop). UI sync ↔ MCP идёт через единый формат.</li>
+<li>[x] <strong>A1 (hooks logic).</strong> <code>.cursor/hooks.json</code> валиден и следует протоколу Cursor (<code>validate<em>cursor</em>hooks.mjs</code> OK): только события и ключи, которые Cursor документирует; каждый наш скрипт запускается в режиме хука для своего события (<code>--hook=</code> / <code>--cursor=</code>), ни на одном нашем нет failClosed; наши записи — ровно то, что пишет <code>generate<em>cursor</em>hooks.mjs</code> (R-8.21: 10 событий, 14 команд). UI sync ↔ MCP идёт через единый формат.</li>
 </ul>
 <pre><code class="lang-yaml">evidence_kind: exit_code
 evidence_spec:
   cmd: node scripts/validate_cursor_hooks.mjs
   expect_in_stdout: "OK"</code></pre>
 <ul>
-<li>[x] <strong>A2 (afterFileEdit flow).</strong> При file-edit на <code>frontend/app<em>v2.jsx</code> <code>observe</em>file<em>edit.mjs</code> находит owner-блок через <code>files.md</code> reverse-mapping и пишет <code>cursor</em>edit pass</code> в <code>b.ui-control/checks.log</code>. Зависимость на <code>files.md</code> атласа подтверждена <code>cursor<em>hooks</em>actions.test</code>.</li>
+<li>[x] <strong>A2 (afterFileEdit flow).</strong> При правке <code>frontend/atlas<em>design/panels.jsx</code> <code>observe</em>file<em>edit.mjs</code> находит owner-блок через <code>files.md</code> reverse-mapping и пишет <code>cursor</em>edit pass</code> в <code>b.ui-control/checks.log</code> — и с пути из командной строки, и с абсолютного пути, который Cursor присылает в JSON на вход (R-8.21: наблюдение помечено <code>via: cursor</code>). Зависимость на <code>files.md</code> атласа подтверждена <code>cursor<em>hooks</em>actions.test</code>.</li>
 </ul>
 <pre><code class="lang-yaml">evidence_kind: selftest_run
 evidence_spec:
   cmd: node tests/cursor_hooks_actions.test.mjs
   expect_in_stdout: "OK"</code></pre>
 <ul>
-<li>[x] <strong>A3 (drift guard scenario).</strong> Команда <code>pip install neo4j</code> отклоняется (exit 1) и пишет <code>drift<em>guard fail</code> в <code>b.agent-orchestrator/checks.log</code> + <code>atlas/transitions.log</code>. <code>npm install react</code> пропускается. Test 4–7 в <code>cursor</em>hooks_actions.test</code>.</li>
+<li>[x] <strong>A3 (drift guard scenario).</strong> Команда <code>pip install neo4j</code> отклоняется — из терминала exit 1, как хук Cursor ответ <code>{"permission":"deny"}</code> с тем, как её разрешить, и выход 0 (Cursor не считает exit 1 отказом), — и пишет <code>drift<em>guard fail</code> в <code>b.agent-orchestrator/checks.log</code> + <code>atlas/transitions.log</code>. <code>npm install react</code> пропускается: хук молчит, и решает собственное одобрение пользователя — хук никогда не разрешает команду за человека. Test 4–7 и 10–12 в <code>cursor</em>hooks_actions.test</code>.</li>
 </ul>
 <pre><code class="lang-yaml">evidence_kind: selftest_run
 evidence_spec:
   cmd: node tests/cursor_hooks_actions.test.mjs
-  expect_in_stdout: "9 cases"</code></pre>
+  expect_in_stdout: "19 cases"</code></pre>
 <ul>
-<li>[x] <strong>A4 (inject<em>context</em>pack flow).</strong> <code>inject<em>context</em>pack.mjs</code> собирает project + rules + tech<em>stack + block-mission/kpi/acceptance/depends/files на запрос с <code>SIMA</em>BLOCK<em>ID</code> или с автодетектом блока из текста промпта. UI sync ↔ context-pack стабилен. Test 8–9 в <code>cursor</em>hooks_actions.test</code>.</li>
+<li>[x] <strong>A4 (inject<em>context</em>pack flow).</strong> <code>inject<em>context</em>pack.mjs</code> собирает project + rules + tech<em>stack + block-mission/kpi/acceptance/depends/files на запрос с <code>SIMA</em>BLOCK<em>ID</code> или с автодетектом блока из текста промпта. Как хук Cursor (R-8.21) — на <code>sessionStart</code> отдаёт контекст проекта в <code>additional</em>context</code>: это единственный способ хука дать чату контекст (<code>beforeSubmitPrompt</code> отвечает только <code>{"continue":true}</code>). UI sync ↔ context-pack стабилен. Test 8–9 и 14–15 в <code>cursor<em>hooks</em>actions.test</code>.</li>
 </ul>
 <pre><code class="lang-yaml">evidence_kind: selftest_run
 evidence_spec:
   cmd: node tests/cursor_hooks_actions.test.mjs
   expect_in_stdout: "OK"</code></pre>
 <ul>
-<li>[ ] <strong>A5 (live Cursor flow).</strong> В реальной IDE открыт репо, hook <code>beforeShellExecution</code> блокирует <code>pip install</code> без необходимости запуска CLI вручную. Live-проверка после первого визуального теста (PR4.5). Headless эквивалент проверяет всю цепочку action-скриптов (validate<em>cursor</em>hooks → guard<em>against</em>drift → observe<em>file</em>edit → inject<em>context</em>pack → cursor<em>hooks</em>actions.test) с тем же env-shape, что Cursor выставляет.</li>
+<li>[ ] <strong>A5 (live Cursor flow).</strong> В реальной IDE открыт репо, hook <code>beforeShellExecution</code> блокирует <code>pip install</code> без необходимости запуска CLI вручную. Live-проверка после первого визуального теста (PR4.5). Headless эквивалент запускает команды <code>.cursor/hooks.json</code> так, как их запускает Cursor (через shell из корня проекта, событие — JSON на входе), и сводит их ответы, как Cursor (любой <code>deny</code> побеждает): validate<em>cursor</em>hooks → beforeShellExecution → afterFileEdit → sessionStart → cursor<em>hooks</em>actions.test. До R-8.21 он подавал скриптам придуманные переменные окружения, которых настоящий Cursor не выставляет.</li>
 </ul>
 <pre><code class="lang-yaml">evidence_kind: selftest_run
 evidence_spec:
@@ -756,12 +757,12 @@ evidence_spec:
   cmd: node tests/agent_loop_budget.selftest.mjs
   expect_in_stdout: "OK"</code></pre>
 <ul>
-<li>[x] <strong>A10 (agents on the map, R-8.20).</strong> Агент сам сообщает карте, что он делает, и не мешает работе: хук Claude Code пишет одну строку на событие (вид работы и файл в репозитории — без текста запроса, команды и содержимого файлов), ничего не печатает и выходит с 0 при любом входе; состояние собирается правильно в любом порядке событий; ждущий разрешения агент виден как «ждёт вас», пока инструмент не выполнится.</li>
+<li>[x] <strong>A10 (agents on the map, R-8.20, R-8.21).</strong> Агент сам сообщает карте, что он делает, и не мешает работе: хук Claude Code и хук Cursor пишут строку на событие (вид работы и файл в репозитории — без текста запроса, команды, содержимого файлов и вывода команд) и выходят с 0 при любом входе; состояние собирается правильно в любом порядке событий; ждущий разрешения агент виден как «ждёт вас», пока инструмент не выполнится. Cursor (R-8.21): каждое событие получает ответ, который нужен Cursor, — «allow» только на чтение файла, на команду никогда; итог теста — только по коду выхода; целый чат через команды настоящего <code>.cursor/hooks.json</code> появляется на карте как Cursor; большое событие (длинный вывод тестов) не теряется.</li>
 </ul>
 <pre><code class="lang-yaml">evidence_kind: selftest_run
 evidence_spec:
   cmd: node tests/agents_live.selftest.mjs
-  expect_in_stdout: "OK [(]7 groups[)]"</code></pre>
+  expect_in_stdout: "OK [(]8 groups[)]"</code></pre>
 <h2>Что считается NOT acceptance</h2>
 <ul>
 <li>Существование файлов <code>.cursor/hooks.json</code> или MCP-сервера.</li>
@@ -777,7 +778,7 @@ evidence_spec:
 <ul>
 <li>pipeline_execution</li>
 <li>block<em>meaning</em>api</li>
-<li>live_agents (R-8.20: что делает каждый агент прямо сейчас — GET /atlas/agents/live: сессии Claude Code по их хукам и активные прогоны Sima)</li>
+<li>live_agents (R-8.20: что делает каждый агент прямо сейчас — GET /atlas/agents/live: сессии Claude Code и (R-8.21) чаты Cursor по их хукам и активные прогоны Sima)</li>
 </ul>
 <h4>Depends on</h4>
 <h1>b.agent-orchestrator — depends_on</h1>
@@ -797,12 +798,12 @@ evidence_spec:
 <ul>
 <li>scripts/mcp<em>atlas</em>server.mjs [alive] (21+ tools over JSON-RPC stdio)</li>
 <li>scripts/atlas<em>api</em>server.mjs [alive] (HTTP facade for orchestration; R-8.08: GET /atlas/blocks/&lt;id&gt;/meaning — blockMeaningSummary from b.clarify, served verbatim to the canvas; R-8.09: POST /atlas/frame-review — the operator's «right»/«wrong» from the canvas, optionally starting the next phase; R-8.10: GET /llm/provider (cached 60 s), POST /atlas/blocks/trajectory, /atlas/state?client=)</li>
-<li>scripts/generate<em>cursor</em>hooks.mjs [alive] (PR4: emits valid Cursor format with real action scripts)</li>
-<li>scripts/validate<em>cursor</em>hooks.mjs [alive] (PR4: gate; fails if hooks.json has wrong shape or missing scripts)</li>
-<li>scripts/observe<em>file</em>edit.mjs [alive] (PR4: afterFileEdit action — files.md → block reverse-map)</li>
-<li>scripts/guard<em>against</em>drift.mjs [alive] (PR4: beforeShellExecution action — tech_stack.md guard)</li>
-<li>scripts/inject<em>context</em>pack.mjs [alive] (PR4: beforeSubmitPrompt action — block-scoped context)</li>
-<li>tests/cursor<em>hooks</em>actions.test.mjs [alive] (PR4: 9-case integration test for the three actions)</li>
+<li>scripts/generate<em>cursor</em>hooks.mjs [alive] (PR4: emits valid Cursor format with real action scripts; R-8.21: documented keys only, every command names its event (--hook= / --cursor=), the hooks you added yourself are kept)</li>
+<li>scripts/validate<em>cursor</em>hooks.mjs [alive] (PR4: gate; fails if hooks.json has wrong shape or missing scripts; R-8.21: documented events and keys, our scripts in hook mode for their own event, no failClosed on ours, ours exactly as the generator writes them; --json for the canvas topbar)</li>
+<li>scripts/observe<em>file</em>edit.mjs [alive] (PR4: afterFileEdit action — files.md → block reverse-map; R-8.21: the path from Cursor's JSON on stdin, the observation marked via cursor / env / cli, git without a shell)</li>
+<li>scripts/guard<em>against</em>drift.mjs [alive] (PR4: beforeShellExecution action — tech_stack.md guard; R-8.21: as a Cursor hook refuses in JSON «deny» with how to allow it, says nothing otherwise)</li>
+<li>scripts/inject<em>context</em>pack.mjs [alive] (PR4: block-scoped context; R-8.21: as a Cursor hook on sessionStart — the project's context as additional_context)</li>
+<li>tests/cursor<em>hooks</em>actions.test.mjs [alive] (PR4: the three actions from a terminal; R-8.21: 19 cases — also as Cursor runs them, the validator and the generator)</li>
 <li>scripts/run<em>block</em>implementation.mjs [alive] (PR4.5: build prompt + invoke claude/codex/cursor CLI; R-8.09: two-phase by default through the frame gate — declare → operator confirms → implement; --phase=, --frame-review=skip)</li>
 <li>scripts/atlas<em>runs</em>api.mjs [alive] (async run start for the canvas + run/acceptance read helpers; R-8.09: does not spawn while the frame awaits the operator. Was unowned until R-8.09)</li>
 <li>tests/agent<em>loop</em>budget.selftest.mjs [alive] (R-8.10: the loop's budget counts only traces written since the loop started — token_economics --since)</li>
@@ -818,7 +819,7 @@ evidence_spec:
 <li>scripts/auto<em>sync</em>iteration.mjs [alive] (regex-only flow; will be replaced after PR3 wiring)</li>
 <li>scripts/analyze<em>conversation</em>to_atlas.mjs [alive] (PR3: replaced regex with extractBlockSchema via b.llm-gateway)</li>
 <li>scripts/simulate<em>conversation</em>branches.mjs [alive] (PR3: rewritten as smoke for the LLM extraction + safe-upsert flow)</li>
-<li>.cursor/hooks.json [alive] (current content uses invented Cursor events — PR4)</li>
+<li>.cursor/hooks.json [alive] (R-8.21: written by generate<em>cursor</em>hooks.mjs — 10 Cursor events, 14 commands: context at sessionStart, the drift guard, the edit log, intelligence_health at sessionEnd, the chat on the map)</li>
 <li>.cursor/mcp.json [alive]</li>
 <li>AGENTS.md [alive]</li>
 <li>CLAUDE.md [alive]</li>
@@ -852,7 +853,7 @@ evidence_spec:
 <li>tests/cursor_source.selftest.mjs [alive]</li>
 <li>tests/sima<em>watch</em>chats.selftest.mjs [alive]</li>
 <li>tests/chat<em>fill</em>accept.selftest.mjs [alive]</li>
-<li>tests/cursor_live.headless.smoke.mjs [alive] ((A5 evidence))</li>
+<li>tests/cursor_live.headless.smoke.mjs [alive] ((A5 evidence); R-8.21: runs the commands of .cursor/hooks.json the way Cursor does — through a shell, from the project root, the event as JSON on stdin — and merges their answers)</li>
 <li>atlas/blocks/b.agent-orchestrator/calls.md [alive] (R-8.15: что блок вызывает во время работы — запускает процессом или по HTTP; не порядок сборки, поэтому может идти «вверх»)</li>
 </ul>
 <h2>R-8.16 — данные агентов и сервера</h2>
@@ -869,10 +870,14 @@ evidence_spec:
 </ul>
 <h2>R-8.20 — агенты на карте</h2>
 <ul>
-<li>scripts/agents_live.mjs [alive] (что делает каждый агент прямо сейчас: строка события из хука Claude Code, сборка состояния из журнала сессии, чтение журналов и активных прогонов Sima. Зачем: чтобы карта показывала, кто над каким файлом работает, со слов самих агентов)</li>
-<li>scripts/agent<em>live</em>hook.mjs [alive] (хук Claude Code: дописывает одну строку события в atlas/run_state/agents/&lt;сессия&gt;.jsonl; в фоне, ничего не печатает, всегда выходит с 0. Зачем: чтобы агент сам сообщал карте, что он делает, не мешая ему)</li>
-<li>tests/agents_live.selftest.mjs [alive] (7 групп: команды, событие → строка, сборка состояния в любом порядке, кто остаётся на карте, чтение источников, хук в копии репозитория, настройки)</li>
+<li>scripts/agents_live.mjs [alive] (что делает каждый агент прямо сейчас: строка события из хука Claude Code или Cursor (R-8.21), сборка состояния из журнала сессии, чтение журналов и активных прогонов Sima. Зачем: чтобы карта показывала, кто над каким файлом работает, со слов самих агентов)</li>
+<li>scripts/agent<em>live</em>hook.mjs [alive] (хук Claude Code и Cursor: дописывает строку события в atlas/run<em>state/agents/&lt;сессия&gt;.jsonl (Cursor — cursor</em>_&lt;чат&gt;.jsonl); всегда выходит с 0; для Cursor сначала отвечает то, что нужно событию, и никогда не разрешает команду за человека. Зачем: чтобы агент сам сообщал карте, что он делает, не мешая ему)</li>
+<li>tests/agents_live.selftest.mjs [alive] (8 групп: команды, событие → строка, сборка состояния в любом порядке, кто остаётся на карте, чтение источников, хук в копии репозитория, настройки, Cursor — целый чат через команды .cursor/hooks.json)</li>
 <li>.claude/settings.json [alive] (хуки Claude Code этого репозитория: agent<em>live</em>hook.mjs на 9 событий агента, в фоне)</li>
+</ul>
+<h2>R-8.21 — Cursor по настоящему протоколу и на карте</h2>
+<ul>
+<li>scripts/cursor<em>hook</em>io.mjs [alive] (протокол хуков Cursor в одном месте: какие события есть, что значит каждый ответ, флаги --hook= / --cursor=, ответы «пропустить» и «отказать». Зачем: чтобы ни один наш хук не заблокировал Cursor невалидным ответом и не разрешил команду за человека)</li>
 </ul>
 <p><em>Sources: [mission](blocks/b.agent-orchestrator/mission.md) · [kpi](blocks/b.agent-orchestrator/kpi.md) · [acceptance](blocks/b.agent-orchestrator/acceptance.md) · [depends</em>on](blocks/b.agent-orchestrator/depends<em>on.md) · [provides](blocks/b.agent-orchestrator/provides.md) · [patterns](blocks/b.agent-orchestrator/patterns.md) · [files](blocks/b.agent-orchestrator/files.md)</em></p>
 <hr/>
@@ -6507,6 +6512,12 @@ evidence_spec:
 <li>2026-11-28T01:31:23.531Z: smoke e2e distillate</li>
 <li>2026-11-28T01:31:28.765Z: smoke e2e queued insight</li>
 <li>2026-11-28T01:31:28.817Z: smoke e2e distillate</li>
+<li>2026-11-28T02:18:25.661Z: smoke e2e queued insight</li>
+<li>2026-11-28T02:18:25.709Z: smoke e2e distillate</li>
+<li>2026-11-28T02:20:56.883Z: smoke e2e queued insight</li>
+<li>2026-11-28T02:20:56.931Z: smoke e2e distillate</li>
+<li>2026-11-28T02:21:01.402Z: smoke e2e queued insight</li>
+<li>2026-11-28T02:21:01.466Z: smoke e2e distillate</li>
 </ul>
 <h4>Files</h4>
 <h1>b.smoke-sandbox — files</h1>

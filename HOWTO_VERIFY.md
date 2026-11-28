@@ -142,9 +142,9 @@ If `ANTHROPIC_API_KEY` is set in `.env`, the gateway will automatically switch t
 ## 6. Verify Cursor hooks actions (spec: "real observation of agent work")
 
 ```bash
-# 9 case-tests across all three hook actions (observe / guard / inject)
+# 19 cases: the three hook actions (observe / guard / inject) from a terminal and as Cursor runs them, the validator, the generator
 node tests/cursor_hooks_actions.test.mjs
-# cursor_hooks_actions.test: OK (9 cases)
+# cursor_hooks_actions.test: OK (19 cases)
 ```
 
 Manual checks:
@@ -178,6 +178,14 @@ SIMA_BLOCK_ID=b.docs node scripts/inject_context_pack.mjs | head -30
 # 6.6. inject_context_pack auto-detect block from prompt
 node scripts/inject_context_pack.mjs "продолжи b.core-sync, добавь stack-mismatch detector" | head -5
 # <!-- block: b.core-sync -->
+
+# 6.7. as Cursor runs them (R-8.21): the event as JSON on stdin, the answer in JSON — or none
+echo '{"hook_event_name":"beforeShellExecution","command":"pip install neo4j"}' | node scripts/guard_against_drift.mjs --hook=beforeShellExecution
+# {"permission":"deny","user_message":"Sima: «pip install neo4j» contradicts …","agent_message":"…"}
+echo '{"hook_event_name":"beforeShellExecution","command":"npm install react"}' | node scripts/guard_against_drift.mjs --hook=beforeShellExecution
+# (nothing — no objection; the user's own approval decides)
+echo '{"hook_event_name":"sessionStart","session_id":"x"}' | node scripts/inject_context_pack.mjs --hook=sessionStart | head -c 120
+# {"additional_context":"<!-- ATLAS CONTEXT — …
 ```
 
 ---
@@ -208,12 +216,12 @@ After restarting Cursor, the following tools become available: `read_block`, `li
 
 ```bash
 node scripts/validate_cursor_hooks.mjs
-# cursor hooks validation: OK (4 events, 4 commands)
+# cursor hooks validation: OK (10 events, 14 commands)
 
 cat .cursor/hooks.json
 ```
 
-Format must be `{ version: 1, hooks: { event: [{command}] } }` with 4 events and 4 valid node commands.
+Format must be `{ version: 1, hooks: { event: [{command, timeout, matcher?}] } }` with documented events and keys only; each of our commands names its event (`--hook=` / `--cursor=`) and is exactly what `scripts/generate_cursor_hooks.mjs` writes (R-8.21).
 
 ---
 

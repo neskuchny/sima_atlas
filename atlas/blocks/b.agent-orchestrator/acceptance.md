@@ -2,35 +2,35 @@
 
 Acceptance gate для перехода `review → done`. Каждый пункт привязан к конкретному scenario flow и подтверждается через nightly или ручной live-test.
 
-- [x] **A1 (hooks logic).** `.cursor/hooks.json` валиден (`validate_cursor_hooks.mjs` OK; 4 события beforeSubmitPrompt/afterFileEdit/beforeShellExecution/stop). UI sync ↔ MCP идёт через единый формат.
+- [x] **A1 (hooks logic).** `.cursor/hooks.json` валиден и следует протоколу Cursor (`validate_cursor_hooks.mjs` OK): только события и ключи, которые Cursor документирует; каждый наш скрипт запускается в режиме хука для своего события (`--hook=` / `--cursor=`), ни на одном нашем нет failClosed; наши записи — ровно то, что пишет `generate_cursor_hooks.mjs` (R-8.21: 10 событий, 14 команд). UI sync ↔ MCP идёт через единый формат.
 ```yaml
 evidence_kind: exit_code
 evidence_spec:
   cmd: node scripts/validate_cursor_hooks.mjs
   expect_in_stdout: "OK"
 ```
-- [x] **A2 (afterFileEdit flow).** При file-edit на `frontend/app_v2.jsx` `observe_file_edit.mjs` находит owner-блок через `files.md` reverse-mapping и пишет `cursor_edit pass` в `b.ui-control/checks.log`. Зависимость на `files.md` атласа подтверждена `cursor_hooks_actions.test`.
+- [x] **A2 (afterFileEdit flow).** При правке `frontend/atlas_design/panels.jsx` `observe_file_edit.mjs` находит owner-блок через `files.md` reverse-mapping и пишет `cursor_edit pass` в `b.ui-control/checks.log` — и с пути из командной строки, и с абсолютного пути, который Cursor присылает в JSON на вход (R-8.21: наблюдение помечено `via: cursor`). Зависимость на `files.md` атласа подтверждена `cursor_hooks_actions.test`.
 ```yaml
 evidence_kind: selftest_run
 evidence_spec:
   cmd: node tests/cursor_hooks_actions.test.mjs
   expect_in_stdout: "OK"
 ```
-- [x] **A3 (drift guard scenario).** Команда `pip install neo4j` отклоняется (exit 1) и пишет `drift_guard fail` в `b.agent-orchestrator/checks.log` + `atlas/transitions.log`. `npm install react` пропускается. Test 4–7 в `cursor_hooks_actions.test`.
+- [x] **A3 (drift guard scenario).** Команда `pip install neo4j` отклоняется — из терминала exit 1, как хук Cursor ответ `{"permission":"deny"}` с тем, как её разрешить, и выход 0 (Cursor не считает exit 1 отказом), — и пишет `drift_guard fail` в `b.agent-orchestrator/checks.log` + `atlas/transitions.log`. `npm install react` пропускается: хук молчит, и решает собственное одобрение пользователя — хук никогда не разрешает команду за человека. Test 4–7 и 10–12 в `cursor_hooks_actions.test`.
 ```yaml
 evidence_kind: selftest_run
 evidence_spec:
   cmd: node tests/cursor_hooks_actions.test.mjs
-  expect_in_stdout: "9 cases"
+  expect_in_stdout: "19 cases"
 ```
-- [x] **A4 (inject_context_pack flow).** `inject_context_pack.mjs` собирает project + rules + tech_stack + block-mission/kpi/acceptance/depends/files на запрос с `SIMA_BLOCK_ID` или с автодетектом блока из текста промпта. UI sync ↔ context-pack стабилен. Test 8–9 в `cursor_hooks_actions.test`.
+- [x] **A4 (inject_context_pack flow).** `inject_context_pack.mjs` собирает project + rules + tech_stack + block-mission/kpi/acceptance/depends/files на запрос с `SIMA_BLOCK_ID` или с автодетектом блока из текста промпта. Как хук Cursor (R-8.21) — на `sessionStart` отдаёт контекст проекта в `additional_context`: это единственный способ хука дать чату контекст (`beforeSubmitPrompt` отвечает только `{"continue":true}`). UI sync ↔ context-pack стабилен. Test 8–9 и 14–15 в `cursor_hooks_actions.test`.
 ```yaml
 evidence_kind: selftest_run
 evidence_spec:
   cmd: node tests/cursor_hooks_actions.test.mjs
   expect_in_stdout: "OK"
 ```
-- [ ] **A5 (live Cursor flow).** В реальной IDE открыт репо, hook `beforeShellExecution` блокирует `pip install` без необходимости запуска CLI вручную. Live-проверка после первого визуального теста (PR4.5). Headless эквивалент проверяет всю цепочку action-скриптов (validate_cursor_hooks → guard_against_drift → observe_file_edit → inject_context_pack → cursor_hooks_actions.test) с тем же env-shape, что Cursor выставляет.
+- [ ] **A5 (live Cursor flow).** В реальной IDE открыт репо, hook `beforeShellExecution` блокирует `pip install` без необходимости запуска CLI вручную. Live-проверка после первого визуального теста (PR4.5). Headless эквивалент запускает команды `.cursor/hooks.json` так, как их запускает Cursor (через shell из корня проекта, событие — JSON на входе), и сводит их ответы, как Cursor (любой `deny` побеждает): validate_cursor_hooks → beforeShellExecution → afterFileEdit → sessionStart → cursor_hooks_actions.test. До R-8.21 он подавал скриптам придуманные переменные окружения, которых настоящий Cursor не выставляет.
 ```yaml
 evidence_kind: selftest_run
 evidence_spec:
@@ -62,12 +62,12 @@ evidence_spec:
   expect_in_stdout: "OK"
 ```
 
-- [x] **A10 (agents on the map, R-8.20).** Агент сам сообщает карте, что он делает, и не мешает работе: хук Claude Code пишет одну строку на событие (вид работы и файл в репозитории — без текста запроса, команды и содержимого файлов), ничего не печатает и выходит с 0 при любом входе; состояние собирается правильно в любом порядке событий; ждущий разрешения агент виден как «ждёт вас», пока инструмент не выполнится.
+- [x] **A10 (agents on the map, R-8.20, R-8.21).** Агент сам сообщает карте, что он делает, и не мешает работе: хук Claude Code и хук Cursor пишут строку на событие (вид работы и файл в репозитории — без текста запроса, команды, содержимого файлов и вывода команд) и выходят с 0 при любом входе; состояние собирается правильно в любом порядке событий; ждущий разрешения агент виден как «ждёт вас», пока инструмент не выполнится. Cursor (R-8.21): каждое событие получает ответ, который нужен Cursor, — «allow» только на чтение файла, на команду никогда; итог теста — только по коду выхода; целый чат через команды настоящего `.cursor/hooks.json` появляется на карте как Cursor; большое событие (длинный вывод тестов) не теряется.
 ```yaml
 evidence_kind: selftest_run
 evidence_spec:
   cmd: node tests/agents_live.selftest.mjs
-  expect_in_stdout: "OK [(]7 groups[)]"
+  expect_in_stdout: "OK [(]8 groups[)]"
 ```
 
 ## Что считается NOT acceptance

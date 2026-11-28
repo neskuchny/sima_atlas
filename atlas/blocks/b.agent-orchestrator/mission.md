@@ -8,17 +8,18 @@ ai
 ## Что реализовано (после PR4)
 
 1. **MCP-сервер** `scripts/mcp_atlas_server.mjs` (21+ tools: read_block / list_dependencies / sync_check / build_context_pack / log_check / mark_file_dead / update_block / generate_validated_bundle / nightly_consolidation / render_wiki_html / ingest_chat_distillate / enqueue_ingestion / apply_ingestion_queue ...). Cursor подключает его через `.cursor/mcp.json`.
-2. **Валидный `.cursor/hooks.json`** в формате Cursor (`{ version: 1, hooks: { event: [{ command }] } }`) с 4 событиями:
-   - `beforeSubmitPrompt` → `node scripts/inject_context_pack.mjs` (вкладывает block-scoped context).
-   - `afterFileEdit` → `node scripts/observe_file_edit.mjs` (записывает правку в `checks.log` блока через `files.md` reverse-mapping).
-   - `beforeShellExecution` → `node scripts/guard_against_drift.mjs` (отклоняет команды против `tech_stack.md`).
-   - `stop` → `node scripts/calc_intelligence_health.mjs` (обновляет дашборд).
-3. **`validate_cursor_hooks.mjs`** — gate в nightly: фейлится если формат не соответствует Cursor или command ссылается на несуществующий скрипт.
-4. **9-case integration test** `tests/cursor_hooks_actions.test.mjs`: known/unknown/empty path, pip-rejected / npm-approved / yarn-vue-rejected / empty-command, inject-by-env / inject-by-prompt-detection.
+2. **`.cursor/hooks.json` по настоящему протоколу Cursor** (R-8.21; пишет `generate_cursor_hooks.mjs`): `{ version: 1, hooks: { event: [{ command, timeout, matcher? }] } }`, только задокументированные ключи. Cursor отдаёт событие JSON на вход, каждая наша команда называет своё событие (`--hook=` / `--cursor=`) и отвечает то, что нужно ему (`scripts/cursor_hook_io.mjs`):
+   - `sessionStart` → `inject_context_pack.mjs` (контекст проекта в `additional_context` — единственный способ хука дать чату контекст).
+   - `beforeShellExecution` → `guard_against_drift.mjs` (команда против `tech_stack.md` отклоняется ответом `deny` с тем, как её разрешить; иначе хук молчит — решает одобрение пользователя).
+   - `afterFileEdit` → `observe_file_edit.mjs` (правка в `checks.log` блока через `files.md` reverse-mapping).
+   - `sessionEnd` → `calc_intelligence_health.mjs` (обновляет дашборд в конце чата).
+   - `agent_live_hook.mjs --cursor=<событие>` на 10 событиях — чат Cursor на карте кода.
+3. **`validate_cursor_hooks.mjs`** — gate в nightly: события и ключи, которые документирует Cursor; наши скрипты в режиме хука для своего события; без failClosed на наших; наши записи совпадают с генератором; `--json` для индикатора в шапке холста.
+4. **Integration test** `tests/cursor_hooks_actions.test.mjs` (19 случаев): три скрипта из терминала и так, как их запускает Cursor; ловит каждый способ сломать протокол; генератор сохраняет чужие хуки.
 5. **AGENTS.md / CLAUDE.md** генерируются `scripts/generate_agent_contracts.mjs` и одинаковы для всех агентов.
 
 ## Что осталось до done
-- Live-проверка с реальным Cursor в IDE: запустить пример pip-команды, убедиться, что она блокируется в реальном окружении (а не только в наших тестах через CLI argv).
+- Live-проверка с реальным Cursor в IDE: запустить пример pip-команды, убедиться, что она блокируется в реальном окружении, а чат появляется на карте (сейчас — в тестах, которые запускают команды `.cursor/hooks.json` так, как Cursor; см. `atlas/ops/cursor_live_test.md`).
 - Adapter для Claude Code CLI: MCP tool `run_block_implementation(block_id)` → `claude --print --add-dir atlas/blocks/<id>`.
 - Real diff-парити между Cursor MCP и Claude CLI context-packs (PR4.5).
 
