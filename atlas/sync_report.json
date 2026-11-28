@@ -1,6 +1,6 @@
 {
   "contractValidation": {
-    "checkedAt": "2026-11-28T00:41:00.869Z",
+    "checkedAt": "2026-11-28T01:03:18.475Z",
     "total": 21,
     "broken": 0,
     "details": []
@@ -11,7 +11,7 @@
     "details": []
   },
   "codeGraphDrift": {
-    "checkedAt": "2026-11-28T00:41:13.405Z",
+    "checkedAt": "2026-11-28T01:03:30.458Z",
     "driftCount": 33,
     "details": [
       {
@@ -1478,13 +1478,13 @@
     ]
   },
   "dependencyValidation": {
-    "checkedAt": "2026-11-28T00:40:59.893Z",
-    "totalDepsChecked": 51,
+    "checkedAt": "2026-11-28T01:03:17.501Z",
+    "totalDepsChecked": 48,
     "broken": 0,
     "details": []
   },
   "codeGraphSummary": {
-    "checkedAt": "2026-11-28T00:39:40.545Z",
+    "checkedAt": "2026-11-28T01:01:35.952Z",
     "available": true,
     "backend": "pure-node-esm-v1",
     "blockCount": 19,

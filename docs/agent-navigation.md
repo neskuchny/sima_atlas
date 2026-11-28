@@ -279,7 +279,8 @@ about a declared call no code makes; the code map shows both.
 block whose `files.md` lists it (`- atlas/sync_report.json [alive]`); files
 inside block folders belong to the block store (`b.db`); a file nobody lists
 and only one block writes belongs to that block. When your code reads or writes
-another block's atlas file, that is a connection to that block: name it in
+another block's atlas file — or opens its page, or loads its script into a
+page (R-8.19) — that is a connection to that block: name it in
 `depends_on.md` when you need the data to work and the edge closes no cycle;
 in `calls.md` when you write into it, sweep it or lay out its folder while you
 work, or when `depends_on` would close a cycle (R-8.17: the code map's

@@ -159,8 +159,10 @@ function detectProvidedCapabilityNotExported(graph, atlasRoot, sourceRoot) {
 // the server only backs a declared link. A calls.md line is confirmed by any
 // of them (R-8.17): calls.md also holds the data a block writes into, sweeps
 // or reads where depends_on would close a cycle.
-const RUNTIME = new Set(['start', 'http']);
-const CONFIRMS_CALL = new Set(['start', 'http', 'file', 'via']);
+// R-8.19 — opening another block's page, or loading its script into a page,
+// is a runtime use too.
+const RUNTIME = new Set(['start', 'http', 'page']);
+const CONFIRMS_CALL = new Set(['start', 'http', 'page', 'file', 'via']);
 function codeMapOf(atlasRoot, sourceRoot) {
   try { return buildCodeMap({ repoRoot: sourceRoot, atlasRoot, history: false }); } catch { return null; }
 }
@@ -176,7 +178,7 @@ function detectRuntimeCalls(atlasRoot, sourceRoot, map = codeMapOf(atlasRoot, so
         block: l.from,
         calls_block: l.to,
         examples: runtime.slice(0, 4).map((c) => ({ from_file: c.from_file, line: c.line, to_file: c.to_file, kind: c.kind })),
-        hint: `Add «- ${l.to}: <what it starts or calls, and why>» to atlas/blocks/${l.from}/calls.md — or to depends_on.md if ${l.from} cannot work without it and the edge forms no cycle.`,
+        hint: `Add «- ${l.to}: <what it starts, calls or opens, and why>» to atlas/blocks/${l.from}/calls.md — or to depends_on.md if ${l.from} cannot work without it and the edge forms no cycle.`,
       });
     }
     if (l.declared_in.includes('calls') && !l.code.some((c) => CONFIRMS_CALL.has(c.kind))) {

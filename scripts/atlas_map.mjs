@@ -265,7 +265,23 @@ export const techName = (t) => TECH[t] || t;
 
 // ── how files are started ───────────────────────────────────────────────────
 /** Which files a command, a nightly step, the canvas page or the MCP config starts. */
-export function entryPoints(repoRoot = ROOT, known = new Set()) {
+// The pages to read when the blocks' files.md is not at hand (a scratch repo):
+// every HTML file under frontend/.
+function pagesOnDisk(repoRoot) {
+  const out = [];
+  const walk = (rel, depth) => {
+    let ents = [];
+    try { ents = fs.readdirSync(path.join(repoRoot, rel), { withFileTypes: true }); } catch { return; }
+    for (const e of ents) {
+      const r = `${rel}/${e.name}`;
+      if (e.isDirectory() && depth < 3) walk(r, depth + 1);
+      else if (e.isFile() && /\.html?$/.test(e.name)) out.push(r);
+    }
+  };
+  walk('frontend', 0);
+  return out.sort();
+}
+export function entryPoints(repoRoot = ROOT, known = new Set(), pages = null) {
   const runs = new Map(); // path -> [{ kind, name }]
   const add = (p, r) => { if (!known.size || known.has(p)) (runs.get(p) || runs.set(p, []).get(p)).push(r); };
   try {
@@ -275,9 +291,10 @@ export function entryPoints(repoRoot = ROOT, known = new Set()) {
     }
   } catch { /* no package.json */ }
   for (const m of read(path.join(repoRoot, 'scripts', 'nightly_consolidation.mjs')).matchAll(/\[\s*'([\w-]+)'\s*,\s*'node\s+([\w./-]+\.mjs)/g)) add(m[2], { kind: 'nightly', name: m[1] });
-  const page = 'frontend/atlas_design/index.html';
-  for (const m of read(path.join(repoRoot, page)).matchAll(/<script[^>]*\ssrc="([\w./-]+\.(?:js|jsx))(?:\?[^"]*)?"/g)) {
-    if (!/^https?:/.test(m[1])) add(path.posix.normalize(path.posix.join('frontend/atlas_design', m[1])), { kind: 'page', name: 'index.html' });
+  // R-8.19 — every page the blocks list (or, in a scratch repo, every page under
+  // frontend/), not one page written into the code
+  for (const pg of pages || pagesOnDisk(repoRoot)) {
+    for (const sc of pageScripts(read(path.join(repoRoot, pg)), pg)) add(sc.file, { kind: 'page', name: path.posix.basename(pg) });
   }
   try {
     const mcp = JSON.parse(read(path.join(repoRoot, '.mcp.json')));
@@ -295,6 +312,59 @@ export function entryPoints(repoRoot = ROOT, known = new Set()) {
 // Block comments keep their line breaks, so line numbers stay true.
 const stripComments = (src) => String(src || '').replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' ')).replace(/(^|[^:'"`\\])\/\/[^\n]*/g, '$1');
 const lineAt = (src, idx) => src.slice(0, idx).split('\n').length;
+// ── pages: what opens a page and what a page loads (R-8.19) ────────────────
+// An HTML page a block owns is part of its code. Other code opens it — a
+// desktop window, a static server's start page, a wait for the port — and the
+// page loads scripts (<script src>). Neither is an import, a process start nor
+// an atlas file: without this the desktop app wrapping the canvas looked like
+// a link nobody uses, and the canvas loading the desktop's project picker
+// was not seen at all.
+/** Files the blocks list in files.md (outside atlas/): path → block. */
+export function repoOwners(atlasRoot, blockIds) {
+  const owners = new Map();
+  for (const id of blockIds) {
+    for (const l of read(path.join(atlasRoot, 'blocks', id, 'files.md')).split('\n')) {
+      const m = l.match(/^- (\S+)\s+\[alive\]/);
+      if (m && !m[1].startsWith('atlas/') && !owners.has(m[1])) owners.set(m[1], id);
+    }
+  }
+  return owners;
+}
+/** How code names a page: «atlas_design/index.html», «/atlas_design/» … — always with a folder. */
+export function pageNames(page) {
+  const parts = String(page).split('/');
+  const out = new Set();
+  for (let k = 0; k < parts.length - 1; k++) {
+    out.add(parts.slice(k).join('/'));
+    if (parts[parts.length - 1] === 'index.html') out.add(`${parts.slice(k, -1).join('/')}/`);
+  }
+  return out;
+}
+/** Pages a source opens: [{ line, page }] — a string that, without its origin, query and leading «/», names a page. */
+export function pagesOpened(src, pageByName) {
+  const out = [];
+  if (!pageByName.size) return out;
+  stripComments(src).split('\n').forEach((text, i) => {
+    for (const m of text.matchAll(/['"`]([^'"`\n]{1,200})['"`]/g)) {
+      const name = m[1].replace(/^[a-z]+:\/\/[^/]*/i, '').replace(/[?#].*$/, '').replace(/^\.?\//, '');
+      const page = pageByName.get(name);
+      if (page && !out.some((o) => o.line === i + 1 && o.page === page)) out.push({ line: i + 1, page });
+    }
+  });
+  return out;
+}
+/** Scripts a page loads: [{ line, file }] — local <script src>, from the page's folder. */
+export function pageScripts(html, page) {
+  const out = [];
+  String(html || '').split('\n').forEach((text, i) => {
+    for (const m of text.matchAll(/<script\b[^>]*\ssrc="([^"]+)"/g)) {
+      if (/^(?:[a-z]+:)?\/\//i.test(m[1])) continue; // a CDN, not the repository
+      out.push({ line: i + 1, file: path.posix.normalize(path.posix.join(path.posix.dirname(page), m[1].replace(/[?#].*$/, ''))) });
+    }
+  });
+  return out;
+}
+
 /** Routes a file calls on the HTTP server: [{ line, route }] where route is a server route segment. */
 export function httpCalls(src, routes) {
   if (!routes.length) return [];
@@ -698,11 +768,15 @@ function gitHistory(repoRoot) {
  * A declared link with nothing in code behind it is «contract only»; code
  * with no declared link is «code only». Starting a test is running a check,
  * not depending on it, and a test-target block's links are test links.
+ * `extra` carries links that do not start in a code file: a page loading a
+ * script, code opening a page (R-8.19).
  */
-export function blockLinks(files, blocks) {
+export function blockLinks(files, blocks, extra = []) {
   const byPath = new Map(files.map((f) => [f.path, f]));
   const links = new Map();
   const get = (from, to) => { const k = `${from}→${to}`; if (!links.has(k)) links.set(k, { from, to, contract: false, declared_in: [], code: [] }); return links.get(k); };
+  // R-8.19 — what opens a page, what a page loads: { from, to, entry }
+  for (const x of extra) if (x.from !== x.to) get(x.from, x.to).code.push(x.entry);
   for (const f of files) {
     for (const [kind, list] of [['import', f.imports], ['http', f.calls || []], ['start', f.runner ? [] : f.starts || []]]) {
       for (const x of list) {
@@ -779,7 +853,10 @@ export function buildCodeMap({ repoRoot = ROOT, atlasRoot = ATLAS, history = tru
     }
     importsOf.set(f, list);
   }
-  const runs = entryPoints(repoRoot, known);
+  // R-8.19 — the pages the blocks list in files.md
+  const owned = repoOwners(atlasRoot, blocks.map((b) => b.id));
+  const pages = [...owned.keys()].filter((p) => /\.html?$/.test(p) && fs.existsSync(path.join(repoRoot, p)));
+  const runs = entryPoints(repoRoot, known, pages);
   const desc = {};
   for (const b of blocks) Object.assign(desc, filesMd(atlasRoot, b.id));
 
@@ -972,7 +1049,23 @@ export function buildCodeMap({ repoRoot = ROOT, atlasRoot = ATLAS, history = tru
 
   const projectMd = read(path.join(atlasRoot, 'project.md'));
   const goal = (projectMd.match(/^Цель:\s*(.+)$/m) || [])[1] || missionLine(projectMd);
-  const links = blockLinks(files, outBlocks);
+  // R-8.19 — pages: who opens a page another block owns, and what a page loads
+  const pageByName = new Map();
+  for (const pg of pages) for (const n of pageNames(pg)) if (!pageByName.has(n)) pageByName.set(n, pg);
+  const pageLinks = [];
+  for (const pg of pages) {
+    for (const sc of pageScripts(read(path.join(repoRoot, pg)), pg)) {
+      const to = blockOfFile.get(sc.file) || owned.get(sc.file);
+      if (to) pageLinks.push({ from: owned.get(pg), to, entry: { kind: 'page', from_file: pg, line: sc.line, to_file: sc.file, names: [] } });
+    }
+  }
+  for (const f of files) {
+    if (f.generated) continue; // a generated data file names pages as data
+    for (const o of pagesOpened(sources.get(f.path) ?? '', pageByName)) {
+      pageLinks.push({ from: f.block, to: owned.get(o.page), entry: { kind: 'page', from_file: f.path, line: o.line, to_file: o.page, names: [] } });
+    }
+  }
+  const links = blockLinks(files, outBlocks, pageLinks);
   for (const f of files) delete f.via; // carried by the links they back
   return {
     ok: true,

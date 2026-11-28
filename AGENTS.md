@@ -12,9 +12,9 @@ stop-signals.
    `atlas/blocks/<id>/` containing `mission.md`, `kpi.md`, `acceptance.md`,
    `depends_on.md`, `provides.md`, `tasks.md`, `files.md`, `code_summary.md`,
    `checks.log`, and optionally `calls.md` — what the block uses at runtime
-   without it ordering the build: starts, HTTP calls, another block's atlas
-   data it writes into or reads where `depends_on` would close a cycle (it may
-   go «up»). Multi-tenant: `atlas/clients/<client>/blocks/<id>/`.
+   without it ordering the build: starts, HTTP calls, another block's page it
+   opens or script it loads, another block's atlas data it writes into or
+   reads where `depends_on` would close a cycle (it may go «up»). Multi-tenant: `atlas/clients/<client>/blocks/<id>/`.
    An atlas file belongs to the block whose `files.md` lists it (files in
    block folders — to the block store); reading or writing another block's
    atlas file is a connection to that block — `depends_on.md` when you need

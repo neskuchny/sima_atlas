@@ -15,17 +15,17 @@
         "expect_in_stdout": "OK"
       },
       "verdict": "pass",
-      "evidence": "node tests/operator_profile.selftest.mjs → exit 0 (87ms); first line: \"operator_profile.selftest: OK (7 test groups, all assertions green)\"",
+      "evidence": "node tests/operator_profile.selftest.mjs → exit 0 (75ms); first line: \"operator_profile.selftest: OK (7 test groups, all assertions green)\"",
       "reasoning": "shell exit code 0 and stdout matches /OK/",
       "raw": {
         "cmd": "node tests/operator_profile.selftest.mjs",
         "exit_code": 0,
         "stdout": "operator_profile.selftest: OK (7 test groups, all assertions green)\n",
         "stderr": "",
-        "duration_ms": 87,
+        "duration_ms": 75,
         "timed_out": false
       },
-      "duration_ms": 87
+      "duration_ms": 75
     },
     {
       "id": "A2",
@@ -39,17 +39,17 @@
         "expect_in_stdout": "OK"
       },
       "verdict": "pass",
-      "evidence": "node tests/pick_template.selftest.mjs → exit 0 (59ms); first line: \"pick_template.selftest: OK (8 test groups, all assertions green)\"",
+      "evidence": "node tests/pick_template.selftest.mjs → exit 0 (57ms); first line: \"pick_template.selftest: OK (8 test groups, all assertions green)\"",
       "reasoning": "shell exit code 0 and stdout matches /OK/",
       "raw": {
         "cmd": "node tests/pick_template.selftest.mjs",
         "exit_code": 0,
         "stdout": "pick_template.selftest: OK (8 test groups, all assertions green)\n",
         "stderr": "",
-        "duration_ms": 59,
+        "duration_ms": 57,
         "timed_out": false
       },
-      "duration_ms": 59
+      "duration_ms": 57
     },
     {
       "id": "A3",
@@ -63,17 +63,17 @@
         "expect_in_stdout": "OK"
       },
       "verdict": "pass",
-      "evidence": "node tests/dont_use_management.selftest.mjs → exit 0 (338ms); first line: \"dont_use_management.selftest: OK (7 test groups, all assertions green)\"",
+      "evidence": "node tests/dont_use_management.selftest.mjs → exit 0 (349ms); first line: \"dont_use_management.selftest: OK (7 test groups, all assertions green)\"",
       "reasoning": "shell exit code 0 and stdout matches /OK/",
       "raw": {
         "cmd": "node tests/dont_use_management.selftest.mjs",
         "exit_code": 0,
         "stdout": "dont_use_management.selftest: OK (7 test groups, all assertions green)\n",
         "stderr": "",
-        "duration_ms": 338,
+        "duration_ms": 349,
         "timed_out": false
       },
-      "duration_ms": 338
+      "duration_ms": 349
     },
     {
       "id": "A4",
@@ -87,17 +87,17 @@
         "expect_in_stdout": "OK"
       },
       "verdict": "pass",
-      "evidence": "node tests/operator_profile_lessons.smoke.mjs → exit 0 (91ms); first line: \"operator_profile_lessons.smoke: OK (6 test groups, all assertions green)\"",
+      "evidence": "node tests/operator_profile_lessons.smoke.mjs → exit 0 (82ms); first line: \"operator_profile_lessons.smoke: OK (6 test groups, all assertions green)\"",
       "reasoning": "shell exit code 0 and stdout matches /OK/",
       "raw": {
         "cmd": "node tests/operator_profile_lessons.smoke.mjs",
         "exit_code": 0,
         "stdout": "operator_profile_lessons.smoke: OK (6 test groups, all assertions green)\n",
         "stderr": "",
-        "duration_ms": 91,
+        "duration_ms": 82,
         "timed_out": false
       },
-      "duration_ms": 91
+      "duration_ms": 82
     },
     {
       "id": "A5",
@@ -111,17 +111,17 @@
         "expect_in_stdout": "OK"
       },
       "verdict": "pass",
-      "evidence": "node tests/operator_profile_inject.smoke.mjs → exit 0 (279ms); first line: \"operator_profile_inject.smoke: OK (4 test groups, all assertions green)\"",
+      "evidence": "node tests/operator_profile_inject.smoke.mjs → exit 0 (270ms); first line: \"operator_profile_inject.smoke: OK (4 test groups, all assertions green)\"",
       "reasoning": "shell exit code 0 and stdout matches /OK/",
       "raw": {
         "cmd": "node tests/operator_profile_inject.smoke.mjs",
         "exit_code": 0,
         "stdout": "operator_profile_inject.smoke: OK (4 test groups, all assertions green)\n",
         "stderr": "",
-        "duration_ms": 279,
+        "duration_ms": 270,
         "timed_out": false
       },
-      "duration_ms": 279
+      "duration_ms": 270
     },
     {
       "id": "A6",
@@ -161,17 +161,17 @@
         "expect_in_stdout": "OK"
       },
       "verdict": "pass",
-      "evidence": "node tests/operator_profile_privacy.selftest.mjs → exit 0 (65ms); first line: \"operator_profile_privacy.selftest: OK (4 groups, 11 profile files scanned)\"",
+      "evidence": "node tests/operator_profile_privacy.selftest.mjs → exit 0 (64ms); first line: \"operator_profile_privacy.selftest: OK (4 groups, 11 profile files scanned)\"",
       "reasoning": "shell exit code 0 and stdout matches /OK/",
       "raw": {
         "cmd": "node tests/operator_profile_privacy.selftest.mjs",
         "exit_code": 0,
         "stdout": "operator_profile_privacy.selftest: OK (4 groups, 11 profile files scanned)\n",
         "stderr": "",
-        "duration_ms": 65,
+        "duration_ms": 64,
         "timed_out": false
       },
-      "duration_ms": 65
+      "duration_ms": 64
     },
     {
       "id": "A8",
@@ -196,7 +196,7 @@
           "export function revokeLesson({ atlas_root, lesson_id }) {"
         ]
       },
-      "duration_ms": 0
+      "duration_ms": 1
     }
   ],
   "counts": {
@@ -205,11 +205,11 @@
     "skipped": 0
   },
   "verdict": "pass",
-  "duration_ms": 922,
-  "checked_at": "2026-11-28T00:41:09.120Z",
+  "duration_ms": 900,
+  "checked_at": "2026-11-28T01:03:26.101Z",
   "cache": {
     "hit": false,
-    "reason": "cached pass expired (611 h old)",
-    "lookup_ms": 0.272209
+    "reason": "code changed (a commit, or a changed / new file outside atlas/); a contract, graph.json or project rules changed",
+    "lookup_ms": 22.127036
   }
 }

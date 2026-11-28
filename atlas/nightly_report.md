@@ -1,6 +1,6 @@
 # Atlas Nightly Consolidation Report
 
-_Generated: 2026-11-28T00:40:35.264Z_
+_Generated: 2026-11-28T01:02:52.234Z_
 
 - ✅ ingestion_queue: ok
   - output: ingestion_queue: empty
@@ -18,7 +18,7 @@ _Generated: 2026-11-28T00:40:35.264Z_
   - output: build_code_graph --check: code_graph.json up-to-date
 - ✅ code_graph_drift: ok
 - ✅ code_graph_extractor_selftest: ok
-  - output: deterministic — sha256(7675aac2b071…) matches across runs
+  - output: deterministic — sha256(82a690d07cbb…) matches across runs
 - ✅ code_graph_validator_selftest: ok
   - output: code_graph_validator.selftest: OK (8 test groups, all assertions green)
 - ✅ checks_append_endpoint_selftest: ok
@@ -52,7 +52,7 @@ _Generated: 2026-11-28T00:40:35.264Z_
 - ✅ desync_restore_selftest: ok
   - output: desync_restore.selftest: OK (2 groups, all assertions green)
 - ✅ verify_cache_selftest: ok
-  - output: (median hit lookup 17.9 ms)
+  - output: (median hit lookup 20.5 ms)
 - ✅ migrate_v1_v2_selftest: ok
   - output: migrate_v1_v2.selftest: OK (3 groups, all assertions green)
 - ✅ operator_profile_privacy_selftest: ok
@@ -74,13 +74,13 @@ _Generated: 2026-11-28T00:40:35.264Z_
 - ✅ contract_draft_review_selftest: ok
   - output: contract_draft_review.selftest: OK (7 groups)
 - ✅ atlas_map_selftest: ok
-  - output: atlas_map.selftest: OK (9 groups)
+  - output: atlas_map.selftest: OK (10 groups)
 - ✅ convergence_log_selftest: ok
   - output: convergence_log.selftest: OK (4 groups, all assertions green)
 - ✅ atlas_selftest: ok
   - output: atlas_sync.selftest: OK
 - ✅ bootstrap_layered_smoke: ok
-  - output: atlas_bootstrap smoke: OK (layers=7, blocks=21, links=44)
+  - output: atlas_bootstrap smoke: OK (layers=7, blocks=21, links=42)
 - ✅ llm_gateway_selftest: ok
   - output: [llm-gateway] using provider=mock (explicit LLM_DEFAULT_PROVIDER)
 - ✅ pick_template_selftest: ok
@@ -88,7 +88,7 @@ _Generated: 2026-11-28T00:40:35.264Z_
 - ✅ operator_profile_selftest: ok
   - output: operator_profile.selftest: OK (7 test groups, all assertions green)
 - ✅ aggregate_operator_profile: ok
-  - output: operator_profile: live (done=13, invocations=14, traces=912, proposals=10)
+  - output: operator_profile: live (done=13, invocations=14, traces=1090, proposals=12)
 - ✅ operator_profile_lessons_smoke: ok
   - output: operator_profile_lessons.smoke: OK (6 test groups, all assertions green)
 - ✅ operator_profile_inject_smoke: ok

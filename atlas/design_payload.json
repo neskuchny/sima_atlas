@@ -272,10 +272,12 @@
       "size": "lg",
       "parent_block_id": null,
       "contract": {
-        "score": 1,
-        "filled": 5,
+        "score": 0.8,
+        "filled": 4,
         "total": 5,
-        "missing": []
+        "missing": [
+          "depends_on.md"
+        ]
       },
       "progress": {
         "tasks": {
@@ -347,10 +349,12 @@
       "size": "lg",
       "parent_block_id": null,
       "contract": {
-        "score": 1,
-        "filled": 5,
+        "score": 0.8,
+        "filled": 4,
         "total": 5,
-        "missing": []
+        "missing": [
+          "depends_on.md"
+        ]
       },
       "progress": {
         "tasks": {
@@ -393,8 +397,8 @@
       },
       "progress": {
         "tasks": {
-          "done": 24,
-          "total": 35
+          "done": 27,
+          "total": 38
         },
         "kpi": {
           "checked": 1,
@@ -855,24 +859,10 @@
     },
     {
       "from": "b.operator-profile-learner",
-      "to": "b.core-sync",
-      "kind": "data",
-      "label": "depends_on",
-      "biz": "Зависит от b.core-sync."
-    },
-    {
-      "from": "b.operator-profile-learner",
       "to": "b.llm-gateway",
       "kind": "data",
       "label": "depends_on",
       "biz": "Зависит от b.llm-gateway."
-    },
-    {
-      "from": "b.operator-profile-learner",
-      "to": "b.docs",
-      "kind": "data",
-      "label": "depends_on",
-      "biz": "Зависит от b.docs."
     },
     {
       "from": "b.acceptance-verifier-loop",
@@ -915,13 +905,6 @@
       "kind": "data",
       "label": "depends_on",
       "biz": "Зависит от b.db."
-    },
-    {
-      "from": "b.user-docs-generator",
-      "to": "b.agent-orchestrator",
-      "kind": "data",
-      "label": "depends_on",
-      "biz": "Зависит от b.agent-orchestrator."
     },
     {
       "from": "b.user-docs-generator",
@@ -2578,6 +2561,33 @@
         "agent": null,
         "why": "",
         "accept": ""
+      },
+      {
+        "id": "T36",
+        "title": ". Страница — тоже код блока: карта видит, кто открывает чужую страницу (окно десктопа, стартовая страница статического сервера, ожидание порта) и какие чужие скрипты страница подключает. Страницы беру",
+        "status": "done",
+        "priority": "P2",
+        "agent": null,
+        "why": "",
+        "accept": ""
+      },
+      {
+        "id": "T37",
+        "title": ". Desktop → интерфейс подтверждена: окно открывает канвас. Найдены две незаписанные связи — канвас подключает выбор проекта десктопа, Docs Builder открывает канвас для обложки README — и записаны в ca",
+        "status": "done",
+        "priority": "P2",
+        "agent": null,
+        "why": "",
+        "accept": ""
+      },
+      {
+        "id": "T38",
+        "title": ". Убраны зависимости без кода за ними: ученик профиля → Sync Engine (журналы проверок — это хранилище), ученик профиля → Docs Builder (направление обратное и уже записано), генератор пользовательской ",
+        "status": "done",
+        "priority": "P2",
+        "agent": null,
+        "why": "",
+        "accept": ""
       }
     ],
     "b.desktop": [
@@ -3413,10 +3423,10 @@
     }
   ],
   "_meta": {
-    "generated_at": "2026-11-28T00:40:52.681Z",
+    "generated_at": "2026-11-28T01:03:10.457Z",
     "atlas_root": "atlas",
     "client_id": null,
     "block_count": 21,
-    "edge_count": 42
+    "edge_count": 39
   }
 }

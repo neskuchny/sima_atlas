@@ -67,7 +67,7 @@
         "cost_capped": false,
         "evidence_quote": ""
       },
-      "duration_ms": 2
+      "duration_ms": 0
     },
     {
       "id": "A4",
@@ -89,7 +89,7 @@
         "cost_capped": false,
         "evidence_quote": ""
       },
-      "duration_ms": 1
+      "duration_ms": 0
     },
     {
       "id": "A5",
@@ -142,11 +142,11 @@
     "skipped": 6
   },
   "verdict": "inconclusive",
-  "duration_ms": 4,
-  "checked_at": "2026-11-02T13:11:20.400Z",
+  "duration_ms": 1,
+  "checked_at": "2026-11-28T00:41:19.991Z",
   "cache": {
     "hit": false,
-    "reason": "code changed (a commit, or a changed / new file outside atlas/); a contract, graph.json or project rules changed",
-    "lookup_ms": 24.179176
+    "reason": "cached pass expired (611 h old)",
+    "lookup_ms": 0.098234
   }
 }

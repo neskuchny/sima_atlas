@@ -28,7 +28,8 @@ For "implement / fix block X":
 5. `atlas/blocks/<X>/acceptance.md` — how «done» is verified
 6. `atlas/blocks/<X>/depends_on.md` — upstream blocks (`calls.md` — what X
    uses at runtime without it ordering the build: starts, HTTP calls, other
-   blocks' data it writes into or reads where depends_on would close a cycle).
+   blocks' pages it opens or scripts it loads, other blocks' data it writes
+   into or reads where depends_on would close a cycle).
    An atlas file belongs to the block whose `files.md` lists it; reading or
    writing another block's atlas file is a connection to that block (R-8.16, R-8.17)
 7. For each dep `<D>`: only `atlas/blocks/<D>/provides.md`

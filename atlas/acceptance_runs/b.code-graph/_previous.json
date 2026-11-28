@@ -15,17 +15,17 @@
         "expect_in_stdout": "build_code_graph: wrote"
       },
       "verdict": "pass",
-      "evidence": "node scripts/build_code_graph.mjs && node -e \"JSON.parse(require('fs').readFileSync('atlas/code_graph.json','utf8'))\" → exit 0 (341ms); first line: \"build_code_graph: wrote atlas/code_graph.json (205 files, 17 cross-block edges)\"",
+      "evidence": "node scripts/build_code_graph.mjs && node -e \"JSON.parse(require('fs').readFileSync('atlas/code_graph.json','utf8'))\" → exit 0 (367ms); first line: \"build_code_graph: wrote atlas/code_graph.json (205 files, 16 cross-block edges)\"",
       "reasoning": "shell exit code 0 and stdout matches /build_code_graph: wrote/",
       "raw": {
         "cmd": "node scripts/build_code_graph.mjs && node -e \"JSON.parse(require('fs').readFileSync('atlas/code_graph.json','utf8'))\"",
         "exit_code": 0,
-        "stdout": "build_code_graph: wrote atlas/code_graph.json (205 files, 17 cross-block edges)\n",
+        "stdout": "build_code_graph: wrote atlas/code_graph.json (205 files, 16 cross-block edges)\n",
         "stderr": "",
-        "duration_ms": 341,
+        "duration_ms": 367,
         "timed_out": false
       },
-      "duration_ms": 341
+      "duration_ms": 367
     },
     {
       "id": "A2",
@@ -39,17 +39,17 @@
         "expect_in_stdout": "OK"
       },
       "verdict": "pass",
-      "evidence": "node tests/code_graph_extractor.selftest.mjs → exit 0 (554ms); first line: \"  deterministic — sha256(54339af612c7…) matches across runs\"",
+      "evidence": "node tests/code_graph_extractor.selftest.mjs → exit 0 (753ms); first line: \"  deterministic — sha256(7675aac2b071…) matches across runs\"",
       "reasoning": "shell exit code 0 and stdout matches /OK/",
       "raw": {
         "cmd": "node tests/code_graph_extractor.selftest.mjs",
         "exit_code": 0,
-        "stdout": "  deterministic — sha256(54339af612c7…) matches across runs\ncode_graph_extractor.selftest: OK (9 test groups, all assertions green)\n",
+        "stdout": "  deterministic — sha256(7675aac2b071…) matches across runs\ncode_graph_extractor.selftest: OK (9 test groups, all assertions green)\n",
         "stderr": "",
-        "duration_ms": 554,
+        "duration_ms": 753,
         "timed_out": false
       },
-      "duration_ms": 554
+      "duration_ms": 753
     },
     {
       "id": "A3",
@@ -63,17 +63,17 @@
         "expect_in_stdout": "OK"
       },
       "verdict": "pass",
-      "evidence": "node tests/code_graph_validator.selftest.mjs → exit 0 (255ms); first line: \"code_graph_validator.selftest: OK (8 test groups, all assertions green)\"",
+      "evidence": "node tests/code_graph_validator.selftest.mjs → exit 0 (212ms); first line: \"code_graph_validator.selftest: OK (8 test groups, all assertions green)\"",
       "reasoning": "shell exit code 0 and stdout matches /OK/",
       "raw": {
         "cmd": "node tests/code_graph_validator.selftest.mjs",
         "exit_code": 0,
         "stdout": "code_graph_validator.selftest: OK (8 test groups, all assertions green)\n",
         "stderr": "",
-        "duration_ms": 255,
+        "duration_ms": 212,
         "timed_out": false
       },
-      "duration_ms": 255
+      "duration_ms": 212
     },
     {
       "id": "A4",
@@ -98,7 +98,7 @@
           "  \"by_block\": {"
         ]
       },
-      "duration_ms": 3
+      "duration_ms": 8
     },
     {
       "id": "A5",
@@ -112,17 +112,17 @@
         "expect_in_stdout": "OK"
       },
       "verdict": "pass",
-      "evidence": "node scripts/validate_code_graph_vs_contracts.mjs → exit 0 (639ms); first line: \"Code-graph: OK (33 warning(s) — non-blocking; review atlas/sync_report.json codeGraphDrift)\"",
+      "evidence": "node scripts/validate_code_graph_vs_contracts.mjs → exit 0 (649ms); first line: \"Code-graph: OK (33 warning(s) — non-blocking; review atlas/sync_report.json codeGraphDrift)\"",
       "reasoning": "shell exit code 0 and stdout matches /OK/",
       "raw": {
         "cmd": "node scripts/validate_code_graph_vs_contracts.mjs",
         "exit_code": 0,
         "stdout": "Code-graph: OK (33 warning(s) — non-blocking; review atlas/sync_report.json codeGraphDrift)\n ~ warning: provided_capability_not_exported :: b.acceptance-verifier-loop :: acceptance_gate_decision\n ~ warning: provided_capability_not_exported :: b.acceptance-verifier-loop :: acceptance_run_report\n ~ warning: provided_capability_not_exported :: b.acceptance-verifier-loop :: assertion_parser\n ~ warning: provided_capability_not_exported :: b.acceptance-verifier-loop :: evidence_collector_runtime\n ~ warning: provided_capability_not_exported :: b.agent-orchestrator :: block_meaning_api\n ~ warning: provided_capability_not_exported :: b.agent-orchestrator :: pipeline_execution\n ~ warning: provided_capability_not_exported :: b.clarify :: assumption_registry\n ~ warning: provided_capability_not_exported :: b.clarify :: clarification_questions\n ~ warning: provided_capability_not_exported :: b.clarify :: contract_quality_lint\n ~ warning: provided_capability_not_exported :: b.clarify :: declared_understanding\n ~ warning: provided_capability_not_exported :: b.clarify :: frame_review_gate\n ~ warning: provided_capability_not_exported :: b.clarify :: trajectory_reader\n ~ warning: provided_capability_not_exported :: b.clarify :: uncertainty_marker_gate\n ~ warning: provided_capability_not_exported :: b.core-sync :: contract_validation\n ~ warning: provided_capability_not_exported :: b.db :: atlas_state_store\n ~ warning: provided_capability_not_exported :: b.db :: file_registry\n ~ warning: provided_capability_not_exported :: b.desktop :: desktop_app\n ~ warning: provided_capability_not_exported :: b.desktop :: electron_main_process\n ~ warning: provided_capability_not_exported :: b.desktop :: platform_installers\n ~ warning: provided_capability_not_exported :: b.diff-review :: blocking_problem_finder\n ~ warning: provided_capability_not_exported :: b.diff-review :: diff_review_verdict\n ~ warning: provided_capability_not_exported :: b.docs :: tz_bundle\n ~ warning: provided_capability_not_exported :: b.docs :: wiki_bundle\n ~ warning: provided_capability_not_exported :: b.llm-gateway :: llm_call_structured\n ~ warning: provided_capability_not_exported :: b.llm-gateway :: llm_extract_block_schema\n ~ warning: provided_capability_not_exported :: b.llm-gateway :: llm_provider_description\n ~ warning: provided_capability_not_exported :: b.llm-gateway :: llm_summarize_distillate\n ~ warning: provided_capability_not_exported :: b.llm-gateway :: llm_validate_drift\n ~ warning: provided_capability_not_exported :: b.smoke-sandbox :: e2e_test_target\n ~ warning: provided_capability_not_exported :: b.user-docs-generator :: block_ui_introspection\n ~ warning: provided_capability_not_exported :: b.user-docs-generator :: end_user_docs_set\n ~ warning: provided_capability_not_exported :: b.user-docs-generator :: tutorial_renderer\n ~ warning: provided_capability_not_exported :: b.user-docs-generator :: user_docs_meta\n",
         "stderr": "",
-        "duration_ms": 639,
+        "duration_ms": 649,
         "timed_out": false
       },
-      "duration_ms": 639
+      "duration_ms": 649
     },
     {
       "id": "A6",
@@ -161,17 +161,17 @@
         "expect_in_stdout": "deterministic"
       },
       "verdict": "pass",
-      "evidence": "node tests/code_graph_extractor.selftest.mjs → exit 0 (563ms); first line: \"  deterministic — sha256(54339af612c7…) matches across runs\"",
+      "evidence": "node tests/code_graph_extractor.selftest.mjs → exit 0 (609ms); first line: \"  deterministic — sha256(7675aac2b071…) matches across runs\"",
       "reasoning": "shell exit code 0 and stdout matches /deterministic/",
       "raw": {
         "cmd": "node tests/code_graph_extractor.selftest.mjs",
         "exit_code": 0,
-        "stdout": "  deterministic — sha256(54339af612c7…) matches across runs\ncode_graph_extractor.selftest: OK (9 test groups, all assertions green)\n",
+        "stdout": "  deterministic — sha256(7675aac2b071…) matches across runs\ncode_graph_extractor.selftest: OK (9 test groups, all assertions green)\n",
         "stderr": "",
-        "duration_ms": 563,
+        "duration_ms": 609,
         "timed_out": false
       },
-      "duration_ms": 563
+      "duration_ms": 609
     },
     {
       "id": "A8",
@@ -185,17 +185,17 @@
         "expect_in_stdout": "OK [(]9 groups[)]"
       },
       "verdict": "pass",
-      "evidence": "node tests/atlas_map.selftest.mjs → exit 0 (626ms); first line: \"atlas_map.selftest: OK (9 groups)\"",
+      "evidence": "node tests/atlas_map.selftest.mjs → exit 0 (750ms); first line: \"atlas_map.selftest: OK (9 groups)\"",
       "reasoning": "shell exit code 0 and stdout matches /OK [(]9 groups[)]/",
       "raw": {
         "cmd": "node tests/atlas_map.selftest.mjs",
         "exit_code": 0,
         "stdout": "atlas_map.selftest: OK (9 groups)\n",
         "stderr": "",
-        "duration_ms": 626,
+        "duration_ms": 750,
         "timed_out": false
       },
-      "duration_ms": 626
+      "duration_ms": 750
     },
     {
       "id": "A9",
@@ -209,17 +209,17 @@
         "expect_in_stdout": "\\\"code_graph\\\": true"
       },
       "verdict": "pass",
-      "evidence": "node scripts/atlas_map.mjs --summary → exit 0 (827ms); first line: \"{\"",
+      "evidence": "node scripts/atlas_map.mjs --summary → exit 0 (1015ms); first line: \"{\"",
       "reasoning": "shell exit code 0 and stdout matches /\\\"code_graph\\\": true/",
       "raw": {
         "cmd": "node scripts/atlas_map.mjs --summary",
         "exit_code": 0,
-        "stdout": "{\n  \"blocks\": 19,\n  \"files\": 205,\n  \"lines\": 54445,\n  \"parts\": 1940,\n  \"links\": 69,\n  \"code_links\": 59,\n  \"contract_only\": 10,\n  \"code_only\": 0,\n  \"tests_only\": 5,\n  \"roles\": {\n    \"app\": 2,\n    \"generated\": 1,\n    \"page\": 10,\n    \"config\": 1,\n    \"command\": 60,\n    \"library\": 44,\n    \"server\": 1,\n    \"orphan\": 3,\n    \"validator\": 23,\n    \"test\": 60\n  },\n  \"source\": {\n    \"commit\": \"6d14e65\",\n    \"date\": \"2026-11-02\",\n    \"code_graph\": true,\n    \"git\": true\n  },\n  \"by_kind\": {\n    \"file\": 403,\n    \"import\": 40,\n    \"start\": 53,\n    \"http\": 8,\n    \"via\": 70\n  },\n  \"data\": {\n    \"files\": 60,\n    \"unowned\": []\n  }\n}\n",
+        "stdout": "{\n  \"blocks\": 19,\n  \"files\": 205,\n  \"lines\": 54394,\n  \"parts\": 1940,\n  \"links\": 68,\n  \"code_links\": 60,\n  \"contract_only\": 8,\n  \"code_only\": 0,\n  \"tests_only\": 5,\n  \"roles\": {\n    \"app\": 2,\n    \"generated\": 1,\n    \"page\": 10,\n    \"config\": 1,\n    \"command\": 61,\n    \"library\": 43,\n    \"server\": 1,\n    \"orphan\": 3,\n    \"validator\": 23,\n    \"test\": 60\n  },\n  \"source\": {\n    \"commit\": \"5a82d56\",\n    \"date\": \"2026-11-02\",\n    \"code_graph\": true,\n    \"git\": true\n  },\n  \"by_kind\": {\n    \"file\": 403,\n    \"import\": 39,\n    \"start\": 53,\n    \"http\": 8,\n    \"via\": 71\n  },\n  \"data\": {\n    \"files\": 60,\n    \"unowned\": []\n  }\n}\n",
         "stderr": "",
-        "duration_ms": 827,
+        "duration_ms": 1015,
         "timed_out": false
       },
-      "duration_ms": 827
+      "duration_ms": 1015
     },
     {
       "id": "A10",
@@ -233,17 +233,17 @@
         "expect_in_stdout": "runtime calls: 0 undeclared, 0 stale, 0 unknown"
       },
       "verdict": "pass",
-      "evidence": "node scripts/validate_code_graph_vs_contracts.mjs --runtime-calls → exit 0 (684ms); first line: \"runtime calls: 0 undeclared, 0 stale, 0 unknown\"",
+      "evidence": "node scripts/validate_code_graph_vs_contracts.mjs --runtime-calls → exit 0 (680ms); first line: \"runtime calls: 0 undeclared, 0 stale, 0 unknown\"",
       "reasoning": "shell exit code 0 and stdout matches /runtime calls: 0 undeclared, 0 stale, 0 unknown/",
       "raw": {
         "cmd": "node scripts/validate_code_graph_vs_contracts.mjs --runtime-calls",
         "exit_code": 0,
         "stdout": "runtime calls: 0 undeclared, 0 stale, 0 unknown\n",
         "stderr": "",
-        "duration_ms": 684,
+        "duration_ms": 680,
         "timed_out": false
       },
-      "duration_ms": 684
+      "duration_ms": 680
     },
     {
       "id": "A11",
@@ -257,17 +257,17 @@
         "expect_in_stdout": "data links: 0 undeclared, 0 atlas files without an owner"
       },
       "verdict": "pass",
-      "evidence": "node scripts/validate_code_graph_vs_contracts.mjs --data-links → exit 0 (593ms); first line: \"data links: 0 undeclared, 0 atlas files without an owner\"",
+      "evidence": "node scripts/validate_code_graph_vs_contracts.mjs --data-links → exit 0 (672ms); first line: \"data links: 0 undeclared, 0 atlas files without an owner\"",
       "reasoning": "shell exit code 0 and stdout matches /data links: 0 undeclared, 0 atlas files without an owner/",
       "raw": {
         "cmd": "node scripts/validate_code_graph_vs_contracts.mjs --data-links",
         "exit_code": 0,
         "stdout": "data links: 0 undeclared, 0 atlas files without an owner\n",
         "stderr": "",
-        "duration_ms": 593,
+        "duration_ms": 672,
         "timed_out": false
       },
-      "duration_ms": 593
+      "duration_ms": 672
     }
   ],
   "counts": {
@@ -277,11 +277,11 @@
   },
   "verdict": "pass",
   "inconclusive_if_declared": 1,
-  "duration_ms": 5089,
-  "checked_at": "2026-11-02T13:11:17.789Z",
+  "duration_ms": 5721,
+  "checked_at": "2026-11-28T00:41:17.150Z",
   "cache": {
     "hit": false,
-    "reason": "code changed (a commit, or a changed / new file outside atlas/); a contract, graph.json or project rules changed; a file this block's assertions read changed",
-    "lookup_ms": 34.384709
+    "reason": "cached pass expired (611 h old)",
+    "lookup_ms": 0.244446
   }
 }

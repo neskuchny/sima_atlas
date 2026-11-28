@@ -82,10 +82,11 @@ const LINK_KIND = {
   import: { icon: '⇢', key: 'map.lk_import', fb: 'import' },
   http: { icon: '⌁', key: 'map.lk_http', fb: 'API call' },
   start: { icon: '▶', key: 'map.lk_start', fb: 'starts a process' },
+  page: { icon: '▣', key: 'map.lk_page', fb: 'a page: opens it, or loads a script into it' },
   file: { icon: '▤', key: 'map.lk_file', fb: 'its data: an atlas file' },
   via: { icon: '⇉', key: 'map.lk_via', fb: 'through the server' },
 };
-const LINK_KINDS = ['import', 'http', 'start', 'file', 'via'];
+const LINK_KINDS = ['import', 'http', 'start', 'page', 'file', 'via'];
 const dateRu = (d) => {
   const [, m, dd] = String(d || '').split('-');
   return m ? `${+dd} ${['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'][+m - 1]}` : '';
@@ -161,13 +162,18 @@ const linkStateText = (l) => ({
   'contract-only': tr('map.ls_contract_only', 'only in the contract — no code uses it'),
 }[linkState(l)]);
 function linkSummary(l) {
-  const n = { import: 0, http: 0, start: 0, file: 0, via: 0 };
+  const n = { import: 0, http: 0, start: 0, page: 0, file: 0, via: 0 };
   for (const c of l.code) n[c.kind] = (n[c.kind] || 0) + 1;
   const distinct = (kind) => new Set(l.code.filter((c) => c.kind === kind).flatMap((c) => c.names)).size;
   const parts = [];
   if (n.import) parts.push(plural(n.import, W.imp));
   if (n.http) parts.push(`${tr('map.calls', 'calls')} ${plural(distinct('http'), W.route)}`);
   if (n.start) parts.push(plural(n.start, W.start));
+  if (n.page) {
+    const pg = l.code.filter((c) => c.kind === 'page');
+    if (pg.some((c) => /\.html?$/.test(c.to_file))) parts.push(tr('map.opens_page', 'opens its page'));
+    if (pg.some((c) => /\.html?$/.test(c.from_file))) parts.push(tr('map.loads_script', 'its script on the page'));
+  }
   if (n.file) {
     const fc = l.code.filter((c) => c.kind === 'file');
     const r = fc.some((c) => c.mode !== 'write'), w = fc.some((c) => c.mode !== 'read');
@@ -850,6 +856,7 @@ function Legend({ level, lens, commit }) {
 // ── inspector ───────────────────────────────────────────────────────────────
 function CodeRow({ c, ix, go, dir }) {
   const from = ix.fileByPath.get(c.from_file), to = ix.fileByPath.get(c.to_file);
+  // R-8.19 — a page is not on the map: its row names it and leads nowhere
   const names = c.names?.length ? <span className="nm">{c.names.slice(0, 6).join(', ')}{c.names.length > 6 ? ` +${c.names.length - 6}` : ''}</span> : null;
   // R-8.16 — an atlas file: what the line does with it; through the server:
   // the route, then what the route's code uses.
@@ -857,12 +864,14 @@ function CodeRow({ c, ix, go, dir }) {
     ? <><span className={`cm-dm m-${c.mode}`}>{modeText(c.mode)}</span> <span className="mono">{dataPath(c.names[0])}</span></>
     : c.kind === 'via'
       ? <><span className="mono">{c.route}</span> → <span className="mono">{c.to_file.startsWith('atlas/') ? dataPath(c.to_file.slice(6)) : to?.base || base(c.to_file)}</span>{c.to_file.startsWith('atlas/') ? null : names}</>
-      : <><span className="mono">{to?.base || base(c.to_file)}</span>{names}</>;
+      : c.kind === 'page'
+        ? <span className="mono">{to?.base || c.to_file}</span>
+        : <><span className="mono">{to?.base || base(c.to_file)}</span>{names}</>;
   return (
     <li>
-      <button type="button" onClick={() => go({ level: 'file', file: c.from_file })} title={tr('map.open_file', 'Open the file')}>
+      <button type="button" disabled={!from} onClick={() => from && go({ level: 'file', file: c.from_file })} title={from ? tr('map.open_file', 'Open the file') : ''}>
         <span className="lk">{LINK_KIND[c.kind].icon}</span>
-        <span className="t"><b className="mono">{from?.base || base(c.from_file)}{c.line ? `:${c.line}` : ''}</b> → {target}</span>
+        <span className="t"><b className="mono">{from?.base || c.from_file}{c.line ? `:${c.line}` : ''}</b> → {target}</span>
       </button>
     </li>
   );
@@ -879,7 +888,7 @@ function LinkCard({ ix, l, go, setSel, jump }) {
       <h3 className="cm-ititle">{a?.title} → {z?.title}</h3>
       <p className={`cm-lstate ls-${linkState(l)}`}>{linkStateText(l)}{l.tests_only ? ` · ${tr('map.tests_only', 'only tests use it')}` : ''}</p>
       {(l.declared_in || []).length > 0 && (
-        <p className="cm-itext cm-muted">{tr('map.declared_in', 'Written in')}: {(l.declared_in || []).map((d) => (d === 'calls' ? tr('map.declared_calls', 'calls.md — used while it works: a start, a call, another block\'s data (not the build order)') : tr('map.declared_deps', 'depends_on.md — a dependency (it orders building)'))).join('; ')}.</p>
+        <p className="cm-itext cm-muted">{tr('map.declared_in', 'Written in')}: {(l.declared_in || []).map((d) => (d === 'calls' ? tr('map.declared_calls', 'calls.md — used while it works: a start, a call, a page, another block\'s data (not the build order)') : tr('map.declared_deps', 'depends_on.md — a dependency (it orders building)'))).join('; ')}.</p>
       )}
       <p className="cm-itext">{tr('map.link_read', 'Reads as')}: «{a?.title} {tr('map.link_uses', 'uses')} {z?.title}». {linkSummary(l)}.</p>
       {LINK_KINDS.map((k) => byKind[k].length > 0 && (

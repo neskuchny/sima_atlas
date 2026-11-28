@@ -1,6 +1,6 @@
 {
   "operator_id": "default",
-  "updated_at": "2026-11-28T00:40:48.077Z",
+  "updated_at": "2026-11-28T01:03:05.812Z",
   "_status": "live",
   "_min_data": {
     "done_transitions": 13,
@@ -334,23 +334,23 @@
       "avg_cost_usd": 0
     },
     "mock": {
-      "count": 908,
-      "fallback_to_mock_count": 6,
+      "count": 1086,
+      "fallback_to_mock_count": 7,
       "total_cost_usd": 0,
-      "schema_ok_count": 908,
+      "schema_ok_count": 1086,
       "fallback_rate": 0.01,
       "schema_ok_rate": 1,
       "avg_cost_usd": 0
     }
   },
   "proposals_stats": {
-    "total": 10,
+    "total": 12,
     "accept_rate": 0,
     "reject_rate": 0,
-    "pending": 10
+    "pending": 12
   },
   "decisions_stats": {
-    "total": 3756,
+    "total": 3764,
     "blocks_with_decisions": 13
   },
   "patterns_stats": {
@@ -759,7 +759,7 @@
   "_preview": {
     "total_done": 13,
     "total_invocations": 14,
-    "total_traces": 912,
-    "total_proposals": 10
+    "total_traces": 1090,
+    "total_proposals": 12
   }
 }

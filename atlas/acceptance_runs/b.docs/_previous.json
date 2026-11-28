@@ -15,17 +15,17 @@
         "expect_in_stdout": "OK"
       },
       "verdict": "pass",
-      "evidence": "node scripts/validate_no_template_placeholders.mjs → exit 0 (63ms); first line: \"Template-placeholder validation: OK (21 blocks scanned)\"",
+      "evidence": "node scripts/validate_no_template_placeholders.mjs → exit 0 (57ms); first line: \"Template-placeholder validation: OK (21 blocks scanned)\"",
       "reasoning": "shell exit code 0 and stdout matches /OK/",
       "raw": {
         "cmd": "node scripts/validate_no_template_placeholders.mjs",
         "exit_code": 0,
         "stdout": "Template-placeholder validation: OK (21 blocks scanned)\n",
         "stderr": "Template-placeholder validation warnings:\n ⚠ b.smoke-sandbox: tasks.md is suspiciously short (28 chars)\n",
-        "duration_ms": 63,
+        "duration_ms": 57,
         "timed_out": false
       },
-      "duration_ms": 63
+      "duration_ms": 57
     },
     {
       "id": "A2",
@@ -51,7 +51,7 @@
           "<li>[x] <strong>A2.</strong> В <code>wiki.html</code> присутствует <code>&lt;div class=\"mermaid\"&gt;</code> с актуальным графом по <code>graph.json</code>.</li>"
         ]
       },
-      "duration_ms": 6
+      "duration_ms": 5
     },
     {
       "id": "A3",
@@ -65,17 +65,17 @@
         "expect_in_stdout": "OK"
       },
       "verdict": "pass",
-      "evidence": "node tests/docs_generators.selftest.mjs → exit 0 (311ms); first line: \"docs_generators.selftest: OK (3 groups, all assertions green)\"",
+      "evidence": "node tests/docs_generators.selftest.mjs → exit 0 (248ms); first line: \"docs_generators.selftest: OK (3 groups, all assertions green)\"",
       "reasoning": "shell exit code 0 and stdout matches /OK/",
       "raw": {
         "cmd": "node tests/docs_generators.selftest.mjs",
         "exit_code": 0,
         "stdout": "docs_generators.selftest: OK (3 groups, all assertions green)\n",
         "stderr": "",
-        "duration_ms": 311,
+        "duration_ms": 248,
         "timed_out": false
       },
-      "duration_ms": 311
+      "duration_ms": 248
     },
     {
       "id": "A4",
@@ -115,17 +115,17 @@
         "expect_in_stdout": "OK"
       },
       "verdict": "pass",
-      "evidence": "node tests/docs_generators.selftest.mjs → exit 0 (273ms); first line: \"docs_generators.selftest: OK (3 groups, all assertions green)\"",
+      "evidence": "node tests/docs_generators.selftest.mjs → exit 0 (244ms); first line: \"docs_generators.selftest: OK (3 groups, all assertions green)\"",
       "reasoning": "shell exit code 0 and stdout matches /OK/",
       "raw": {
         "cmd": "node tests/docs_generators.selftest.mjs",
         "exit_code": 0,
         "stdout": "docs_generators.selftest: OK (3 groups, all assertions green)\n",
         "stderr": "",
-        "duration_ms": 273,
+        "duration_ms": 244,
         "timed_out": false
       },
-      "duration_ms": 273
+      "duration_ms": 244
     }
   ],
   "counts": {
@@ -134,11 +134,11 @@
     "skipped": 0
   },
   "verdict": "pass",
-  "duration_ms": 654,
-  "checked_at": "2026-11-28T00:41:07.492Z",
+  "duration_ms": 554,
+  "checked_at": "2026-11-28T01:03:24.534Z",
   "cache": {
     "hit": false,
-    "reason": "cached pass expired (611 h old)",
-    "lookup_ms": 0.185698
+    "reason": "code changed (a commit, or a changed / new file outside atlas/); a contract, graph.json or project rules changed; a file this block's assertions read changed",
+    "lookup_ms": 25.330638
   }
 }

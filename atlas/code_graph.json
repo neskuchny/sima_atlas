@@ -2101,6 +2101,11 @@
       "exports": [
         {
           "kind": "named",
+          "line": 1090,
+          "name": "readMapFile"
+        },
+        {
+          "kind": "named",
           "line": 121,
           "name": "routeFromRegex"
         },
@@ -2121,28 +2126,33 @@
         },
         {
           "kind": "named",
-          "line": 268,
+          "line": 284,
           "name": "entryPoints"
         },
         {
           "kind": "named",
-          "line": 299,
+          "line": 323,
+          "name": "repoOwners"
+        },
+        {
+          "kind": "named",
+          "line": 334,
+          "name": "pageNames"
+        },
+        {
+          "kind": "named",
+          "line": 344,
+          "name": "pagesOpened"
+        },
+        {
+          "kind": "named",
+          "line": 357,
+          "name": "pageScripts"
+        },
+        {
+          "kind": "named",
+          "line": 369,
           "name": "httpCalls"
-        },
-        {
-          "kind": "named",
-          "line": 340,
-          "name": "trackedAtlas"
-        },
-        {
-          "kind": "named",
-          "line": 361,
-          "name": "atlasVocabulary"
-        },
-        {
-          "kind": "named",
-          "line": 381,
-          "name": "atlasNamesInCode"
         },
         {
           "kind": "named",
@@ -2151,8 +2161,13 @@
         },
         {
           "kind": "named",
-          "line": 407,
-          "name": "dataRefs"
+          "line": 410,
+          "name": "trackedAtlas"
+        },
+        {
+          "kind": "named",
+          "line": 431,
+          "name": "atlasVocabulary"
         },
         {
           "kind": "named",
@@ -2161,18 +2176,13 @@
         },
         {
           "kind": "named",
-          "line": 482,
-          "name": "dataOwners"
+          "line": 451,
+          "name": "atlasNamesInCode"
         },
         {
           "kind": "named",
-          "line": 504,
-          "name": "artefactOwners"
-        },
-        {
-          "kind": "named",
-          "line": 528,
-          "name": "spawnedScripts"
+          "line": 477,
+          "name": "dataRefs"
         },
         {
           "kind": "named",
@@ -2182,32 +2192,37 @@
         {
           "kind": "named",
           "line": 552,
+          "name": "dataOwners"
+        },
+        {
+          "kind": "named",
+          "line": 574,
+          "name": "artefactOwners"
+        },
+        {
+          "kind": "named",
+          "line": 598,
+          "name": "spawnedScripts"
+        },
+        {
+          "kind": "named",
+          "line": 622,
           "name": "generatedBy"
         },
         {
           "kind": "named",
-          "line": 563,
+          "line": 633,
           "name": "fileRole"
         },
         {
           "kind": "named",
-          "line": 587,
+          "line": 657,
           "name": "filePurpose"
         },
         {
           "kind": "named",
-          "line": 702,
+          "line": 774,
           "name": "blockLinks"
-        },
-        {
-          "kind": "named",
-          "line": 745,
-          "name": "readCalls"
-        },
-        {
-          "kind": "named",
-          "line": 755,
-          "name": "buildCodeMap"
         },
         {
           "kind": "named",
@@ -2216,13 +2231,18 @@
         },
         {
           "kind": "named",
-          "line": 87,
-          "name": "wantLine"
+          "line": 819,
+          "name": "readCalls"
         },
         {
           "kind": "named",
-          "line": 997,
-          "name": "readMapFile"
+          "line": 829,
+          "name": "buildCodeMap"
+        },
+        {
+          "kind": "named",
+          "line": 87,
+          "name": "wantLine"
         }
       ],
       "imports": [
@@ -7817,7 +7837,7 @@
       "exports": [
         {
           "kind": "named",
-          "line": 221,
+          "line": 223,
           "name": "validate"
         }
       ],
@@ -9455,17 +9475,17 @@
       "exports": [
         {
           "kind": "named",
-          "line": 218,
+          "line": 222,
           "name": "one"
         },
         {
           "kind": "named",
-          "line": 367,
+          "line": 371,
           "name": "buildMap"
         },
         {
           "kind": "named",
-          "line": 50,
+          "line": 54,
           "name": "BIG"
         }
       ],
@@ -9474,7 +9494,7 @@
           "external": false,
           "from": "../scripts/lib.mjs",
           "kind": "static",
-          "line": 116,
+          "line": 120,
           "resolved_to": null,
           "specifiers": [
             {
@@ -9487,7 +9507,7 @@
           "external": true,
           "from": "node:fs",
           "kind": "static",
-          "line": 27,
+          "line": 274,
           "resolved_to": null,
           "specifiers": [
             {
@@ -9500,7 +9520,7 @@
           "external": true,
           "from": "node:fs",
           "kind": "static",
-          "line": 270,
+          "line": 30,
           "resolved_to": null,
           "specifiers": [
             {
@@ -9513,7 +9533,7 @@
           "external": true,
           "from": "node:os",
           "kind": "static",
-          "line": 28,
+          "line": 31,
           "resolved_to": null,
           "specifiers": [
             {
@@ -9526,7 +9546,7 @@
           "external": true,
           "from": "node:path",
           "kind": "static",
-          "line": 29,
+          "line": 32,
           "resolved_to": null,
           "specifiers": [
             {
@@ -9539,7 +9559,7 @@
           "external": true,
           "from": "node:url",
           "kind": "static",
-          "line": 30,
+          "line": 33,
           "resolved_to": null,
           "specifiers": [
             {
@@ -9552,7 +9572,7 @@
           "external": true,
           "from": "node:child_process",
           "kind": "static",
-          "line": 31,
+          "line": 34,
           "resolved_to": null,
           "specifiers": [
             {
@@ -9565,7 +9585,7 @@
           "external": false,
           "from": "./map.mjs",
           "kind": "static",
-          "line": 358,
+          "line": 362,
           "resolved_to": null,
           "specifiers": [
             {
@@ -9578,7 +9598,7 @@
           "external": true,
           "from": "node:http",
           "kind": "static",
-          "line": 62,
+          "line": 66,
           "resolved_to": null,
           "specifiers": [
             {

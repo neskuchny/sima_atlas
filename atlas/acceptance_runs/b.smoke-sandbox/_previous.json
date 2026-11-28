@@ -41,17 +41,17 @@
         "cmd": "! grep -lF 'b.smoke-sandbox' atlas/blocks/*/mission.md | grep -vF 'atlas/blocks/b.smoke-sandbox/'"
       },
       "verdict": "pass",
-      "evidence": "! grep -lF 'b.smoke-sandbox' atlas/blocks/*/mission.md | grep -vF 'atlas/blocks/b.smoke-sandbox/' → exit 0 (4ms); first line: \"\"",
+      "evidence": "! grep -lF 'b.smoke-sandbox' atlas/blocks/*/mission.md | grep -vF 'atlas/blocks/b.smoke-sandbox/' → exit 0 (6ms); first line: \"\"",
       "reasoning": "shell exit code 0",
       "raw": {
         "cmd": "! grep -lF 'b.smoke-sandbox' atlas/blocks/*/mission.md | grep -vF 'atlas/blocks/b.smoke-sandbox/'",
         "exit_code": 0,
         "stdout": "",
         "stderr": "",
-        "duration_ms": 4,
+        "duration_ms": 6,
         "timed_out": false
       },
-      "duration_ms": 4
+      "duration_ms": 6
     },
     {
       "id": "A3",
@@ -65,17 +65,17 @@
         "expect_in_stdout": "OK"
       },
       "verdict": "pass",
-      "evidence": "node scripts/mcp_smoke_e2e.mjs → exit 0 (2067ms); first line: \"mcp_smoke_e2e: OK (32 tools exercised)\"",
+      "evidence": "node scripts/mcp_smoke_e2e.mjs → exit 0 (2404ms); first line: \"mcp_smoke_e2e: OK (32 tools exercised)\"",
       "reasoning": "shell exit code 0 and stdout matches /OK/",
       "raw": {
         "cmd": "node scripts/mcp_smoke_e2e.mjs",
         "exit_code": 0,
         "stdout": "mcp_smoke_e2e: OK (32 tools exercised)\n",
         "stderr": "",
-        "duration_ms": 2067,
+        "duration_ms": 2404,
         "timed_out": false
       },
-      "duration_ms": 2067
+      "duration_ms": 2404
     }
   ],
   "counts": {
@@ -84,11 +84,11 @@
     "skipped": 0
   },
   "verdict": "pass",
-  "duration_ms": 2072,
-  "checked_at": "2026-11-02T13:11:20.239Z",
+  "duration_ms": 2410,
+  "checked_at": "2026-11-28T00:41:19.899Z",
   "cache": {
     "hit": false,
-    "reason": "code changed (a commit, or a changed / new file outside atlas/); a contract, graph.json or project rules changed",
-    "lookup_ms": 22.589293
+    "reason": "cached pass expired (611 h old)",
+    "lookup_ms": 0.121249
   }
 }

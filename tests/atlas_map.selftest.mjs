@@ -23,6 +23,9 @@
 //       call, and a call through the server backing a declared link; the
 //       vocabulary comes from git and from what the code makes, not from what
 //       runs left on disk (R-8.17)
+//   g10 pages (R-8.19): the names code uses for a page, what opens it (a
+//       window, a static server, a wait for the port), what it loads, and the
+//       links both make between blocks
 
 import fs from 'node:fs';
 import os from 'node:os';
@@ -33,6 +36,7 @@ import {
   segmentsOf, fileStack, entryPoints, httpCalls, spawnedScripts, generatedBy,
   fileRole, filePurpose, blockLinks, buildCodeMap, readMapFile, wantLine, missionLine,
   routeFromRegex, atlasVocabulary, dataRefs, dataOwners, artefactOwners, trackedAtlas, atlasNamesInCode,
+  pageNames, pagesOpened, pageScripts,
 } from '../scripts/atlas_map.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -444,9 +448,55 @@ try {
   }
 }
 
+// ── g10: pages (R-8.19) ────────────────────────────────────────────────────
+{
+  const names = pageNames('frontend/atlas_design/index.html');
+  check('g10: a page is named with its folder — never «index.html» alone', [...names].sort().join() === 'atlas_design/,atlas_design/index.html,frontend/atlas_design/,frontend/atlas_design/index.html', [...names].join());
+  const byName = new Map([...names].map((n) => [n, 'frontend/atlas_design/index.html']));
+  const opened = pagesOpened([
+    "if (urlPath === '/') urlPath = '/atlas_design/';",
+    'win.loadURL(`http://127.0.0.1:${port}/atlas_design/?client=example&api=${api}`);',
+    "await waitForPort(port, '/atlas_design/index.html', 5000);",
+    "const css = '/atlas_design/styles.css';",
+    "// win.loadURL('/atlas_design/')",
+    "const root = path.join(ROOT, 'frontend');",
+  ].join('\n'), byName);
+  check('g10: what opens a page — a start page, a window, a wait; not a stylesheet, a comment or the folder', opened.map((o) => o.line).join() === '1,2,3', JSON.stringify(opened));
+  const sc = pageScripts('<script src="a.jsx?v=1"></script>\n<script src="https://unpkg.com/react.js"></script>\n<script type="text/babel" src="../shared/b.js"></script>\n', 'web/app/index.html');
+  check('g10: what a page loads — from its folder, not from a CDN', sc.map((x) => `${x.line}:${x.file}`).join() === '1:web/app/a.jsx,3:web/shared/b.js', JSON.stringify(sc));
+
+  const t11 = fs.mkdtempSync(path.join(os.tmpdir(), 'sima-map-pages-'));
+  try {
+    const w = (p, t) => { fs.mkdirSync(path.dirname(path.join(t11, p)), { recursive: true }); fs.writeFileSync(path.join(t11, p), t); };
+    const atlas = path.join(t11, 'atlas');
+    w('web/app/index.html', '<!doctype html>\n<script src="ui.js?v=1"></script>\n<script type="text/babel" src="picker.jsx"></script>\n');
+    w('web/app/ui.js', 'window.ui = 1;\n');
+    w('web/app/picker.jsx', 'window.picker = 1;\n');
+    w('scripts/desk.mjs', "const url = `http://127.0.0.1:${port}/app/?client=demo`;\nwin.loadURL(url);\n");
+    w('atlas/graph.json', JSON.stringify({ layers: [{ id: 'l', name: 'L', order: 0 }], blocks: [
+      { id: 'b.ui', title: 'UI', layer: 'l', status: 'wip', depends_on: [] },
+      { id: 'b.desk', title: 'Desk', layer: 'l', status: 'wip', depends_on: ['b.ui'] },
+    ] }));
+    w('atlas/blocks/b.ui/files.md', '# f\n\n- web/app/index.html [alive]\n- web/app/ui.js [alive]\n');
+    w('atlas/blocks/b.desk/files.md', '# f\n\n- scripts/desk.mjs [alive]\n- web/app/picker.jsx [alive]\n');
+    w('atlas/code_graph.json', JSON.stringify({ files: {
+      'web/app/ui.js': { owning_block: 'b.ui', exports: [], imports: [] },
+      'web/app/picker.jsx': { owning_block: 'b.desk', exports: [], imports: [] },
+      'scripts/desk.mjs': { owning_block: 'b.desk', exports: [], imports: [] },
+    } }));
+    const m = buildCodeMap({ repoRoot: t11, atlasRoot: atlas, history: false });
+    const L = (a, b) => m.links.find((l) => l.from === a && l.to === b);
+    check('g10: code that opens another block\'s page is a link — and backs the declared one', L('b.desk', 'b.ui')?.contract === true && L('b.desk', 'b.ui').code.map((c) => `${c.kind}:${c.from_file}:${c.line}:${c.to_file}`).join() === 'page:scripts/desk.mjs:1:web/app/index.html', JSON.stringify(L('b.desk', 'b.ui')));
+    check('g10: a page loading another block\'s script is a link from the page\'s block', L('b.ui', 'b.desk')?.contract === false && L('b.ui', 'b.desk').code.map((c) => `${c.kind}:${c.from_file}:${c.line}:${c.to_file}`).join() === 'page:web/app/index.html:3:web/app/picker.jsx', JSON.stringify(L('b.ui', 'b.desk')));
+    check('g10: the pages the blocks list say what they start', m.files.find((f) => f.path === 'web/app/picker.jsx').runs.map((r) => `${r.kind}:${r.name}`).join() === 'page:index.html');
+  } finally {
+    fs.rmSync(t11, { recursive: true, force: true });
+  }
+}
+
 if (failures.length) {
   console.error('atlas_map.selftest: FAIL');
   failures.forEach((f) => console.error(' ✗', f));
   process.exit(1);
 }
-console.log('atlas_map.selftest: OK (9 groups)');
+console.log('atlas_map.selftest: OK (10 groups)');

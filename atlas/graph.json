@@ -264,9 +264,7 @@
       "subschema_id": null,
       "depends_on": [
         "b.db",
-        "b.core-sync",
-        "b.llm-gateway",
-        "b.docs"
+        "b.llm-gateway"
       ],
       "tech_stack": [
         "nodejs",
@@ -340,7 +338,6 @@
       "subschema_id": null,
       "depends_on": [
         "b.db",
-        "b.agent-orchestrator",
         "b.llm-gateway"
       ],
       "tech_stack": [
